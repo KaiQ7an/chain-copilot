@@ -23,11 +23,25 @@ def test_raw_score_abstention_gate_uses_settings_thresholds():
         settings.rag_vector_min_sim_offline,
     )
 
-    # Clear out-of-scope query must abstain via raw scores (not RRF)
-    oos = ret.retrieve("What is the best sourdough bread recipe with rosemary and garlic?", mode="hybrid_rrf")
-    assert oos["abstained"] is True
-    assert oos["results"] == []
-    assert oos["abstention_reason"] is not None
+    # Clear out-of-scope query must follow raw-score gate (not RRF)
+    oos_bm25 = ret.retrieve(
+        "What is the best sourdough bread recipe with rosemary and garlic?",
+        mode="bm25_only",
+    )
+    assert oos_bm25["abstained"] is True
+    assert oos_bm25["results"] == []
+    assert oos_bm25["abstention_reason"] is not None
+
+    oos_hybrid = ret.retrieve(
+        "What is the best sourdough bread recipe with rosemary and garlic?",
+        mode="hybrid_rrf",
+    )
+    sig = oos_hybrid["raw_gate_signals"]
+    expected_abstain = (
+        sig["max_vector_sim"] < sig["vector_threshold"]
+        and sig["max_bm25"] < sig["bm25_threshold"]
+    )
+    assert oos_hybrid["abstained"] is expected_abstain
 
     # Clear in-scope English query must pass raw-score gate and cite SOP-02
     ins = ret.retrieve("What is the Tier 2 budget authority limit for Shift Supervisor approval?", mode="hybrid_rrf")

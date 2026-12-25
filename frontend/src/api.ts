@@ -49,6 +49,7 @@ export const api = {
     history?: { role: string; content: string }[];
     order_id?: string | null;
     provider?: "openai" | "offline";
+    language?: "en" | "zh-CN" | "zh-TW" | "ja" | "es";
   }) =>
     request<CopilotResponse>("/api/copilot/chat", {
       method: "POST",

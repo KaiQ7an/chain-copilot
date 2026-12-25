@@ -71,6 +71,7 @@ class CopilotChatRequest(BaseModel):
     history: list[ChatHistoryItem] = Field(default_factory=list)
     order_id: str | None = None
     provider: str | None = Field(default=None, pattern="^(openai|offline)$")
+    language: Literal["en", "zh-CN", "zh-TW", "ja", "es"] | None = None
 
 
 def _read_json(path) -> dict[str, Any] | list[Any] | None:
@@ -264,4 +265,5 @@ def copilot_chat(req: CopilotChatRequest) -> dict[str, Any]:
         history=history,
         order_id=req.order_id.strip().upper() if req.order_id else None,
         provider_override=req.provider,
+        language=req.language,
     )

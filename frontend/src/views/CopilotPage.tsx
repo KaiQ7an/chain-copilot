@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { api } from "../api";
+import { useI18n } from "../i18n";
 import type { CopilotResponse, HealthStatus, OrderRecord } from "../types";
 
 interface ChatMessage {
@@ -20,30 +21,6 @@ interface ChatMessage {
   content: string;
   meta?: CopilotResponse;
 }
-
-const QUICK_PROMPTS = [
-  {
-    lang: "EN",
-    label: "Diagnose active order + reroute",
-    text: (id: string) =>
-      `Diagnose ${id} under a $60 budget and cite the applicable escalation & rerouting SOPs.`,
-  },
-  {
-    lang: "EN",
-    label: "Batch CP-SAT ($250)",
-    text: () => "Run batch multi-order shared capacity optimization with a $250 budget.",
-  },
-  {
-    lang: "ZH",
-    label: "中文跨语测试（诚实反映离线边界）",
-    text: (id: string) => `请诊断订单 ${id}，在预算 60 美元内给出改派建议并说明 SOP 依据。`,
-  },
-  {
-    lang: "EN",
-    label: "Out-of-scope abstention test",
-    text: () => "What is the best sourdough bread recipe with rosemary and garlic?",
-  },
-];
 
 interface Props {
   selectedOrderId: string;
@@ -58,16 +35,10 @@ export function CopilotPage({
   onSelectOrder,
   health,
 }: Props) {
+  const { lang, t } = useI18n();
   const orderSelectId = useId();
   const providerSelectId = useId();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Welcome to **ChainCopilot V2.1** — a **deterministic-first** fulfillment assistant (`Order Lookup → Calibrated ML & Actionable/Contextual SHAP → Batch CP-SAT → Hybrid RAG Raw-Score Gate → Single LLMProvider`).\n\nAsk in **English or 中文**. When no OpenAI API key is configured (or if a call exceeds the 20s timeout), the system cleanly degrades to the **Deterministic Offline Synthesizer** with full tool outputs preserved.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [provider, setProvider] = useState<"auto" | "openai" | "offline">("auto");
   const [sending, setSending] = useState(false);
@@ -90,7 +61,6 @@ export function CopilotPage({
       content: trimmed,
     };
     const nextHistory = messages
-      .filter((m) => m.id !== "welcome")
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }));
 
@@ -104,6 +74,7 @@ export function CopilotPage({
         history: nextHistory,
         order_id: selectedOrderId || undefined,
         provider: provider === "auto" ? undefined : provider,
+        language: lang,
       });
       setMessages((prev) => [
         ...prev,
@@ -165,7 +136,7 @@ export function CopilotPage({
                 effectiveOnline ? "bg-emerald-400" : "bg-amber-400 animate-pulse"
               }`}
             />
-            {effectiveOnline ? "OpenAI Live (20s timeout)" : "Offline Deterministic Fallback"}
+            {effectiveOnline ? t.onlineStatus : t.offlineStatus}
           </span>
 
           {health && (
@@ -178,7 +149,7 @@ export function CopilotPage({
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
             <label htmlFor={orderSelectId} className="text-slate-400">
-              Order:
+              {t.activeOrderContext}:
             </label>
             <select
               id={orderSelectId}
@@ -196,7 +167,7 @@ export function CopilotPage({
 
           <div className="flex items-center gap-1.5">
             <label htmlFor={providerSelectId} className="text-slate-400">
-              Provider:
+              {t.synthesisProvider}:
             </label>
             <select
               id={providerSelectId}
@@ -204,9 +175,9 @@ export function CopilotPage({
               onChange={(e) => setProvider(e.target.value as "auto" | "openai" | "offline")}
               className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
             >
-              <option value="auto">Auto ({health?.llm_effective_mode ?? "offline"})</option>
-              <option value="openai">OpenAI (20s timeout)</option>
-              <option value="offline">Force Offline Deterministic</option>
+              <option value="auto">{t.providerAuto}</option>
+              <option value="openai">{t.providerOnline}</option>
+              <option value="offline">{t.providerOffline}</option>
             </select>
           </div>
         </div>
@@ -214,6 +185,18 @@ export function CopilotPage({
 
       {/* Chat Feed */}
       <div className="flex-1 space-y-4 overflow-y-auto rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4">
+        {/* Localized Welcome Card */}
+        <div className="flex justify-start gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-300">
+            <Bot className="h-4 w-4" />
+          </div>
+          <div className="max-w-[90%] rounded-2xl border border-slate-800 bg-slate-950/85 p-4 text-sm text-slate-200">
+            <div className="cc-prose">
+              <ReactMarkdown>{t.copilotWelcome}</ReactMarkdown>
+            </div>
+          </div>
+        </div>
+
         {messages.map((m) => (
           <div
             key={m.id}
@@ -287,7 +270,7 @@ export function CopilotPage({
                   <details className="cc-details rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs">
                     <summary className="font-medium text-sky-300">
                       <Wrench className="h-3.5 w-3.5" />
-                      Deterministic Execution Trace ({m.meta.execution_trace.length} stages)
+                      {t.traceTitle} ({m.meta.execution_trace.length})
                     </summary>
                     <div className="mt-2 space-y-1.5 border-t border-slate-800/70 pt-2">
                       {m.meta.execution_trace.map((step) => (
@@ -314,7 +297,7 @@ export function CopilotPage({
                     <details className="cc-details rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs">
                       <summary className="font-medium text-indigo-300">
                         <BookOpen className="h-3.5 w-3.5" />
-                        SOP Citations ({m.meta.citations.length} clauses · RRF Ranking + Raw Scores)
+                        {t.citationsTitle} ({m.meta.citations.length})
                       </summary>
                       <div className="mt-2 space-y-2 border-t border-slate-800/70 pt-2">
                         {m.meta.citations.map((c) => (
@@ -362,14 +345,14 @@ export function CopilotPage({
       {/* Quick Prompts + Composer */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap gap-2">
-          {QUICK_PROMPTS.map((q, i) => (
+          {t.quickPrompts.map((q, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => void sendMessage(q.text(selectedOrderId || "ORD-10001"))}
+              onClick={() => void sendMessage(q.build(selectedOrderId || "ORD-10001"))}
               className="rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400/50 hover:text-sky-200"
             >
-              <span className="mr-1.5 font-mono text-[10px] text-sky-400">{q.lang}</span>
+              <span className="mr-1.5 font-mono text-[10px] text-sky-400">{q.tag}</span>
               {q.label}
             </button>
           ))}
@@ -390,7 +373,7 @@ export function CopilotPage({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask in English or 中文 (e.g., Diagnose ${selectedOrderId || "order"} with $60 budget)…`}
+            placeholder={t.inputPlaceholder}
             className="flex-1 rounded-xl border border-slate-700/80 bg-slate-950/90 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
           />
           <button
@@ -399,7 +382,7 @@ export function CopilotPage({
             className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-45"
           >
             <Send className="h-4 w-4" />
-            Send
+            {sending ? t.sendingBtn : t.sendBtn}
           </button>
         </form>
       </div>

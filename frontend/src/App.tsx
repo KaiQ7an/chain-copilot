@@ -1,34 +1,36 @@
 import { useEffect, useState } from "react";
-import { Activity, Bot, Layers } from "lucide-react";
+import { Activity, Bot, Globe, Layers } from "lucide-react";
 import { api } from "./api";
+import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
 import type { HealthStatus, MetricsResponse, OrderRecord } from "./types";
 import { RiskBatchPage } from "./views/RiskBatchPage";
 import { CopilotPage } from "./views/CopilotPage";
 
 type PageId = "triage" | "copilot";
 
-const NAV_ITEMS: { id: PageId; label: string; desc: string; icon: typeof Layers }[] = [
-  {
-    id: "triage",
-    label: "Risk & Batch CP-SAT",
-    desc: "Triage, Actionable SHAP & Optimizer",
-    icon: Layers,
-  },
-  {
-    id: "copilot",
-    label: "ChainCopilot AI",
-    desc: "Deterministic Bilingual Assistant",
-    icon: Bot,
-  },
-];
-
 export default function App() {
+  const { lang, setLang, t } = useI18n();
   const [page, setPage] = useState<PageId>("triage");
   const [selectedOrderId, setSelectedOrderId] = useState<string>("");
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const navItems: { id: PageId; label: string; desc: string; icon: typeof Layers }[] = [
+    {
+      id: "triage",
+      label: t.navTriageLabel,
+      desc: t.navTriageDesc,
+      icon: Layers,
+    },
+    {
+      id: "copilot",
+      label: t.navCopilotLabel,
+      desc: t.navCopilotDesc,
+      icon: Bot,
+    },
+  ];
 
   useEffect(() => {
     Promise.all([api.health(), api.metrics(), api.orders({ limit: 60 })])
@@ -45,7 +47,7 @@ export default function App() {
       });
   }, []);
 
-  const currentMeta = NAV_ITEMS.find((n) => n.id === page)!;
+  const currentMeta = navItems.find((n) => n.id === page)!;
   const isOnline = health?.llm_effective_mode === "openai";
 
   return (
@@ -68,13 +70,13 @@ export default function App() {
               ChainCopilot <span className="font-mono text-[10px] font-medium text-sky-400">V2.2</span>
             </div>
             <div className="text-[11px] text-slate-400">
-              Hardened Engineering Edition
+              {t.brandSubtitle}
             </div>
           </div>
         </div>
 
         <nav aria-label="Primary" className="flex gap-1.5 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-0">
-          {NAV_ITEMS.map(({ id, label, desc, icon: Icon }) => {
+          {navItems.map(({ id, label, desc, icon: Icon }) => {
             const active = page === id;
             return (
               <button
@@ -98,16 +100,39 @@ export default function App() {
           })}
         </nav>
 
+        {/* Language Switcher */}
+        <div className="border-t border-slate-800/80 px-4 py-3">
+          <label
+            htmlFor="global-lang-select"
+            className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-400"
+          >
+            <Globe className="h-3.5 w-3.5 text-sky-400" />
+            {t.languageLabel}
+          </label>
+          <select
+            id="global-lang-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as LangCode)}
+            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+          >
+            {SUPPORTED_LANGUAGES.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.nativeLabel}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="mt-auto hidden space-y-2 border-t border-slate-800/80 p-4 text-[11px] lg:block">
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">Backend API</span>
+            <span className="text-slate-400">{t.backendApi}</span>
             <span className="inline-flex items-center gap-1.5 font-mono text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               {health ? "LIVE" : "…"}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">LLM Mode</span>
+            <span className="text-slate-400">{t.llmMode}</span>
             <span
               className={`inline-flex items-center gap-1.5 font-mono ${
                 isOnline ? "text-emerald-300" : "text-amber-300"
@@ -122,7 +147,7 @@ export default function App() {
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">RAG Embed</span>
+            <span className="text-slate-400">{t.ragEmbed}</span>
             <span
               className="max-w-[130px] truncate font-mono text-sky-300"
               title={health?.embedding_mode}
@@ -135,7 +160,7 @@ export default function App() {
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">Dataset</span>
+            <span className="text-slate-400">{t.dataset}</span>
             <span
               className={`max-w-[130px] truncate font-mono ${
                 health?.data_source === "kaggle_dataco_real_csv"
@@ -162,12 +187,12 @@ export default function App() {
               {currentMeta.label}
             </h1>
             <p className="text-xs text-slate-400">
-              {currentMeta.desc} · Calibrated XGBoost · OR-Tools CP-SAT · Raw-Score RAG Gate
+              {currentMeta.desc} · {t.headerSubline}
             </p>
           </div>
           {selectedOrderId && (
             <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1 font-mono text-[11px] text-slate-300">
-              Active Order: <strong className="text-sky-300">{selectedOrderId}</strong>
+              {t.activeOrder}: <strong className="text-sky-300">{selectedOrderId}</strong>
             </div>
           )}
         </header>
@@ -180,7 +205,7 @@ export default function App() {
 
         {!metrics && !error ? (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center text-sm text-slate-400">
-            Loading calibrated risk telemetry, CP-SAT benchmarks &amp; RAG ablation metrics…
+            {t.loadingTelemetry}
           </div>
         ) : metrics ? (
           page === "triage" ? (

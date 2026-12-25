@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from src.agent.providers import LLMProvider, is_chinese, synthesize_with_fallback
+from src.agent.providers import LLMProvider, detect_language, is_chinese, synthesize_with_fallback
 from src.config import settings
 from src.ml.predict import CalibratedRiskPredictor, get_order_by_id, get_predictor
 from src.rag.retriever import HybridSOPRetriever, get_retriever
@@ -68,6 +68,7 @@ def run_copilot_chat(
     openai_provider: LLMProvider | None = None,
     total_budget_override: float | None = None,
     capacity_overrides: dict[str, int] | None = None,
+    language: str | None = None,
 ) -> dict[str, Any]:
     """Run the deterministic supply-chain diagnosis -> CP-SAT -> RAG -> synthesis pipeline."""
     t_start = time.perf_counter()
@@ -270,6 +271,7 @@ def run_copilot_chat(
         history=history,
         provider_override=provider_override,
         openai_provider=openai_provider,
+        language=language,
     )
     elapsed = round((time.perf_counter() - t0) * 1000, 2)
     if synth.error_type in ("llm_timeout", "llm_error"):
@@ -293,7 +295,7 @@ def run_copilot_chat(
 
     return {
         "answer": synth.text,
-        "language": "zh" if is_chinese(message) else "en",
+        "language": detect_language(message, language),
         "provider_used": synth.provider_used,
         "model_used": synth.model_used,
         "degraded": degraded,

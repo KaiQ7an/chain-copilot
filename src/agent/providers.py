@@ -16,9 +16,28 @@ from openai import APIConnectionError, APITimeoutError, OpenAI
 from src.config import settings
 from src.rag.index import has_valid_openai_key
 
+LANGUAGE_LABELS: dict[str, str] = {
+    "en": "English",
+    "zh": "Simplified Chinese (简体中文)",
+    "zh-CN": "Simplified Chinese (简体中文)",
+    "zh-TW": "Traditional Chinese (繁體中文)",
+    "ja": "Japanese (日本語)",
+    "es": "Spanish (Español)",
+}
+
 
 def is_chinese(text: str) -> bool:
     return bool(re.search(r"[\u4e00-\u9fff]", text))
+
+
+def detect_language(text: str, explicit_language: str | None = None) -> str:
+    if explicit_language and explicit_language in LANGUAGE_LABELS:
+        return explicit_language
+    if re.search(r"[\u3040-\u30ff]", text):
+        return "ja"
+    if is_chinese(text):
+        return "zh-CN"
+    return "en"
 
 
 @dataclass(frozen=True)
@@ -48,7 +67,7 @@ class LLMProvider(Protocol):
 SYSTEM_PROMPT = """You are ChainCopilot, an enterprise supply-chain fulfillment risk & operations assistant.
 
 Strict grounding rules:
-1. Reply in the exact same language as the user (`zh` -> Chinese, `en` -> English).
+1. Reply in the exact target language specified (`en` -> English, `zh-CN` -> Simplified Chinese, `zh-TW` -> Traditional Chinese, `ja` -> Japanese, `es` -> Spanish).
 2. Ground every single number, probability, SHAP attribution, optimization result, and SOP citation strictly in `pipeline_context`. Never fabricate missing data or policy rules.
 3. Explicitly label counterfactual risk shifts as **associational counterfactual estimates** (not strict causal effects; historical shipping mode choice is confounded).
 4. If `rag_result.abstained` is true and no order diagnostic answers the user's question, honestly refuse to answer out-of-scope policy questions.
@@ -96,11 +115,13 @@ class OpenAIProvider:
             if role in ("user", "assistant") and content:
                 messages.append({"role": role, "content": content})
 
+        target_label = LANGUAGE_LABELS.get(language, "English")
         messages.append(
             {
                 "role": "user",
                 "content": (
-                    f"User question ({language}): {user_message}\n\n"
+                    f"Target response language: {target_label} ({language})\n"
+                    f"User question: {user_message}\n\n"
                     f"Grounded pipeline_context (JSON):\n"
                     f"{json.dumps(pipeline_context, ensure_ascii=False)}"
                 ),
@@ -133,7 +154,7 @@ class DeterministicOfflineProvider:
         history: list[dict[str, str]] | None = None,
         language: str = "en",
     ) -> ProviderResult:
-        zh = language == "zh"
+        zh = language.startswith("zh")
         order = pipeline_context.get("order")
         order_error = pipeline_context.get("order_error")
         pred = pipeline_context.get("prediction")
@@ -292,7 +313,7 @@ class DeterministicOfflineProvider:
         return ProviderResult(
             text="\n\n".join(sections),
             provider_used="offline_deterministic",
-            model_used="deterministic-template-v2.1",
+            model_used="deterministic-template-v2.2",
             degraded=True,
         )
 
@@ -304,9 +325,10 @@ def synthesize_with_fallback(
     provider_override: str | None = None,
     openai_provider: LLMProvider | None = None,
     offline_provider: LLMProvider | None = None,
+    language: str | None = None,
 ) -> ProviderResult:
     """Single-provider orchestrator: OpenAI (20s timeout) -> Deterministic Offline Fallback."""
-    lang = "zh" if is_chinese(user_message) else "en"
+    lang = detect_language(user_message, language)
     requested = (provider_override or settings.llm_provider or "openai").lower().strip()
     offline = offline_provider or DeterministicOfflineProvider()
 

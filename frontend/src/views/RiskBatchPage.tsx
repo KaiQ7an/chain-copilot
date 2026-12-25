@@ -29,6 +29,7 @@ import {
 } from "recharts";
 import { api } from "../api";
 import { KpiCard, Panel, RiskBadge, sliderStyle } from "../components/ui";
+import { useI18n } from "../i18n";
 import type {
   BatchOptimizeResponse,
   MetricsResponse,
@@ -54,6 +55,7 @@ export function RiskBatchPage({
   onSelectOrder,
   onOpenCopilot,
 }: Props) {
+  const { t } = useI18n();
   const tableCaptionId = useId();
   const searchId = useId();
   const riskFilterId = useId();
@@ -241,7 +243,7 @@ export function RiskBatchPage({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Production Model (Calibrated XGB)"
+          label={t.kpiModelLabel}
           value={prodModel ? `AUC ${prodModel.roc_auc.toFixed(3)}` : "—"}
           subtext={
             prodModel
@@ -252,14 +254,14 @@ export function RiskBatchPage({
           tone="sky"
         />
         <KpiCard
-          label="High-Risk Operational Orders"
+          label={t.kpiHighRiskLabel}
           value={String(metrics.kpis.high_risk_count)}
           subtext={`of ${metrics.kpis.operational_orders} held-out orders (≥70% prob)`}
           icon={<ShieldAlert className="h-4 w-4" />}
           tone="rose"
         />
         <KpiCard
-          label="CP-SAT vs Bang-for-Buck Gain"
+          label={t.kpiCpsatGainLabel}
           value={
             optResult && optResult.cp_sat
               ? `+$${optResult.combinatorial_gain_vs_strong_greedy_usd.toFixed(2)}`
@@ -276,7 +278,7 @@ export function RiskBatchPage({
           tone="emerald"
         />
         <KpiCard
-          label="50-Query RAG Mode"
+          label={t.kpiRagModeLabel}
           value={
             metrics.rag_eval?.embedding_mode === "online_openai_embedding"
               ? "Online"
@@ -294,8 +296,8 @@ export function RiskBatchPage({
 
       {/* Order Risk Triage Table with Inline Actionable vs Contextual SHAP */}
       <Panel
-        title="Order Risk Triage Table (Click Row for Inline Actionable vs Contextual SHAP)"
-        subtitle="Chronological held-out test orders scored by calibrated XGBoost. Downgrades are prohibited; scheduled days are deterministically derived from Shipping Mode."
+        title={t.triageTitle}
+        subtitle={t.triageSubtitle}
         right={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -308,7 +310,7 @@ export function RiskBatchPage({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Order ID, region, mode…"
+                placeholder={t.searchPlaceholder}
                 className="w-48 rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pl-8 pr-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
               />
             </div>
@@ -322,7 +324,7 @@ export function RiskBatchPage({
                 onChange={(e) => setRiskFilter(e.target.value as "ALL" | RiskLevel)}
                 className="rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
               >
-                <option value="ALL">All Risk Tiers</option>
+                <option value="ALL">{t.allRiskTiers}</option>
                 <option value="High">High Risk (≥70%)</option>
                 <option value="Medium">Medium (40–69%)</option>
                 <option value="Low">Low (&lt;40%)</option>
@@ -580,8 +582,8 @@ export function RiskBatchPage({
 
       {/* Batch CP-SAT Simulator */}
       <Panel
-        title="Multi-Order Batch CP-SAT Simulator (Shared Capacity + Total Budget)"
-        subtitle="Integer-scaled ×100 cents objective comparing Exact CP-SAT vs Bang-for-Buck Greedy (strong baseline, excludes cost=0) vs Risk-First Greedy (naive baseline)."
+        title={t.batchTitle}
+        subtitle={t.batchSubtitle}
         right={
           <button
             type="button"
@@ -590,7 +592,7 @@ export function RiskBatchPage({
             className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
           >
             <Cpu className="h-3.5 w-3.5" />
-            {optLoading ? "Solving…" : "Run CP-SAT Solver"}
+            {optLoading ? t.solvingBtn : t.runCpsatBtn}
           </button>
         }
       >
@@ -599,7 +601,7 @@ export function RiskBatchPage({
           <div>
             <div className="flex items-center justify-between text-xs">
               <label htmlFor={batchSizeId} className="font-medium text-slate-300">
-                Batch Size (Top-N Risk Orders)
+                {t.batchSizeLabel}
               </label>
               <span className="font-mono text-sky-300">{batchSize}</span>
             </div>
@@ -619,7 +621,7 @@ export function RiskBatchPage({
           <div>
             <div className="flex items-center justify-between text-xs">
               <label htmlFor={budgetId} className="font-medium text-slate-300">
-                Total Upgrade Budget ($ USD)
+                {t.budgetLabel}
               </label>
               <span className="font-mono text-emerald-300">${totalBudget}</span>
             </div>
@@ -638,7 +640,7 @@ export function RiskBatchPage({
 
           <div>
             <label htmlFor={penaltyId} className="mb-1.5 block text-xs font-medium text-slate-300">
-              SLA Penalty Multiplier (× Order Sales)
+              {t.penaltyLabel}
             </label>
             <select
               id={penaltyId}
@@ -656,7 +658,7 @@ export function RiskBatchPage({
 
           <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-[11px]">
             <span className="text-slate-400">
-              Cohort Regime Boundary (compare tie vs combinatorial contention):
+              {t.regimeBoundaryLabel}
             </span>
             <div className="flex flex-wrap gap-2">
               <button
@@ -674,7 +676,7 @@ export function RiskBatchPage({
                     : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
                 }`}
               >
-                Top-30 Homogeneous High-Risk ($250)
+                {t.presetTopRisk}
               </button>
               <button
                 type="button"
@@ -691,14 +693,14 @@ export function RiskBatchPage({
                     : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
                 }`}
               >
-                Mixed-Tier Tight Contention ($110)
+                {t.presetMixedTier}
               </button>
             </div>
           </div>
 
           <div className="md:col-span-3">
             <div className="mb-2 text-[11px] font-medium text-slate-400">
-              Shared Daily Tier Capacities (reduce below baseline demand to test INFEASIBLE diagnostics)
+              {t.sharedCapacitiesLabel}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {metrics.shipping_options.map((opt) => {
