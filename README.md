@@ -104,7 +104,9 @@ flowchart TB
 | `Standard Class → Same Day` | +12.2 pp | +10.3 pp | +14.4 pp | **+9.1 pp** `[+7.3, +11.2]` | `0.196 → 0.159` |
 | `Standard Class → First Class` | +57.0 pp | +57.3 pp | +57.1 pp | **+57.1 pp** `[+55.6, +58.6]` | `0.021 → 0.079` |
 
-*Propensity clip fraction = `0.0000` (strong overlap on `[0.02, 0.98]`). Linear propensity weighting adjusts for measured contextual covariates (`Market`, `Region`, `Category`, `Segment`, `Sales`, `order_hour/month`) but does not eliminate all imbalance (`max SMD > 0.10` on some pairs) or unmeasured urgency confounding — confirming that true causal deployment requires online A/B experimentation.*
+*Propensity clip fraction = `0.0000` (strong overlap on `[0.02, 0.98]`). Two domain & statistical nuances worth noting explicitly:*
+1. ***Why `Standard Class → First Class` shows `+57.1 pp` higher late risk (SLA-Definition Trap)***: *In DataCo, `Late_delivery_risk` is defined **relative to each tier's promised schedule** (`Days for shipping (real) > Days for shipment (scheduled)`), not absolute transit time. `First Class` tightens the SLA promise from 4 days to **1 day** (missing ~95% of the time in DataCo), whereas `Standard Class` promises 4 days (~38% late). Tightening the SLA clock faster than transit time improves causes the late-rate jump — which is also why our CP-SAT optimizer rationally avoids upgrading `Standard` orders into `First Class`.*
+2. ***Why linear IPW did not improve max SMD on every pair (`0.202 → 0.219`)***: *Standard multinomial logistic regression optimizes propensity log-loss rather than direct covariate balance across high-cardinality categorical features (`Order Region`, `Category Name`, `Market`). This motivates reporting **Doubly-Robust AIPW** alongside IPW (consistent if either the outcome model or propensity model is well-specified; production causal balance would use Entropy Balancing / CBPS or online A/B testing).*
 
 ### Batch CP-SAT Sensitivity (Real DataCo Top-30, 4 Constraint Families, Budget = `$250`, Exact Cents ×100)
 | Penalty Multiplier | CP-SAT Savings | Bang-for-Buck Greedy | CP-SAT Gain | Reroute Rate |
