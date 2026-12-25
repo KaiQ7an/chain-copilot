@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-25T07:34:56.898514+00:00",
+  "batch_size": 30,
+  "selection_strategy": "top_risk",
+  "total_budget_usd": 250.0,
+  "scenarios": [
+    {
+      "penalty_multiplier": 0.05,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 323.7,
+      "cp_sat_loss_usd": 323.7,
+      "cp_sat_savings_usd": 0.0,
+      "cp_sat_reroute_rate_pct": 0.0,
+      "bang_for_buck_loss_usd": 323.7,
+      "bang_for_buck_savings_usd": 0.0,
+      "risk_first_savings_usd": 0.0,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0
+    },
+    {
+      "penalty_multiplier": 0.15,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 971.1,
+      "cp_sat_loss_usd": 920.88,
+      "cp_sat_savings_usd": 50.22,
+      "cp_sat_reroute_rate_pct": 20.0,
+      "bang_for_buck_loss_usd": 920.88,
+      "bang_for_buck_savings_usd": 50.22,
+      "risk_first_savings_usd": 50.22,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0
+    },
+    {
+      "penalty_multiplier": 0.3,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 1942.5,
+      "cp_sat_loss_usd": 1698.0,
+      "cp_sat_savings_usd": 244.5,
+      "cp_sat_reroute_rate_pct": 20.0,
+      "bang_for_buck_loss_usd": 1698.0,
+      "bang_for_buck_savings_usd": 244.5,
+      "risk_first_savings_usd": 244.5,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0
+    }
+  ]
+}

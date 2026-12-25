@@ -124,7 +124,7 @@ def test_failure_mode_3_and_4_infeasible_cpsat_and_missing_order():
 def test_all_six_fastapi_endpoints_work_offline():
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
-    assert r_health.json()["version"] == "2.1.0"
+    assert r_health.json()["version"] == "2.2.0"
 
     r_metrics = client.get("/api/metrics")
     assert r_metrics.status_code == 200

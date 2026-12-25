@@ -124,6 +124,9 @@ flowchart TB
 ### 1. Prepare Real DataCo CSV (Optional Fallback Included)
 Download Kaggle's [DataCo Smart Supply Chain dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) and place `DataCoSupplyChainDataset.csv` at `data/raw/DataCoSupplyChainDataset.csv`.
 
+> [!NOTE]
+> **Reproducing Exact README Numbers**: If `data/raw/DataCoSupplyChainDataset.csv` is omitted, `prepare_dataco` automatically falls back to a 12,000-order DataCo-schema fixture so the pipeline still runs end-to-end, **but its ML and optimizer metrics will differ from the real 65,752-order DataCo benchmarks above**. The exact real-DataCo JSON reports (`artifacts/model_metrics.json`, `artifacts/data_prep_report.json`, `artifacts/optimizer_sensitivity.json`, `artifacts/rag_eval_offline.json`) are tracked directly in this repository for inspection.
+
 ```bash
 cp .env.example .env  # Add OPENAI_API_KEY for online LLM & multilingual embeddings; omit for offline mode
 

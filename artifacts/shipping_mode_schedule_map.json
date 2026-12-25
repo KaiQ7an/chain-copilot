@@ -1,0 +1,23 @@
+{
+  "mapping": {
+    "Same Day": 0,
+    "First Class": 1,
+    "Second Class": 2,
+    "Standard Class": 4
+  },
+  "distributions": {
+    "Standard Class": {
+      "4": 27570
+    },
+    "Second Class": {
+      "2": 8929
+    },
+    "First Class": {
+      "1": 7049
+    },
+    "Same Day": {
+      "0": 2478
+    }
+  },
+  "mismatches_vs_prior": []
+}

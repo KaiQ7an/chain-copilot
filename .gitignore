@@ -4,7 +4,13 @@ __pycache__/
 .env
 .pytest_cache/
 .ruff_cache/
-artifacts/
+
+# Ignore heavy binary/vector artifacts while tracking reproducible JSON benchmark reports
+artifacts/chroma_db/
+artifacts/*.joblib
+artifacts/sop_chunks.json
+artifacts/rag_index_meta.json
+
 data/**/*.csv
 data/**/*.db
 data/raw/

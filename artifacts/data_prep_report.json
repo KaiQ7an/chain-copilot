@@ -1,0 +1,57 @@
+{
+  "prepared_at": "2026-12-25T07:34:55.292437+00:00",
+  "data_source": "kaggle_dataco_real_csv",
+  "source_path": "/Users/kaiq7an/.gemini/antigravity/scratch/chain-copilot/data/raw/DataCoSupplyChainDataset.csv",
+  "leakage_audit_passed": true,
+  "aggregation_stats": {
+    "raw_rows": 180519,
+    "raw_unique_orders": 65752,
+    "dropped_conflicting_orders": 0,
+    "dropped_invalid_dates": 0,
+    "clean_orders": 65752
+  },
+  "splits": {
+    "train": {
+      "orders": 46026,
+      "late_rate": 0.5485,
+      "date_min": "2015-01-01T00:00:00",
+      "date_max": "2017-03-16T19:22:00"
+    },
+    "val_calibration": {
+      "orders": 9863,
+      "late_rate": 0.545,
+      "date_min": "2017-03-16T19:43:00",
+      "date_max": "2017-09-05T12:38:00"
+    },
+    "test": {
+      "orders": 9863,
+      "late_rate": 0.5505,
+      "date_min": "2017-09-05T12:59:00",
+      "date_max": "2018-01-31T23:38:00"
+    }
+  },
+  "shipping_mode_schedule_audit": {
+    "mapping": {
+      "Same Day": 0,
+      "First Class": 1,
+      "Second Class": 2,
+      "Standard Class": 4
+    },
+    "distributions": {
+      "Standard Class": {
+        "4": 27570
+      },
+      "Second Class": {
+        "2": 8929
+      },
+      "First Class": {
+        "1": 7049
+      },
+      "Same Day": {
+        "0": 2478
+      }
+    },
+    "mismatches_vs_prior": []
+  },
+  "sqlite_operational_orders": 500
+}
