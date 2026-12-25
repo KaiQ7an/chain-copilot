@@ -325,9 +325,9 @@ export function RiskBatchPage({
                 className="rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
               >
                 <option value="ALL">{t.allRiskTiers}</option>
-                <option value="High">High Risk (≥70%)</option>
-                <option value="Medium">Medium (40–69%)</option>
-                <option value="Low">Low (&lt;40%)</option>
+                <option value="High">{t.riskHighOpt}</option>
+                <option value="Medium">{t.riskMedOpt}</option>
+                <option value="Low">{t.riskLowOpt}</option>
               </select>
             </div>
           </div>
@@ -345,14 +345,14 @@ export function RiskBatchPage({
             </caption>
             <thead>
               <tr className="border-b border-slate-800 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                <th scope="col" className="px-3 py-2.5">Order ID</th>
-                <th scope="col" className="px-3 py-2.5">Region / Market</th>
-                <th scope="col" className="px-3 py-2.5">Shipping Mode</th>
-                <th scope="col" className="px-3 py-2.5">Sched. Days</th>
-                <th scope="col" className="px-3 py-2.5">Sales</th>
-                <th scope="col" className="px-3 py-2.5">Calibrated Risk</th>
-                <th scope="col" className="px-3 py-2.5">Tier</th>
-                <th scope="col" className="px-3 py-2.5 text-right">Action</th>
+                <th scope="col" className="px-3 py-2.5">{t.colOrderId}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colRegionMarket}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colShippingMode}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colSchedDays}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colSales}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colCalRisk}</th>
+                <th scope="col" className="px-3 py-2.5">{t.colTier}</th>
+                <th scope="col" className="px-3 py-2.5 text-right">{t.colAction}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -411,7 +411,7 @@ export function RiskBatchPage({
                           onClick={() => onOpenCopilot(order.order_id)}
                           className="inline-flex items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-200 transition hover:bg-sky-500/20"
                         >
-                          Copilot <ArrowRight className="h-3 w-3" />
+                          {t.askCopilotBtn} <ArrowRight className="h-3 w-3" />
                         </button>
                       </td>
                     </tr>
@@ -421,7 +421,7 @@ export function RiskBatchPage({
                         <td colSpan={8} className="p-4">
                           {inspectLoading && !detail ? (
                             <div className="py-4 text-center text-xs text-slate-400">
-                              Computing Actionable vs Contextual SHAP &amp; associational counterfactuals for {order.order_id}…
+                              {t.computingShap}
                             </div>
                           ) : detail ? (
                             <div className="space-y-4">
@@ -431,7 +431,7 @@ export function RiskBatchPage({
                                   <div className="mb-2 flex items-center justify-between gap-2">
                                     <div>
                                       <h3 className="text-xs font-semibold text-emerald-200">
-                                        Actionable SHAP (Intervenable Lever)
+                                        {t.actionableShapTitle}
                                       </h3>
                                       <p className="text-[11px] text-slate-400">
                                         {detail.prediction.actionable_shap.group_label}
@@ -467,7 +467,7 @@ export function RiskBatchPage({
                                 {/* Contextual SHAP */}
                                 <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
                                   <h3 className="mb-2 text-xs font-semibold text-slate-200">
-                                    Contextual SHAP (Non-Intervenable Top-6)
+                                    {t.contextualShapTitle}
                                   </h3>
                                   <div className="h-44 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
@@ -512,11 +512,11 @@ export function RiskBatchPage({
                               <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3.5">
                                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                   <h3 className="text-xs font-semibold text-sky-200">
-                                    Associational Counterfactual Rescoring (Upgrade-Only, Derived Scheduled Days)
+                                    {t.counterfactualTitle}
                                   </h3>
                                   <span className="inline-flex items-center gap-1 text-[11px] text-amber-300">
                                     <Info className="h-3.5 w-3.5" />
-                                    Observational correlation — not causal effect
+                                    {t.counterfactualWarn}
                                   </span>
                                 </div>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -534,7 +534,7 @@ export function RiskBatchPage({
                                         <div className="flex items-center justify-between font-semibold text-slate-100">
                                           <span>{cf.counterfactual_shipping_mode}</span>
                                           <span className="font-mono text-[10px] text-slate-400">
-                                            {cf.derived_scheduled_days}d sched
+                                            {cf.derived_scheduled_days}{t.schedSuffix}
                                           </span>
                                         </div>
                                         <div className="mt-1.5 flex items-baseline justify-between font-mono">
@@ -551,7 +551,7 @@ export function RiskBatchPage({
                                             }`}
                                           >
                                             {isBase
-                                              ? "current"
+                                              ? t.currentTag
                                               : `${cf.calibrated_prob_delta >= 0 ? "+" : ""}${(cf.calibrated_prob_delta * 100).toFixed(1)} pp`}
                                           </span>
                                         </div>
@@ -575,8 +575,8 @@ export function RiskBatchPage({
           </table>
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Showing {Math.min(30, filteredOrders.length)} of {filteredOrders.length} filtered orders</span>
-          <span>Target: <code className="font-mono text-slate-300">Late_delivery_risk</code></span>
+          <span>{t.showingOrders(Math.min(30, filteredOrders.length), filteredOrders.length)}</span>
+          <span>{t.targetLabel}: <code className="font-mono text-slate-300">Late_delivery_risk</code></span>
         </div>
       </Panel>
 
@@ -650,7 +650,7 @@ export function RiskBatchPage({
             >
               {PENALTY_OPTIONS.map((m) => (
                 <option key={m} value={m}>
-                  {m.toFixed(2)}× order sales ({m === 0.05 ? "Low" : m === 0.15 ? "Base" : "High"} SLA cost)
+                  {m.toFixed(2)}× ({m === 0.05 ? t.penaltyOptLow : m === 0.15 ? t.penaltyOptBase : t.penaltyOptHigh})
                 </option>
               ))}
             </select>
@@ -757,7 +757,7 @@ export function RiskBatchPage({
                 <div className="flex items-center justify-between font-semibold text-emerald-200">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    CP-SAT Exact Optimal
+                    {t.cpsatCardTitle}
                   </span>
                   <span className="font-mono text-[10px] text-emerald-300">
                     {optResult.solver_metadata.solve_time_ms} ms
@@ -767,19 +767,23 @@ export function RiskBatchPage({
                   ${optResult.cp_sat.expected_savings_usd.toFixed(2)}
                 </div>
                 <div className="mt-1 text-slate-300">
-                  {optResult.cp_sat.upgraded_orders} upgraded ({optResult.cp_sat.reroute_rate_pct}%) · Spend ${optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)}
+                  {t.upgradedSpendLine(
+                    optResult.cp_sat.upgraded_orders,
+                    optResult.cp_sat.reroute_rate_pct,
+                    optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)
+                  )}
                 </div>
               </div>
 
               <div className="rounded-xl border border-slate-700/80 bg-slate-950/60 p-3.5 text-xs">
                 <div className="font-semibold text-slate-200">
-                  Bang-for-Buck Greedy (Strong)
+                  {t.bfbCardTitle}
                 </div>
                 <div className="mt-2 font-mono text-xl font-bold text-sky-300">
                   ${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(2)}
                 </div>
                 <div className="mt-1 text-slate-400">
-                  CP-SAT combinatorial gain:{" "}
+                  {t.cpsatGainLabel}{" "}
                   <strong className="text-emerald-300">
                     +${optResult.combinatorial_gain_vs_strong_greedy_usd.toFixed(2)}
                   </strong>
@@ -788,13 +792,13 @@ export function RiskBatchPage({
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 text-xs">
                 <div className="font-semibold text-slate-300">
-                  Risk-First Greedy (Naive)
+                  {t.rfCardTitle}
                 </div>
                 <div className="mt-2 font-mono text-xl font-bold text-slate-300">
                   ${optResult.risk_first_greedy?.expected_savings_usd.toFixed(2)}
                 </div>
                 <div className="mt-1 text-slate-400">
-                  CP-SAT gain vs naive:{" "}
+                  {t.cpsatGainNaiveLabel}{" "}
                   <strong className="text-emerald-300">
                     +${(optResult.combinatorial_gain_vs_naive_greedy_usd ?? 0).toFixed(2)}
                   </strong>
@@ -805,7 +809,7 @@ export function RiskBatchPage({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
                 <h3 className="mb-2 text-xs font-semibold text-slate-200">
-                  Expected Savings vs Upgrade Spend ($ USD)
+                  {t.savingsChartTitle}
                 </h3>
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -822,8 +826,8 @@ export function RiskBatchPage({
                         }}
                       />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="savings" name="Expected Savings ($)" fill="#34d399" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="cost" name="Upgrade Spend ($)" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="savings" name={t.barSavingsName} fill="#34d399" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="cost" name={t.barSpendName} fill="#38bdf8" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -831,17 +835,17 @@ export function RiskBatchPage({
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
                 <h3 className="mb-2 text-xs font-semibold text-slate-200">
-                  Penalty Multiplier Sensitivity Sweep (0.05 / 0.15 / 0.30)
+                  {t.sensitivityTitle}
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th scope="col" className="py-2 pr-2">Penalty ×</th>
+                        <th scope="col" className="py-2 pr-2">{t.colPenaltyMult}</th>
                         <th scope="col" className="py-2 pr-2">CP-SAT</th>
                         <th scope="col" className="py-2 pr-2">Bang-for-Buck</th>
-                        <th scope="col" className="py-2 pr-2">Gain</th>
-                        <th scope="col" className="py-2">Reroute</th>
+                        <th scope="col" className="py-2 pr-2">{t.colGain}</th>
+                        <th scope="col" className="py-2">{t.colReroute}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
@@ -867,17 +871,17 @@ export function RiskBatchPage({
             {optResult.allocations.some((a) => a.upgraded) && (
               <details className="cc-details rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs">
                 <summary className="font-semibold text-slate-200">
-                  View Upgraded Batch Allocations ({optResult.cp_sat.upgraded_orders} orders)
+                  {t.viewAllocations(optResult.cp_sat.upgraded_orders)}
                 </summary>
                 <div className="mt-2.5 overflow-x-auto border-t border-slate-800/70 pt-2">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th scope="col" className="py-1.5 pr-3">Order</th>
-                        <th scope="col" className="py-1.5 pr-3">Transition</th>
-                        <th scope="col" className="py-1.5 pr-3">Cost</th>
-                        <th scope="col" className="py-1.5 pr-3">Prob Shift</th>
-                        <th scope="col" className="py-1.5">Net Saving</th>
+                        <th scope="col" className="py-1.5 pr-3">{t.colOrder}</th>
+                        <th scope="col" className="py-1.5 pr-3">{t.colTransition}</th>
+                        <th scope="col" className="py-1.5 pr-3">{t.colCost}</th>
+                        <th scope="col" className="py-1.5 pr-3">{t.colProbShift}</th>
+                        <th scope="col" className="py-1.5">{t.colNetSaving}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/50 font-mono text-[11px]">
@@ -908,19 +912,19 @@ export function RiskBatchPage({
       {/* Collapsible Calibration + Segmented 50-Query RAG Ablation */}
       <details className="cc-details rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5">
         <summary className="text-sm font-semibold text-slate-100">
-          Methodology Evidence: Calibration Curve &amp; 50-Query Segmented RAG Ablation
+          {t.methodologySummary}
         </summary>
         <div className="mt-4 grid grid-cols-1 gap-5 border-t border-slate-800/80 pt-4 xl:grid-cols-2">
           {/* ML Calibration */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold text-slate-200">
-              Chronological Test Split Benchmark (4 Models)
+              {t.mlBenchTitle}
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                   <tr>
-                    <th scope="col" className="py-1.5 pr-2">Model</th>
+                    <th scope="col" className="py-1.5 pr-2">{t.colModel}</th>
                     <th scope="col" className="py-1.5 pr-2">AUC</th>
                     <th scope="col" className="py-1.5 pr-2">F1</th>
                     <th scope="col" className="py-1.5 pr-2">Brier</th>
@@ -970,7 +974,7 @@ export function RiskBatchPage({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-semibold text-slate-200">
-                50-Query Self-Authored Ablation (Subsets Never Pooled)
+                {t.ragAblationTitle}
               </h3>
               <span className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
                 {metrics.rag_eval?.embedding_mode}
@@ -980,7 +984,7 @@ export function RiskBatchPage({
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                   <tr>
-                    <th scope="col" className="py-1.5 pr-2">Mode</th>
+                    <th scope="col" className="py-1.5 pr-2">{t.colMode}</th>
                     <th scope="col" className="py-1.5 pr-2">EN (20) R@3</th>
                     <th scope="col" className="py-1.5 pr-2">ZH (15) R@3</th>
                     <th scope="col" className="py-1.5 pr-2">Multi (5) R@3</th>

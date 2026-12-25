@@ -39,7 +39,29 @@ export interface TranslationDict {
   triageSubtitle: string;
   searchPlaceholder: string;
   allRiskTiers: string;
+  riskHighOpt: string;
+  riskMedOpt: string;
+  riskLowOpt: string;
+  colOrderId: string;
+  colRegionMarket: string;
+  colShippingMode: string;
+  colSchedDays: string;
+  colSales: string;
+  colCalRisk: string;
+  colTier: string;
+  colAction: string;
   askCopilotBtn: string;
+  showingOrders: (shown: number, total: number) => string;
+  targetLabel: string;
+  // Inline SHAP & Counterfactuals
+  computingShap: string;
+  actionableShapTitle: string;
+  contextualShapTitle: string;
+  counterfactualTitle: string;
+  counterfactualWarn: string;
+  schedSuffix: string;
+  currentTag: string;
+  // Batch CP-SAT
   batchTitle: string;
   batchSubtitle: string;
   runCpsatBtn: string;
@@ -47,10 +69,38 @@ export interface TranslationDict {
   batchSizeLabel: string;
   budgetLabel: string;
   penaltyLabel: string;
+  penaltyOptLow: string;
+  penaltyOptBase: string;
+  penaltyOptHigh: string;
   regimeBoundaryLabel: string;
   presetTopRisk: string;
   presetMixedTier: string;
   sharedCapacitiesLabel: string;
+  cpsatCardTitle: string;
+  bfbCardTitle: string;
+  rfCardTitle: string;
+  upgradedSpendLine: (count: number, pct: number, spend: string) => string;
+  cpsatGainLabel: string;
+  cpsatGainNaiveLabel: string;
+  savingsChartTitle: string;
+  barSavingsName: string;
+  barSpendName: string;
+  sensitivityTitle: string;
+  colPenaltyMult: string;
+  colGain: string;
+  colReroute: string;
+  viewAllocations: (count: number) => string;
+  colOrder: string;
+  colTransition: string;
+  colCost: string;
+  colProbShift: string;
+  colNetSaving: string;
+  // Methodology Evidence
+  methodologySummary: string;
+  mlBenchTitle: string;
+  colModel: string;
+  ragAblationTitle: string;
+  colMode: string;
   // Page 2 Copilot
   copilotWelcome: string;
   activeOrderContext: string;
@@ -91,7 +141,27 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     triageSubtitle: "Click any order row to inspect calibrated probability, separated Actionable vs Contextual SHAP, and associational counterfactuals.",
     searchPlaceholder: "Search order ID, region, market, category, or shipping mode…",
     allRiskTiers: "All Risk Tiers",
-    askCopilotBtn: "Ask Copilot",
+    riskHighOpt: "High Risk (≥70%)",
+    riskMedOpt: "Medium (40–69%)",
+    riskLowOpt: "Low (<40%)",
+    colOrderId: "Order ID",
+    colRegionMarket: "Region / Market",
+    colShippingMode: "Shipping Mode",
+    colSchedDays: "Sched. Days",
+    colSales: "Sales",
+    colCalRisk: "Calibrated Risk",
+    colTier: "Tier",
+    colAction: "Action",
+    askCopilotBtn: "Copilot",
+    showingOrders: (shown, total) => `Showing ${shown} of ${total} filtered orders`,
+    targetLabel: "Target",
+    computingShap: "Computing Actionable vs Contextual SHAP & associational counterfactuals…",
+    actionableShapTitle: "Actionable SHAP (Intervenable Lever)",
+    contextualShapTitle: "Contextual SHAP (Non-Intervenable Top-6)",
+    counterfactualTitle: "Associational Counterfactual Rescoring (Upgrade-Only, Derived Scheduled Days)",
+    counterfactualWarn: "Observational correlation — not causal effect",
+    schedSuffix: "d sched",
+    currentTag: "current",
     batchTitle: "Multi-Order Batch CP-SAT Optimizer",
     batchSubtitle: "Jointly allocates shared daily tier slots & global budget across N concurrent high-risk orders (integerized ×100 cents).",
     runCpsatBtn: "Run CP-SAT Solver",
@@ -99,10 +169,37 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     batchSizeLabel: "Batch Size (Orders)",
     budgetLabel: "Total Upgrade Budget ($ USD)",
     penaltyLabel: "SLA Penalty Multiplier (× Order Sales)",
+    penaltyOptLow: "Low SLA cost",
+    penaltyOptBase: "Base SLA cost",
+    penaltyOptHigh: "High SLA cost",
     regimeBoundaryLabel: "Cohort Regime Boundary (compare tie vs combinatorial contention):",
     presetTopRisk: "Top-30 Homogeneous High-Risk ($250)",
     presetMixedTier: "Mixed-Tier Tight Contention ($110)",
     sharedCapacitiesLabel: "Shared Daily Tier Capacities (reduce below baseline demand to test INFEASIBLE diagnostics)",
+    cpsatCardTitle: "CP-SAT Exact Optimal",
+    bfbCardTitle: "Bang-for-Buck Greedy (Strong)",
+    rfCardTitle: "Risk-First Greedy (Naive)",
+    upgradedSpendLine: (count, pct, spend) => `${count} upgraded (${pct}%) · Spend $${spend}`,
+    cpsatGainLabel: "CP-SAT combinatorial gain:",
+    cpsatGainNaiveLabel: "CP-SAT gain vs naive:",
+    savingsChartTitle: "Expected Savings vs Upgrade Spend ($ USD)",
+    barSavingsName: "Expected Savings ($)",
+    barSpendName: "Upgrade Spend ($)",
+    sensitivityTitle: "Penalty Multiplier Sensitivity Sweep (0.05 / 0.15 / 0.30)",
+    colPenaltyMult: "Penalty ×",
+    colGain: "Gain",
+    colReroute: "Reroute",
+    viewAllocations: (count) => `View Upgraded Batch Allocations (${count} orders)`,
+    colOrder: "Order",
+    colTransition: "Transition",
+    colCost: "Cost",
+    colProbShift: "Prob Shift",
+    colNetSaving: "Net Saving",
+    methodologySummary: "Methodology Evidence: Calibration Curve & 50-Query Segmented RAG Ablation",
+    mlBenchTitle: "Chronological Test Split Benchmark (4 Models)",
+    colModel: "Model",
+    ragAblationTitle: "50-Query Self-Authored Ablation (Subsets Never Pooled)",
+    colMode: "Mode",
     copilotWelcome:
       "Welcome to **ChainCopilot V2.2** — a **deterministic-first** multilingual fulfillment assistant (`Order Lookup → Calibrated ML & Actionable/Contextual SHAP → Batch CP-SAT → Hybrid RAG Raw-Score Gate → LLM Synthesis`).\n\nAsk in **English, 中文, 日本語, or Español**. If the LLM is unavailable or times out (20s), the pipeline degrades cleanly to the **Deterministic Offline Synthesizer**.",
     activeOrderContext: "Active Order Context",
@@ -158,7 +255,27 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     triageSubtitle: "点击任意订单展开校准延误概率、可干预 vs 不可干预 SHAP 归因，以及关联性反事实重算。",
     searchPlaceholder: "搜索订单号、区域、市场、品类或运输方式…",
     allRiskTiers: "全部风险等级",
-    askCopilotBtn: "交给 Copilot",
+    riskHighOpt: "高风险 (≥70%)",
+    riskMedOpt: "中风险 (40–69%)",
+    riskLowOpt: "低风险 (<40%)",
+    colOrderId: "订单号",
+    colRegionMarket: "区域 / 市场",
+    colShippingMode: "运输方式",
+    colSchedDays: "计划天数",
+    colSales: "订单金额",
+    colCalRisk: "校准延误概率",
+    colTier: "风险等级",
+    colAction: "操作",
+    askCopilotBtn: "问助手",
+    showingOrders: (shown, total) => `当前显示 ${shown} / ${total} 笔筛选订单`,
+    targetLabel: "目标标签",
+    computingShap: "正在计算可干预/不可干预 SHAP 归因与关联性反事实…",
+    actionableShapTitle: "可干预 SHAP 归因（运营杠杆）",
+    contextualShapTitle: "不可干预上下文 SHAP（Top-6 特征）",
+    counterfactualTitle: "关联性反事实重算（仅允许升级，计划天数自动派生）",
+    counterfactualWarn: "观测相关性估计 — 非严格因果效应",
+    schedSuffix: "天计划",
+    currentTag: "当前方案",
     batchTitle: "多订单共享运力 CP-SAT 批量优化器",
     batchSubtitle: "在共享每日运力槽位与全局预算约束下，联合优化 N 笔并发高风险订单（目标函数整数化×100美分）。",
     runCpsatBtn: "运行 CP-SAT 求解",
@@ -166,10 +283,37 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     batchSizeLabel: "批量订单数",
     budgetLabel: "总升级预算 ($ USD)",
     penaltyLabel: "SLA 违约惩罚系数 (× 订单金额)",
+    penaltyOptLow: "低违约成本",
+    penaltyOptBase: "基准违约成本",
+    penaltyOptHigh: "高违约成本",
     regimeBoundaryLabel: "批次情景边界对比（观察同成本打平 vs 异质紧约束争抢）：",
     presetTopRisk: "Top-30 同档位高风险 ($250)",
     presetMixedTier: "多档位紧约束争抢 ($110)",
     sharedCapacitiesLabel: "共享每日档位运力上限（调低至基线需求以下可触发 INFEASIBLE 诊断）",
+    cpsatCardTitle: "CP-SAT 精确最优解",
+    bfbCardTitle: "性价比贪心（强基线）",
+    rfCardTitle: "高风险优先贪心（弱基线）",
+    upgradedSpendLine: (count, pct, spend) => `升级 ${count} 单 (${pct}%) · 花费 $${spend}`,
+    cpsatGainLabel: "CP-SAT 相对强基线增益：",
+    cpsatGainNaiveLabel: "CP-SAT 相对弱基线增益：",
+    savingsChartTitle: "期望损失节省 vs 升级花费 ($ USD)",
+    barSavingsName: "期望节省 ($)",
+    barSpendName: "升级花费 ($)",
+    sensitivityTitle: "SLA 惩罚系数敏感性分析 (0.05 / 0.15 / 0.30)",
+    colPenaltyMult: "惩罚系数",
+    colGain: "组合增益",
+    colReroute: "改派率",
+    viewAllocations: (count) => `展开查看已升级订单明细（共 ${count} 单）`,
+    colOrder: "订单号",
+    colTransition: "改派方案",
+    colCost: "升级成本",
+    colProbShift: "延误概率变化",
+    colNetSaving: "净节省",
+    methodologySummary: "方法论证据：概率校准曲线 & 50 题分组 RAG 消融实验",
+    mlBenchTitle: "严格时间切分测试集基准（4 模型对比）",
+    colModel: "模型",
+    ragAblationTitle: "50 题自建 RAG 消融对比（中英文绝不混平均）",
+    colMode: "检索模式",
     copilotWelcome:
       "欢迎使用 **ChainCopilot V2.2** —— **确定性优先**的多语言供应链异常处置助手（`订单查询 → 校准 ML 与可干预 SHAP → 批量 CP-SAT → 混合 RAG 原始分拒答门 → 大模型综合`）。\n\n支持 **简体中文、繁體中文、English、日本語、Español** 提问与回答；若外部 LLM 超时（20s）或无 Key，将自动无损降级至确定性离线模板。",
     activeOrderContext: "当前绑定订单",
@@ -224,7 +368,27 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     triageSubtitle: "點擊任一訂單展開校準延誤機率、可干預 vs 不可干預 SHAP 歸因與關聯性反事實重算。",
     searchPlaceholder: "搜尋訂單編號、區域、市場、品類或運輸方式…",
     allRiskTiers: "全部風險等級",
-    askCopilotBtn: "交給 Copilot",
+    riskHighOpt: "高風險 (≥70%)",
+    riskMedOpt: "中風險 (40–69%)",
+    riskLowOpt: "低風險 (<40%)",
+    colOrderId: "訂單編號",
+    colRegionMarket: "區域 / 市場",
+    colShippingMode: "運輸方式",
+    colSchedDays: "計畫天數",
+    colSales: "訂單金額",
+    colCalRisk: "校準延誤機率",
+    colTier: "風險等級",
+    colAction: "操作",
+    askCopilotBtn: "問助理",
+    showingOrders: (shown, total) => `顯示 ${shown} / ${total} 筆篩選訂單`,
+    targetLabel: "目標標籤",
+    computingShap: "正在計算可干預/不可干預 SHAP 與關聯性反事實…",
+    actionableShapTitle: "可干預 SHAP 歸因（營運槓桿）",
+    contextualShapTitle: "不可干預上下文 SHAP（Top-6 特徵）",
+    counterfactualTitle: "關聯性反事實重算（僅允許升級，計畫天數自動派生）",
+    counterfactualWarn: "觀測相關性估計 — 非嚴格因果效應",
+    schedSuffix: "天計畫",
+    currentTag: "目前方案",
     batchTitle: "多訂單共享運力 CP-SAT 批次最佳化器",
     batchSubtitle: "在共享每日運力名額與全域預算約束下，聯合最佳化 N 筆並發高風險訂單（整數化×100美分）。",
     runCpsatBtn: "執行 CP-SAT 求解",
@@ -232,10 +396,37 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     batchSizeLabel: "批次訂單數",
     budgetLabel: "總升級預算 ($ USD)",
     penaltyLabel: "SLA 違約懲罰係數 (× 訂單金額)",
+    penaltyOptLow: "低違約成本",
+    penaltyOptBase: "基準違約成本",
+    penaltyOptHigh: "高違約成本",
     regimeBoundaryLabel: "批次情境邊界對比（觀察同成本打平 vs 異質緊約束爭搶）：",
     presetTopRisk: "Top-30 同檔位高風險 ($250)",
     presetMixedTier: "多檔位緊約束爭搶 ($110)",
     sharedCapacitiesLabel: "共享每日檔位運力上限（調低於基線需求可測試 INFEASIBLE 診斷）",
+    cpsatCardTitle: "CP-SAT 精確最佳解",
+    bfbCardTitle: "性價比貪心（強基線）",
+    rfCardTitle: "高風險優先貪心（弱基線）",
+    upgradedSpendLine: (count, pct, spend) => `升級 ${count} 單 (${pct}%) · 花費 $${spend}`,
+    cpsatGainLabel: "CP-SAT 相對強基線增益：",
+    cpsatGainNaiveLabel: "CP-SAT 相對弱基線增益：",
+    savingsChartTitle: "期望損失節省 vs 升級花費 ($ USD)",
+    barSavingsName: "期望節省 ($)",
+    barSpendName: "升級花費 ($)",
+    sensitivityTitle: "SLA 懲罰係數敏感性分析 (0.05 / 0.15 / 0.30)",
+    colPenaltyMult: "懲罰係數",
+    colGain: "組合增益",
+    colReroute: "改派率",
+    viewAllocations: (count) => `展開查看已升級訂單明細（共 ${count} 單）`,
+    colOrder: "訂單編號",
+    colTransition: "改派方案",
+    colCost: "升級成本",
+    colProbShift: "延誤機率變化",
+    colNetSaving: "淨節省",
+    methodologySummary: "方法論證據：機率校準曲線 & 50 題分組 RAG 消融實驗",
+    mlBenchTitle: "嚴格時間切分測試集基準（4 模型對比）",
+    colModel: "模型",
+    ragAblationTitle: "50 題自建 RAG 消融對比（中英文絕不混平均）",
+    colMode: "檢索模式",
     copilotWelcome:
       "歡迎使用 **ChainCopilot V2.2** —— **確定性優先**的多語言供應鏈異常處置助理。\n\n支援 **繁體中文、简体中文、English、日本語、Español** 提問與回覆，並附帶完整工具執行軌跡與 SOP 原文引用。",
     activeOrderContext: "目前綁定訂單",
@@ -290,7 +481,27 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     triageSubtitle: "注文行をクリックして校正済み遅延確率、介入可能/不可 SHAP、反事実再スコアを確認できます。",
     searchPlaceholder: "注文ID・地域・市場・カテゴリ・配送モードを検索…",
     allRiskTiers: "すべてのリスク帯",
-    askCopilotBtn: "Copilotに相談",
+    riskHighOpt: "高リスク (≥70%)",
+    riskMedOpt: "中リスク (40–69%)",
+    riskLowOpt: "低リスク (<40%)",
+    colOrderId: "注文ID",
+    colRegionMarket: "地域 / 市場",
+    colShippingMode: "配送モード",
+    colSchedDays: "予定日数",
+    colSales: "売上金額",
+    colCalRisk: "校正済み遅延確率",
+    colTier: "リスク帯",
+    colAction: "操作",
+    askCopilotBtn: "Copilot",
+    showingOrders: (shown, total) => `絞り込み ${total} 件中 ${shown} 件を表示`,
+    targetLabel: "目的変数",
+    computingShap: "介入可能/不可 SHAP と反事実再スコアを計算中…",
+    actionableShapTitle: "介入可能 SHAP（運用レバー）",
+    contextualShapTitle: "介入不可コンテキスト SHAP（上位6特徴）",
+    counterfactualTitle: "関連的反事実再スコア（アップグレード限定・予定日数自動導出）",
+    counterfactualWarn: "観測上の相関推定 — 厳密な因果効果ではありません",
+    schedSuffix: "日予定",
+    currentTag: "現行",
     batchTitle: "複数注文バッチ CP-SAT 最適化シミュレーター",
     batchSubtitle: "共有キャパシティと総予算制約の下で N 件の高リスク注文を同時最適化（セント単位整数化）。",
     runCpsatBtn: "CP-SAT を実行",
@@ -298,10 +509,37 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     batchSizeLabel: "バッチ件数",
     budgetLabel: "総アップグレード予算 ($ USD)",
     penaltyLabel: "SLA 遅延ペナルティ係数 (× 売上)",
+    penaltyOptLow: "低ペナルティ",
+    penaltyOptBase: "基準ペナルティ",
+    penaltyOptHigh: "高ペナルティ",
     regimeBoundaryLabel: "境界条件の比較（同コスト引き分け vs 異質制約の競合）：",
     presetTopRisk: "上位30件 同ティア高リスク ($250)",
     presetMixedTier: "複合ティア厳格制約 ($110)",
     sharedCapacitiesLabel: "日次共有キャパシティ上限（需要未満にすると INFEASIBLE 診断を確認可能）",
+    cpsatCardTitle: "CP-SAT 厳密最適解",
+    bfbCardTitle: "費用対効果貪欲法（強ベースライン）",
+    rfCardTitle: "高リスク優先貪欲法（弱ベースライン）",
+    upgradedSpendLine: (count, pct, spend) => `${count} 件変更 (${pct}%) · 費用 $${spend}`,
+    cpsatGainLabel: "CP-SAT 強ベースライン比利得：",
+    cpsatGainNaiveLabel: "CP-SAT 弱ベースライン比利得：",
+    savingsChartTitle: "期待損失削減 vs 追加費用 ($ USD)",
+    barSavingsName: "期待削減額 ($)",
+    barSpendName: "アップグレード費用 ($)",
+    sensitivityTitle: "ペナルティ係数感度分析 (0.05 / 0.15 / 0.30)",
+    colPenaltyMult: "係数 ×",
+    colGain: "利得",
+    colReroute: "変更率",
+    viewAllocations: (count) => `アップグレード対象注文の内訳を表示（${count} 件）`,
+    colOrder: "注文ID",
+    colTransition: "変更内容",
+    colCost: "費用",
+    colProbShift: "確率推移",
+    colNetSaving: "純削減額",
+    methodologySummary: "方法論エビデンス：確率校正曲線 & 50問セグメント別 RAG アブレーション",
+    mlBenchTitle: "時系列テスト分割ベンチマーク（4モデル比較）",
+    colModel: "モデル",
+    ragAblationTitle: "50問自作 RAG アブレーション（言語別分離評価）",
+    colMode: "モード",
     copilotWelcome:
       "**ChainCopilot V2.2** へようこそ。決定論的パイプラインに基づく多言語サプライチェーン異常対応アシスタントです。\n\n**日本語・English・中文・Español** で質問でき、すべての回答はモデル出力と SOP 条項に厳密に根拠付けられます。",
     activeOrderContext: "対象注文コンテキスト",
@@ -356,7 +594,27 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     triageSubtitle: "Haz clic en cualquier pedido para ver probabilidad calibrada, SHAP Accionable vs Contextual y contrafactuales.",
     searchPlaceholder: "Buscar ID de pedido, región, mercado, categoría o modo de envío…",
     allRiskTiers: "Todos los Niveles",
-    askCopilotBtn: "Consultar Copilot",
+    riskHighOpt: "Alto Riesgo (≥70%)",
+    riskMedOpt: "Medio (40–69%)",
+    riskLowOpt: "Bajo (<40%)",
+    colOrderId: "Pedido",
+    colRegionMarket: "Región / Mercado",
+    colShippingMode: "Modo de Envío",
+    colSchedDays: "Días Prog.",
+    colSales: "Ventas",
+    colCalRisk: "Riesgo Calibrado",
+    colTier: "Nivel",
+    colAction: "Acción",
+    askCopilotBtn: "Copilot",
+    showingOrders: (shown, total) => `Mostrando ${shown} de ${total} pedidos filtrados`,
+    targetLabel: "Etiqueta",
+    computingShap: "Calculando SHAP Accionable/Contextual y contrafactuales asociativos…",
+    actionableShapTitle: "SHAP Accionable (Palanca Operativa)",
+    contextualShapTitle: "SHAP Contextual (Top-6 No Intervenibles)",
+    counterfactualTitle: "Recálculo Contrafactual Asociativo (Solo Mejoras, Días Derivados)",
+    counterfactualWarn: "Correlación observacional — no es efecto causal estricto",
+    schedSuffix: "d prog.",
+    currentTag: "actual",
     batchTitle: "Optimizador Multi-Pedido CP-SAT",
     batchSubtitle: "Asigna conjuntamente capacidad diaria compartida y presupuesto global entre N pedidos de alto riesgo.",
     runCpsatBtn: "Ejecutar CP-SAT",
@@ -364,10 +622,37 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     batchSizeLabel: "Tamaño del Lote",
     budgetLabel: "Presupuesto Total de Mejora ($ USD)",
     penaltyLabel: "Multiplicador de Penalización SLA (× Ventas)",
+    penaltyOptLow: "Costo SLA bajo",
+    penaltyOptBase: "Costo SLA base",
+    penaltyOptHigh: "Costo SLA alto",
     regimeBoundaryLabel: "Límite de Régimen (empate homogéneo vs contienda heterogénea):",
     presetTopRisk: "Top-30 Alto Riesgo Homogéneo ($250)",
     presetMixedTier: "Contienda Multi-Nivel ($110)",
     sharedCapacitiesLabel: "Capacidades Diarias Compartidas (reduce bajo demanda base para probar INFEASIBLE)",
+    cpsatCardTitle: "CP-SAT Óptimo Exacto",
+    bfbCardTitle: "Greedy Costo-Beneficio (Fuerte)",
+    rfCardTitle: "Greedy por Riesgo (Ingenuo)",
+    upgradedSpendLine: (count, pct, spend) => `${count} mejorados (${pct}%) · Gasto $${spend}`,
+    cpsatGainLabel: "Ganancia combinatoria CP-SAT:",
+    cpsatGainNaiveLabel: "Ganancia vs base ingenua:",
+    savingsChartTitle: "Ahorro Esperado vs Gasto de Mejora ($ USD)",
+    barSavingsName: "Ahorro Esperado ($)",
+    barSpendName: "Gasto de Mejora ($)",
+    sensitivityTitle: "Análisis de Sensibilidad SLA (0.05 / 0.15 / 0.30)",
+    colPenaltyMult: "Penalización ×",
+    colGain: "Ganancia",
+    colReroute: "Mejora %",
+    viewAllocations: (count) => `Ver Pedidos Mejorados (${count} pedidos)`,
+    colOrder: "Pedido",
+    colTransition: "Transición",
+    colCost: "Costo",
+    colProbShift: "Cambio Prob.",
+    colNetSaving: "Ahorro Neto",
+    methodologySummary: "Evidencia Metodológica: Curva de Calibración y Ablación RAG (50 Consultas)",
+    mlBenchTitle: "Benchmark en Split Cronológico (4 Modelos)",
+    colModel: "Modelo",
+    ragAblationTitle: "Ablación RAG de 50 Consultas (Subconjuntos Separados)",
+    colMode: "Modo",
     copilotWelcome:
       "Bienvenido a **ChainCopilot V2.2** — asistente multilingüe **determinista** para gestión de excepciones logísticas.\n\nPregunta en **Español, English, 中文 o 日本語**. Si el LLM no está disponible o supera los 20s, el sistema degrada limpiamente al sintetizador offline.",
     activeOrderContext: "Pedido Seleccionado",
