@@ -1,0 +1,57 @@
+import type {
+  BatchOptimizeResponse,
+  CopilotResponse,
+  HealthStatus,
+  MetricsResponse,
+  OrderInspectResponse,
+  OrderRecord,
+} from "./types";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    ...init,
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText);
+    throw new Error(`API ${res.status}: ${text}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => request<HealthStatus>("/api/health"),
+  metrics: () => request<MetricsResponse>("/api/metrics"),
+  orders: (params?: { risk_level?: string; market?: string; search?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.risk_level) q.set("risk_level", params.risk_level);
+    if (params?.market) q.set("market", params.market);
+    if (params?.search) q.set("search", params.search);
+    q.set("limit", String(params?.limit ?? 40));
+    return request<{ total: number; items: OrderRecord[] }>(`/api/orders?${q.toString()}`);
+  },
+  inspectOrder: (orderId: string) =>
+    request<OrderInspectResponse>(`/api/orders/${encodeURIComponent(orderId)}/inspect`),
+  optimizeBatch: (payload: {
+    batch_size: number;
+    total_budget: number;
+    penalty_multiplier: number;
+    selection_strategy?: "top_risk" | "mixed_tier_high_risk";
+    capacity_overrides?: Record<string, number>;
+    include_sensitivity?: boolean;
+  }) =>
+    request<BatchOptimizeResponse>("/api/optimize/batch", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  copilotChat: (payload: {
+    message: string;
+    history?: { role: string; content: string }[];
+    order_id?: string | null;
+    provider?: "openai" | "offline";
+  }) =>
+    request<CopilotResponse>("/api/copilot/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};

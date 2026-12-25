@@ -1,0 +1,30 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# OpenMP runtime required by XGBoost on Linux
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+COPY . .
+
+# Prepare operational DB & artifacts at image build time (uses real DataCo CSV if present,
+# otherwise falls back to DataCo-schema fixture), then stash read-only seeds for named volumes.
+RUN uv run python -m src.data.prepare_dataco \
+    && uv run python -m src.ml.train \
+    && uv run python -m src.reasoning.optimizer \
+    && uv run python -m src.rag.index --force-local \
+    && uv run python -m eval.eval_rag \
+    && mkdir -p /app/seed/chroma_db \
+    && cp /app/data/db/chain_copilot.db /app/seed/chain_copilot.db \
+    && cp -a /app/artifacts/chroma_db/. /app/seed/chroma_db/ \
+    && chmod +x /app/scripts/docker_entrypoint.sh
+
+EXPOSE 8000
+
+ENTRYPOINT ["/app/scripts/docker_entrypoint.sh"]
