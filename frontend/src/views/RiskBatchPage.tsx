@@ -10,12 +10,14 @@ import {
   Download,
   FileText,
   Gauge,
+  HelpCircle,
   Info,
   RotateCcw,
   Search,
   ShieldAlert,
   TrendingUp,
   Upload,
+  X,
 } from "lucide-react";
 import {
   Bar,
@@ -90,6 +92,22 @@ export function RiskBatchPage({
   const [customFilename, setCustomFilename] = useState<string | null>(null);
   const [uploadWarnings, setUploadWarnings] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [showGuide, setShowGuide] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("chaincopilot_hide_guide") !== "1";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleGuide = (next: boolean) => {
+    setShowGuide(next);
+    try {
+      localStorage.setItem("chaincopilot_hide_guide", next ? "0" : "1");
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const activeOrders = customOrders ?? orders;
   const [capOverrides, setCapOverrides] = useState<Record<string, number>>(() => {
@@ -343,6 +361,51 @@ export function RiskBatchPage({
 
   return (
     <div className="space-y-5">
+      {/* Dismissible 3-Step Plain-Language Quick Guide */}
+      {showGuide ? (
+        <div className="rounded-2xl border border-sky-500/30 bg-sky-500/8 p-4 text-xs">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold text-sky-200">
+              <HelpCircle className="h-4 w-4 text-sky-400" />
+              {t.guideTitle}
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleGuide(false)}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+            >
+              <X className="h-3 w-3" />
+              {t.guideHideBtn}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3">
+              <div className="font-semibold text-slate-100">{t.guideStep1Title}</div>
+              <p className="mt-1 leading-relaxed text-slate-300">{t.guideStep1Desc}</p>
+            </div>
+            <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3">
+              <div className="font-semibold text-slate-100">{t.guideStep2Title}</div>
+              <p className="mt-1 leading-relaxed text-slate-300">{t.guideStep2Desc}</p>
+            </div>
+            <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3">
+              <div className="font-semibold text-slate-100">{t.guideStep3Title}</div>
+              <p className="mt-1 leading-relaxed text-slate-300">{t.guideStep3Desc}</p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => toggleGuide(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-sky-500/40 hover:text-sky-200"
+          >
+            <HelpCircle className="h-3.5 w-3.5 text-sky-400" />
+            {t.guideShowBtn}
+          </button>
+        </div>
+      )}
+
       {/* Transparent Dataset Source Notice */}
       {isFallbackData && (
         <div className="flex flex-wrap items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-100">

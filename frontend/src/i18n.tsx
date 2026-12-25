@@ -35,6 +35,15 @@ export interface TranslationDict {
   kpiHighRiskLabel: string;
   kpiCpsatGainLabel: string;
   kpiRagModeLabel: string;
+  guideTitle: string;
+  guideStep1Title: string;
+  guideStep1Desc: string;
+  guideStep2Title: string;
+  guideStep2Desc: string;
+  guideStep3Title: string;
+  guideStep3Desc: string;
+  guideHideBtn: string;
+  guideShowBtn: string;
   triageTitle: string;
   triageSubtitle: string;
   searchPlaceholder: string;
@@ -137,6 +146,15 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     kpiHighRiskLabel: "High-Risk Operational Orders",
     kpiCpsatGainLabel: "CP-SAT vs Bang-for-Buck Gain",
     kpiRagModeLabel: "50-Query RAG Mode",
+    guideTitle: "New here? 3 steps to use ChainCopilot (plain-English guide)",
+    guideStep1Title: "1. Spot High-Risk Orders",
+    guideStep1Desc: "Red badges flag orders likely to arrive late. Click any row to see why — or upload your own CSV file.",
+    guideStep2Title: "2. Pick Best Upgrades",
+    guideStep2Desc: "Set your total budget & cut-off hour; the optimizer chooses which orders to expedite to save the most SLA cost, then exports a dispatch CSV.",
+    guideStep3Title: "3. Ask the AI Assistant",
+    guideStep3Desc: "Open ChainCopilot AI on the left and ask in plain language — it checks the order, runs the math, and cites company SOPs.",
+    guideHideBtn: "Hide guide",
+    guideShowBtn: "3-Step Guide",
     triageTitle: "Operational Risk Triage & Inline SHAP Inspector",
     triageSubtitle: "Click any order row to inspect calibrated probability, separated Actionable vs Contextual SHAP, and associational counterfactuals.",
     searchPlaceholder: "Search order ID, region, market, category, or shipping mode…",
@@ -251,6 +269,15 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     kpiHighRiskLabel: "高风险留出订单数",
     kpiCpsatGainLabel: "CP-SAT 相对强基线增益",
     kpiRagModeLabel: "50 题 RAG 运行模式",
+    guideTitle: "第一次用？3 步看懂 ChainCopilot（零术语引导）",
+    guideStep1Title: "1. 先看红单（找风险）",
+    guideStep1Desc: "红色标签代表最可能延误的订单。点开任意一行就能看延误原因，也可以直接上传你自己的订单 CSV。",
+    guideStep2Title: "2. 再算省钱方案（一键派单）",
+    guideStep2Desc: "设好总预算和截单时间，系统自动挑出最划算的升级单，算完一键导出改派清单（CSV）或汇报文档。",
+    guideStep3Title: "3. 不懂就问助手（查规则）",
+    guideStep3Desc: "点左侧「ChainCopilot 助手」直接用中文提问，它会自动查订单、算方案并翻出公司 SOP 原文给你写好建议。",
+    guideHideBtn: "收起引导",
+    guideShowBtn: "3 步上手引导",
     triageTitle: "履约风险分诊与内嵌 SHAP 归因面板",
     triageSubtitle: "点击任意订单展开校准延误概率、可干预 vs 不可干预 SHAP 归因，以及关联性反事实重算。",
     searchPlaceholder: "搜索订单号、区域、市场、品类或运输方式…",
@@ -364,6 +391,15 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     kpiHighRiskLabel: "高風險留出訂單數",
     kpiCpsatGainLabel: "CP-SAT 相對強基線增益",
     kpiRagModeLabel: "50 題 RAG 運行模式",
+    guideTitle: "第一次使用？3 步驟看懂 ChainCopilot（白話導覽）",
+    guideStep1Title: "1. 先看紅單（找風險）",
+    guideStep1Desc: "紅色標籤代表最可能延誤的訂單。點擊任一列即可查看原因，或直接上傳自己的訂單 CSV。",
+    guideStep2Title: "2. 計算省錢方案（一鍵派單）",
+    guideStep2Desc: "設定總預算與截單時間，系統自動挑出最划算的升級訂單，並可一鍵匯出改派表或簡報。",
+    guideStep3Title: "3. 直接問助理（查 SOP）",
+    guideStep3Desc: "切換左側「ChainCopilot 助理」直接提問，系統會自動查單、試算並附上公司 SOP 原文引用。",
+    guideHideBtn: "隱藏導覽",
+    guideShowBtn: "3 步導覽",
     triageTitle: "履約風險分診與內嵌 SHAP 歸因面板",
     triageSubtitle: "點擊任一訂單展開校準延誤機率、可干預 vs 不可干預 SHAP 歸因與關聯性反事實重算。",
     searchPlaceholder: "搜尋訂單編號、區域、市場、品類或運輸方式…",
@@ -477,6 +513,15 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     kpiHighRiskLabel: "高リスク評価対象注文",
     kpiCpsatGainLabel: "CP-SAT vs 強欲ベースライン利得",
     kpiRagModeLabel: "50問 RAG 実行モード",
+    guideTitle: "初めての方へ：3ステップでわかる ChainCopilot",
+    guideStep1Title: "1. 高リスク注文を確認",
+    guideStep1Desc: "赤いバッジは遅延可能性が高い注文です。行をクリックして原因を見るか、独自の CSV をアップロードできます。",
+    guideStep2Title: "2. 最適なアップグレードを計算",
+    guideStep2Desc: "予算と締切時刻を設定すると、最も損失を抑える変更案を自動計算し、配送指示 CSV を出力できます。",
+    guideStep3Title: "3. AI アシスタントに質問",
+    guideStep3Desc: "左の ChainCopilot AI から日本語で質問すると、注文確認・試算・社内 SOP 引用まで自動で回答します。",
+    guideHideBtn: "ガイドを閉じる",
+    guideShowBtn: "3ステップガイド",
     triageTitle: "配送遅延リスクトリアージ & インライン SHAP",
     triageSubtitle: "注文行をクリックして校正済み遅延確率、介入可能/不可 SHAP、反事実再スコアを確認できます。",
     searchPlaceholder: "注文ID・地域・市場・カテゴリ・配送モードを検索…",
@@ -590,6 +635,15 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     kpiHighRiskLabel: "Pedidos de Alto Riesgo",
     kpiCpsatGainLabel: "Ganancia CP-SAT vs Greedy Fuerte",
     kpiRagModeLabel: "Modo RAG (50 Consultas)",
+    guideTitle: "¿Primera vez? 3 pasos para usar ChainCopilot (sin jerga)",
+    guideStep1Title: "1. Detecta Pedidos en Riesgo",
+    guideStep1Desc: "Las etiquetas rojas marcan pedidos con alta probabilidad de retraso. Haz clic en una fila o sube tu propio CSV.",
+    guideStep2Title: "2. Elige Mejoras Óptimas",
+    guideStep2Desc: "Define tu presupuesto y hora límite; el sistema elige qué pedidos acelerar para ahorrar costos SLA y exporta el CSV de despacho.",
+    guideStep3Title: "3. Pregunta al Asistente AI",
+    guideStep3Desc: "Abre ChainCopilot AI y pregunta en lenguaje natural: revisa el pedido, calcula opciones y cita las políticas SOP.",
+    guideHideBtn: "Ocultar guía",
+    guideShowBtn: "Guía en 3 pasos",
     triageTitle: "Triaje de Riesgo Operativo e Inspector SHAP",
     triageSubtitle: "Haz clic en cualquier pedido para ver probabilidad calibrada, SHAP Accionable vs Contextual y contrafactuales.",
     searchPlaceholder: "Buscar ID de pedido, región, mercado, categoría o modo de envío…",
