@@ -1,1 +1,1 @@
-"""Multi-provider tool-calling Agentic AI package (OpenAI / AWS Bedrock / Mock)."""
+"""Deterministic-first supply-chain Copilot with single LLMProvider (OpenAI + Offline Fallback)."""

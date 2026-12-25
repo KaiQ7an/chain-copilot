@@ -1,4 +1,4 @@
-# ChainCopilot V2.1 (Hardened Engineering Edition)
+# ChainCopilot V2.2 (Hardened Engineering Edition)
 
 An end-to-end **supply-chain fulfillment delay risk prediction, multi-order combinatorial optimization, and grounded SOP exception copilot** designed around methodological honesty, explicit leakage controls, deterministic execution boundaries, and verifiable offline resilience.
 

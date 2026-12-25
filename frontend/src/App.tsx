@@ -65,7 +65,7 @@ export default function App() {
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-slate-50">
-              ChainCopilot <span className="font-mono text-[10px] font-medium text-sky-400">V2.1</span>
+              ChainCopilot <span className="font-mono text-[10px] font-medium text-sky-400">V2.2</span>
             </div>
             <div className="text-[11px] text-slate-400">
               Hardened Engineering Edition

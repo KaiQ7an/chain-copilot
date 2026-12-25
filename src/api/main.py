@@ -1,4 +1,4 @@
-"""FastAPI REST backend for ChainCopilot V2.1 (Hardened Engineering Edition).
+"""FastAPI REST backend for ChainCopilot V2.2 (Hardened Engineering Edition).
 
 Endpoints:
 - GET  /api/health
@@ -40,7 +40,7 @@ app = FastAPI(
         "multi-order CP-SAT batch optimization, Hybrid RAG with raw-score abstention gate, "
         "and deterministic-first Copilot."
     ),
-    version="2.1.0",
+    version="2.2.0",
 )
 
 app.add_middleware(
@@ -123,7 +123,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "ChainCopilot",
-        "version": "2.1.0",
+        "version": "2.2.0",
         "llm_provider_configured": settings.llm_provider,
         "llm_effective_mode": llm_mode,
         "openai_key_present": key_present,
