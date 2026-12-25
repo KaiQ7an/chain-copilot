@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-25T08:20:58.853203+00:00",
+  "test_orders_evaluated": 9863,
+  "propensity_model": "Multinomial LogisticRegression on CONTEXTUAL_FEATURES only",
+  "propensity_clip_bounds": [
+    0.02,
+    0.98
+  ],
+  "propensity_clip_fraction": 0.0,
+  "propensity_overlap_quantiles": {
+    "Standard Class": {
+      "p05": 0.5555,
+      "p50": 0.5889,
+      "p95": 0.6236
+    },
+    "Second Class": {
+      "p05": 0.1537,
+      "p50": 0.1954,
+      "p95": 0.2266
+    },
+    "First Class": {
+      "p05": 0.1269,
+      "p50": 0.1585,
+      "p95": 0.1851
+    },
+    "Same Day": {
+      "p05": 0.0466,
+      "p50": 0.0596,
+      "p95": 0.0771
+    }
+  },
+  "transitions": [
+    {
+      "from_mode": "Standard Class",
+      "to_mode": "Same Day",
+      "n_control": 5888,
+      "n_treated": 539,
+      "naive_unadjusted_ate": 0.122,
+      "xgb_associational_ate": 0.103,
+      "ipw_adjusted_ate": 0.1442,
+      "aipw_doubly_robust_ate": 0.0906,
+      "aipw_ci_95": [
+        0.0727,
+        0.1115
+      ],
+      "max_smd_before_ipw": 0.1964,
+      "max_smd_after_ipw": 0.159
+    },
+    {
+      "from_mode": "Second Class",
+      "to_mode": "Same Day",
+      "n_control": 1923,
+      "n_treated": 539,
+      "naive_unadjusted_ate": -0.2663,
+      "xgb_associational_ate": -0.2732,
+      "ipw_adjusted_ate": -0.2448,
+      "aipw_doubly_robust_ate": -0.3005,
+      "aipw_ci_95": [
+        -0.3272,
+        -0.2775
+      ],
+      "max_smd_before_ipw": 0.1689,
+      "max_smd_after_ipw": 0.2077
+    },
+    {
+      "from_mode": "First Class",
+      "to_mode": "Same Day",
+      "n_control": 1513,
+      "n_treated": 539,
+      "naive_unadjusted_ate": -0.4476,
+      "xgb_associational_ate": -0.4697,
+      "ipw_adjusted_ate": -0.4268,
+      "aipw_doubly_robust_ate": -0.48,
+      "aipw_ci_95": [
+        -0.4988,
+        -0.4624
+      ],
+      "max_smd_before_ipw": 0.202,
+      "max_smd_after_ipw": 0.219
+    },
+    {
+      "from_mode": "Standard Class",
+      "to_mode": "First Class",
+      "n_control": 5888,
+      "n_treated": 1513,
+      "naive_unadjusted_ate": 0.5697,
+      "xgb_associational_ate": 0.5727,
+      "ipw_adjusted_ate": 0.5711,
+      "aipw_doubly_robust_ate": 0.5706,
+      "aipw_ci_95": [
+        0.5556,
+        0.5859
+      ],
+      "max_smd_before_ipw": 0.0207,
+      "max_smd_after_ipw": 0.0786
+    }
+  ],
+  "methodology_caveat": "IPW and Doubly-Robust AIPW adjust for measured contextual confounders (Market, Region, Category, Segment, Payment, Sales, Order Time) under conditional ignorability. Unmeasured confounders (e.g., unobserved customer urgency) still require online randomized A/B experiments."
+}
