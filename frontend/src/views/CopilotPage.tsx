@@ -29,6 +29,14 @@ interface Props {
   health: HealthStatus | null;
 }
 
+function sanitizeLlmMarkdown(text: string): string {
+  return text
+    .replace(/\$\s*\\ge\s*([^$]+)\$/g, "≥ $1")
+    .replace(/\$\s*\\le\s*([^$]+)\$/g, "≤ $1")
+    .replace(/\$\s*\\rightarrow\s*\$/g, "→")
+    .replace(/\$\s*([^$\n]{1,40})\s*\$/g, "$1");
+}
+
 export function CopilotPage({
   selectedOrderId,
   orders,
@@ -243,7 +251,7 @@ export function CopilotPage({
               )}
 
               <div className="cc-prose">
-                <ReactMarkdown>{m.content}</ReactMarkdown>
+                <ReactMarkdown>{sanitizeLlmMarkdown(m.content)}</ReactMarkdown>
               </div>
 
               {m.meta && (
@@ -283,7 +291,7 @@ export function CopilotPage({
                               <span className={`uppercase ${traceBadgeClass(step.status)}`}>
                                 {step.status}
                               </span>
-                              <span className="text-slate-500">{step.latency_ms} ms</span>
+                              <span className="text-slate-400">{step.latency_ms} ms</span>
                             </span>
                           </div>
                           <div className="mt-0.5 text-slate-300">{step.summary}</div>
@@ -374,12 +382,12 @@ export function CopilotPage({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.inputPlaceholder}
-            className="flex-1 rounded-xl border border-slate-700/80 bg-slate-950/90 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-700/80 bg-slate-950/90 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-45"
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-400"
           >
             <Send className="h-4 w-4" />
             {sending ? t.sendingBtn : t.sendBtn}

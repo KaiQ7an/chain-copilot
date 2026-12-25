@@ -573,7 +573,7 @@ export function RiskBatchPage({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-48 rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pl-8 pr-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="w-64 rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pl-8 pr-2.5 text-xs text-slate-100 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none sm:w-72"
               />
             </div>
             <div>
@@ -607,14 +607,14 @@ export function RiskBatchPage({
             </caption>
             <thead>
               <tr className="border-b border-slate-800 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                <th scope="col" className="px-3 py-2.5">{t.colOrderId}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colRegionMarket}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colShippingMode}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colSchedDays}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colSales}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colCalRisk}</th>
-                <th scope="col" className="px-3 py-2.5">{t.colTier}</th>
-                <th scope="col" className="px-3 py-2.5 text-right">{t.colAction}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colOrderId}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colRegionMarket}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colShippingMode}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colSchedDays}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colSales}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colCalRisk}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5">{t.colTier}</th>
+                <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right">{t.colAction}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -647,7 +647,7 @@ export function RiskBatchPage({
                       </th>
                       <td data-label="Region" className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-300">
                         {order["Order Region"]}
-                        <span className="ml-1.5 text-[11px] text-slate-500">{order.Market}</span>
+                        <span className="ml-1.5 text-[11px] text-slate-400">{order.Market}</span>
                       </td>
                       <td data-label="Mode" className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-200">
                         {order["Shipping Mode"]}
@@ -660,7 +660,7 @@ export function RiskBatchPage({
                       </td>
                       <td data-label="Risk" className="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-semibold text-slate-100">
                         {calPct.toFixed(1)}%
-                        <span className="ml-1.5 text-[10px] font-normal text-slate-500">
+                        <span className="ml-1.5 text-[10px] font-normal text-slate-400">
                           (raw {rawPct.toFixed(1)}%)
                         </span>
                       </td>
@@ -680,7 +680,8 @@ export function RiskBatchPage({
 
                     {isExpanded && (
                       <tr className="bg-slate-950/75">
-                        <td colSpan={8} className="p-4">
+                        <td colSpan={8} className="p-0">
+                          <div className="sticky left-0 max-w-[calc(100vw-3rem)] p-4 lg:max-w-[calc(100vw-21rem)]">
                           {inspectLoading && !detail ? (
                             <div className="py-4 text-center text-xs text-slate-400">
                               {t.computingShap}
@@ -747,12 +748,16 @@ export function RiskBatchPage({
                                           tick={{ fill: "#cbd5e1", fontSize: 10 }}
                                         />
                                         <Tooltip
+                                          cursor={{ fill: "rgba(148, 163, 184, 0.14)" }}
                                           contentStyle={{
                                             backgroundColor: "#0f172a",
-                                            borderColor: "#334155",
+                                            borderColor: "#475569",
                                             borderRadius: 8,
-                                            fontSize: 11,
+                                            fontSize: 12,
+                                            color: "#f8fafc",
                                           }}
+                                          labelStyle={{ color: "#f8fafc", fontWeight: 600, marginBottom: 4 }}
+                                          itemStyle={{ color: "#e2e8f0" }}
                                           formatter={(v: number) => [v.toFixed(4), "SHAP"]}
                                         />
                                         <ReferenceLine x={0} stroke="#64748b" />
@@ -827,6 +832,7 @@ export function RiskBatchPage({
                               </div>
                             </div>
                           ) : null}
+                          </div>
                         </td>
                       </tr>
                     )}
@@ -1059,7 +1065,7 @@ export function RiskBatchPage({
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {t.cpsatCardTitle}
                   </span>
-                  <span className="font-mono text-[10px] text-emerald-300">
+                  <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-emerald-300">
                     {optResult.solver_metadata.solve_time_ms} ms
                   </span>
                 </div>
@@ -1115,15 +1121,19 @@ export function RiskBatchPage({
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={optimizerChartData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                      <XAxis dataKey="strategy" tick={{ fill: "#cbd5e1", fontSize: 11 }} />
+                      <XAxis dataKey="strategy" interval={0} tick={{ fill: "#cbd5e1", fontSize: 10 }} />
                       <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} />
                       <Tooltip
+                        cursor={{ fill: "rgba(148, 163, 184, 0.14)" }}
                         contentStyle={{
                           backgroundColor: "#0f172a",
-                          borderColor: "#334155",
+                          borderColor: "#475569",
                           borderRadius: 8,
-                          fontSize: 11,
+                          fontSize: 12,
+                          color: "#f8fafc",
                         }}
+                        labelStyle={{ color: "#f8fafc", fontWeight: 600, marginBottom: 4 }}
+                        itemStyle={{ color: "#e2e8f0" }}
                       />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
                       <Bar dataKey="savings" name={t.barSavingsName} fill="#34d399" radius={[4, 4, 0, 0]} />
@@ -1141,11 +1151,11 @@ export function RiskBatchPage({
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th scope="col" className="py-2 pr-2">{t.colPenaltyMult}</th>
-                        <th scope="col" className="py-2 pr-2">CP-SAT</th>
-                        <th scope="col" className="py-2 pr-2">Bang-for-Buck</th>
-                        <th scope="col" className="py-2 pr-2">{t.colGain}</th>
-                        <th scope="col" className="py-2">{t.colReroute}</th>
+                        <th scope="col" className="whitespace-nowrap py-2 pr-2">{t.colPenaltyMult}</th>
+                        <th scope="col" className="whitespace-nowrap py-2 pr-2">CP-SAT</th>
+                        <th scope="col" className="whitespace-nowrap py-2 pr-2">Bang-for-Buck</th>
+                        <th scope="col" className="whitespace-nowrap py-2 pr-2">{t.colGain}</th>
+                        <th scope="col" className="whitespace-nowrap py-2">{t.colReroute}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
@@ -1251,12 +1261,16 @@ export function RiskBatchPage({
                   <XAxis dataKey="bin" tick={{ fill: "#94a3b8", fontSize: 10 }} />
                   <YAxis domain={[0, 1]} tick={{ fill: "#94a3b8", fontSize: 10 }} />
                   <Tooltip
+                    cursor={{ stroke: "#64748b", strokeDasharray: "3 3" }}
                     contentStyle={{
                       backgroundColor: "#0f172a",
-                      borderColor: "#334155",
+                      borderColor: "#475569",
                       borderRadius: 8,
-                      fontSize: 11,
+                      fontSize: 12,
+                      color: "#f8fafc",
                     }}
+                    labelStyle={{ color: "#f8fafc", fontWeight: 600, marginBottom: 4 }}
+                    itemStyle={{ color: "#e2e8f0" }}
                   />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Line type="monotone" dataKey="ideal" name="Perfect Cal." stroke="#64748b" strokeDasharray="4 4" dot={false} />

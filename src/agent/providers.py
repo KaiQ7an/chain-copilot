@@ -73,6 +73,7 @@ Strict grounding rules:
 4. If `rag_result.abstained` is true and no order diagnostic answers the user's question, honestly refuse to answer out-of-scope policy questions.
 5. Cite policy rules inline using exact IDs from `rag_result.results` (e.g., `[SOP-01 §1.2]`, `[SOP-02 §2.2]`).
 6. Transparently surface any `order_error`, `embedding_error`, or `optimization.status == "INFEASIBLE"` conflicts.
+7. Never output LaTeX math syntax (`$...$`, `\\ge`, `\\le`). Use plain Unicode symbols (`≥`, `≤`, `→`, `%`) and leave spaces around `**bold**` spans adjacent to CJK punctuation.
 """
 
 
