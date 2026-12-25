@@ -39,6 +39,17 @@ from src.ml.predict import ASSOCIATIONAL_CAVEAT, get_predictor
 
 COST_SCALE = 100  # Exact cents integerization for CP-SAT
 
+# Operational Constraint Family #3: Carrier cut-off hours (local order_hour 0..23)
+DEFAULT_CUTOFF_HOURS: dict[str, int] = {
+    "Standard Class": 23,
+    "Second Class": 21,
+    "First Class": 18,
+    "Same Day": 14,
+}
+
+# Operational Constraint Family #4: Regional hub daily express upgrade handling cap per Market
+DEFAULT_MARKET_EXPRESS_CAP = 3
+
 
 def load_shipping_options() -> list[dict[str, Any]]:
     if not settings.db_path.exists():
@@ -123,27 +134,38 @@ def _build_option_matrix(
     orders: list[dict[str, Any]],
     shipping_options: list[dict[str, Any]],
     penalty_multiplier: float,
-) -> list[dict[str, Any]]:
-    """Precompute calibrated associational probabilities & upgrade costs for all (order, tier) pairs."""
+    cutoff_hours: dict[str, int] | None = None,
+) -> tuple[list[dict[str, Any]], int]:
+    """Precompute calibrated associational probabilities & upgrade costs for all (order, tier) pairs.
+
+    Enforces:
+    - Upgrade-only transitions (no downgrades)
+    - Carrier cut-off hours (`order_hour <= cutoff_hours[mode]` for upgrades; keep-current always allowed)
+    """
     predictor = get_predictor()
     schedule_map = load_scheduled_days_map(settings.artifacts_path)
     tier_cost_map = {opt["shipping_mode"]: float(opt["base_upgrade_cost_usd"]) for opt in shipping_options}
 
-    # Build a single vectorized batch of counterfactual records for fast scoring
     eval_records: list[dict[str, Any]] = []
     meta_index: list[tuple[int, str, float]] = []
+    cutoff_blocked = 0
 
     for i, order in enumerate(orders):
         cur_mode = str(order[PRIMARY_ACTIONABLE_FEATURE])
         cur_base_cost = tier_cost_map[cur_mode]
+        order_hour = int(order.get("order_hour", 12))
         for mode in SHIPPING_MODE_TIERS:
             if not is_valid_upgrade(cur_mode, mode):
                 continue
-            upgrade_cost = 0.0 if mode == cur_mode else max(1.0, round(tier_cost_map[mode] - cur_base_cost, 2))
+            is_upgrade = mode != cur_mode
+            if is_upgrade and cutoff_hours is not None and order_hour > cutoff_hours.get(mode, 23):
+                cutoff_blocked += 1
+                continue
+            upgrade_cost = 0.0 if not is_upgrade else max(1.0, round(tier_cost_map[mode] - cur_base_cost, 2))
             rec = dict(order)
             rec[PRIMARY_ACTIONABLE_FEATURE] = mode
             rec[DERIVED_ACTIONABLE_FEATURE] = (
-                int(order[DERIVED_ACTIONABLE_FEATURE]) if mode == cur_mode else schedule_map[mode]
+                int(order[DERIVED_ACTIONABLE_FEATURE]) if not is_upgrade else schedule_map[mode]
             )
             eval_records.append(rec)
             meta_index.append((i, mode, upgrade_cost))
@@ -153,6 +175,7 @@ def _build_option_matrix(
     per_order: list[dict[str, Any]] = [
         {
             "order": o,
+            "market": str(o.get("Market", "Unknown")),
             "penalty_usd": round(float(o["Sales"]) * penalty_multiplier, 2),
             "current_mode": str(o[PRIMARY_ACTIONABLE_FEATURE]),
             "options": {},
@@ -174,7 +197,7 @@ def _build_option_matrix(
             "upgrade_cost_cents": round(COST_SCALE * upgrade_cost),
         }
 
-    return per_order
+    return per_order, cutoff_blocked
 
 
 def _summarize_plan(
@@ -187,6 +210,7 @@ def _summarize_plan(
     total_upgrade_cost = 0.0
     upgraded_count = 0
     tier_usage = {m: 0 for m in SHIPPING_MODE_TIERS}
+    market_upgrade_usage: dict[str, int] = {}
 
     for entry, mode in zip(per_order, chosen_modes, strict=True):
         opt = entry["options"][mode]
@@ -194,6 +218,8 @@ def _summarize_plan(
         total_upgrade_cost += opt["upgrade_cost_usd"]
         if opt["is_upgrade"]:
             upgraded_count += 1
+            mkt = entry["market"]
+            market_upgrade_usage[mkt] = market_upgrade_usage.get(mkt, 0) + 1
         tier_usage[mode] += 1
 
     savings = baseline_total_loss - total_loss
@@ -205,6 +231,7 @@ def _summarize_plan(
         "upgraded_orders": upgraded_count,
         "reroute_rate_pct": round(upgraded_count / max(1, len(per_order)) * 100, 1),
         "tier_usage": tier_usage,
+        "market_upgrade_usage": market_upgrade_usage,
     }
 
 
@@ -212,15 +239,18 @@ def _solve_bang_for_buck_greedy(
     per_order: list[dict[str, Any]],
     capacities: dict[str, int],
     total_budget: float,
+    market_express_cap: int | None = None,
 ) -> list[str]:
     """Strong baseline: rank strictly positive-cost upgrades by delta_expected_penalty / upgrade_cost.
 
+    Enforces identical 4 constraint families as CP-SAT (tier cap, budget, cut-off, regional hub cap).
     Explicitly excludes UpgradeCost == 0 ('keep current') to prevent division by zero.
     """
     chosen = [e["current_mode"] for e in per_order]
     usage = {m: 0 for m in SHIPPING_MODE_TIERS}
     for m in chosen:
         usage[m] += 1
+    market_usage: dict[str, int] = {}
 
     candidates: list[tuple[float, float, int, str, float]] = []
     for i, entry in enumerate(per_order):
@@ -228,7 +258,6 @@ def _solve_bang_for_buck_greedy(
         base_loss = base_opt["expected_loss_usd"]
         for mode, opt in entry["options"].items():
             cost = opt["upgrade_cost_usd"]
-            # Guardrail: exclude keep-current (cost == 0) from bang-for-buck ratio
             if not opt["is_upgrade"] or cost <= 0.0:
                 continue
             net_savings = base_loss - opt["expected_loss_usd"]
@@ -240,7 +269,6 @@ def _solve_bang_for_buck_greedy(
             ratio = gross_penalty_reduction / cost
             candidates.append((ratio, net_savings, i, mode, cost))
 
-    # Sort descending by bang-for-buck ratio, tie-break by net savings
     candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
 
     rem_budget = total_budget
@@ -252,9 +280,13 @@ def _solve_bang_for_buck_greedy(
             continue
         if usage[mode] + 1 > capacities[mode]:
             continue
+        mkt = per_order[idx]["market"]
+        if market_express_cap is not None and market_usage.get(mkt, 0) + 1 > market_express_cap:
+            continue
         old_mode = chosen[idx]
         usage[old_mode] -= 1
         usage[mode] += 1
+        market_usage[mkt] = market_usage.get(mkt, 0) + 1
         chosen[idx] = mode
         rem_budget -= cost
         upgraded.add(idx)
@@ -266,12 +298,14 @@ def _solve_risk_first_greedy(
     per_order: list[dict[str, Any]],
     capacities: dict[str, int],
     total_budget: float,
+    market_express_cap: int | None = None,
 ) -> list[str]:
     """Naive baseline: process highest baseline-risk orders first, taking best net-saving upgrade."""
     chosen = [e["current_mode"] for e in per_order]
     usage = {m: 0 for m in SHIPPING_MODE_TIERS}
     for m in chosen:
         usage[m] += 1
+    market_usage: dict[str, int] = {}
 
     order_indices = sorted(
         range(len(per_order)),
@@ -282,6 +316,9 @@ def _solve_risk_first_greedy(
     rem_budget = total_budget
     for idx in order_indices:
         entry = per_order[idx]
+        mkt = entry["market"]
+        if market_express_cap is not None and market_usage.get(mkt, 0) >= market_express_cap:
+            continue
         cur_mode = entry["current_mode"]
         base_loss = entry["options"][cur_mode]["expected_loss_usd"]
         best_mode = None
@@ -301,6 +338,7 @@ def _solve_risk_first_greedy(
         if best_mode is not None:
             usage[cur_mode] -= 1
             usage[best_mode] += 1
+            market_usage[mkt] = market_usage.get(mkt, 0) + 1
             chosen[idx] = best_mode
             rem_budget -= best_cost
 
@@ -314,6 +352,9 @@ def solve_batch_optimization(
     capacity_overrides: dict[str, int] | None = None,
     orders: list[dict[str, Any]] | None = None,
     selection_strategy: str = "top_risk",
+    enable_operational_constraints: bool = True,
+    same_day_cutoff_hour: int = 14,
+    market_express_cap: int = DEFAULT_MARKET_EXPRESS_CAP,
 ) -> dict[str, Any]:
     """Solve multi-order shared-capacity & total-budget batch optimization with CP-SAT vs baselines."""
     t0 = time.perf_counter()
@@ -329,7 +370,19 @@ def solve_batch_optimization(
         if orders is not None
         else load_batch_orders(batch_size=batch_size, selection_strategy=selection_strategy)
     )
-    per_order = _build_option_matrix(batch_orders, options_catalog, penalty_multiplier)
+    cutoff_hours = (
+        {**DEFAULT_CUTOFF_HOURS, "Same Day": max(0, min(23, int(same_day_cutoff_hour)))}
+        if enable_operational_constraints
+        else None
+    )
+    eff_market_cap = max(0, int(market_express_cap)) if enable_operational_constraints else None
+
+    per_order, cutoff_blocked = _build_option_matrix(
+        batch_orders,
+        options_catalog,
+        penalty_multiplier,
+        cutoff_hours=cutoff_hours,
+    )
 
     # Baseline (keep all orders on their current Shipping Mode)
     baseline_modes = [e["current_mode"] for e in per_order]
@@ -371,6 +424,20 @@ def solve_batch_optimization(
         )
         <= budget_cents
     )
+
+    # Constraint Family #4: Regional hub daily express upgrade handling cap per Market
+    if eff_market_cap is not None:
+        markets_present = sorted({entry["market"] for entry in per_order})
+        for mkt in markets_present:
+            mkt_upgrade_vars = [
+                x[(i, m)]
+                for i, entry in enumerate(per_order)
+                if entry["market"] == mkt
+                for m, opt in entry["options"].items()
+                if opt["is_upgrade"]
+            ]
+            if mkt_upgrade_vars:
+                model.Add(sum(mkt_upgrade_vars) <= eff_market_cap)
 
     # Minimize total expected loss (exact cents)
     model.Minimize(
@@ -429,12 +496,16 @@ def solve_batch_optimization(
     ]
     cp_summary = _summarize_plan("CP-SAT (Exact Optimal)", per_order, cp_modes, baseline_total_loss)
 
-    bfb_modes = _solve_bang_for_buck_greedy(per_order, capacities, total_budget)
+    bfb_modes = _solve_bang_for_buck_greedy(
+        per_order, capacities, total_budget, market_express_cap=eff_market_cap
+    )
     bfb_summary = _summarize_plan(
         "Bang-for-Buck Greedy (Strong Baseline)", per_order, bfb_modes, baseline_total_loss
     )
 
-    rf_modes = _solve_risk_first_greedy(per_order, capacities, total_budget)
+    rf_modes = _solve_risk_first_greedy(
+        per_order, capacities, total_budget, market_express_cap=eff_market_cap
+    )
     rf_summary = _summarize_plan(
         "Risk-First Greedy (Naive Baseline)", per_order, rf_modes, baseline_total_loss
     )
@@ -481,6 +552,11 @@ def solve_batch_optimization(
             "total_budget_usd": total_budget,
             "penalty_multiplier": penalty_multiplier,
             "shared_capacities": capacities,
+            "operational_constraints_enabled": enable_operational_constraints,
+            "cutoff_hours": cutoff_hours,
+            "cutoff_blocked_candidates": cutoff_blocked,
+            "market_express_cap": eff_market_cap,
+            "constraint_families_count": 4 if enable_operational_constraints else 2,
         },
         "conflict_diagnosis": [],
         "baseline": baseline_summary,

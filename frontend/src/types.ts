@@ -183,6 +183,25 @@ export interface MetricsResponse {
     models: ModelMetricRow[];
     global_shap_importance: { feature: string; group: string; mean_abs_shap: number }[];
   } | null;
+  causal_ipw: {
+    test_orders_evaluated: number;
+    propensity_model: string;
+    propensity_clip_fraction: number;
+    transitions: {
+      from_mode: string;
+      to_mode: string;
+      n_control: number;
+      n_treated: number;
+      naive_unadjusted_ate: number;
+      xgb_associational_ate: number;
+      ipw_adjusted_ate: number;
+      aipw_doubly_robust_ate: number;
+      aipw_ci_95: [number, number];
+      max_smd_before_ipw: number;
+      max_smd_after_ipw: number;
+    }[];
+    methodology_caveat: string;
+  } | null;
   optimizer_sensitivity: {
     batch_size: number;
     total_budget_usd: number;
@@ -239,6 +258,11 @@ export interface BatchOptimizeResponse {
     total_budget_usd: number;
     penalty_multiplier: number;
     shared_capacities: Record<string, number>;
+    operational_constraints_enabled?: boolean;
+    cutoff_hours?: Record<string, number> | null;
+    cutoff_blocked_candidates?: number;
+    market_express_cap?: number | null;
+    constraint_families_count?: number;
   };
   conflict_diagnosis: string[];
   baseline: PlanSummary;

@@ -76,6 +76,37 @@ def test_mixed_tier_high_risk_strategy_respects_constraints():
     )
 
 
+def test_four_constraint_families_cutoff_and_market_hub_cap():
+    res = solve_batch_optimization(
+        batch_size=30,
+        total_budget=250.0,
+        penalty_multiplier=0.30,
+        enable_operational_constraints=True,
+        same_day_cutoff_hour=12,
+        market_express_cap=2,
+    )
+    assert res["status"] == "OPTIMAL"
+    assert res["constraints"]["constraint_families_count"] == 4
+    assert res["constraints"]["cutoff_blocked_candidates"] > 0
+    assert res["cp_sat"] is not None
+    # Every regional hub must respect market_express_cap <= 2
+    for used in res["cp_sat"]["market_upgrade_usage"].values():
+        assert used <= 2
+
+
+def test_causal_ipw_and_aipw_audit_with_tmp_path(tmp_path):
+    from src.ml.causal_ipw import run_causal_ipw_audit
+
+    out = tmp_path / "causal_ipw.json"
+    rep = run_causal_ipw_audit(n_bootstrap=40, output_path=out)
+    assert out.exists()
+    assert rep["test_orders_evaluated"] > 0
+    assert len(rep["transitions"]) >= 2
+    for tr in rep["transitions"]:
+        lo, hi = tr["aipw_ci_95"]
+        assert lo <= hi
+
+
 def test_infeasible_capacity_returns_conflict_diagnosis():
     # Setting all tier capacities to 0 cannot hold even baseline orders (downgrades forbidden)
     res = solve_batch_optimization(

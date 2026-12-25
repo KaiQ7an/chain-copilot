@@ -56,10 +56,14 @@ flowchart TB
 - **Monotonicity note**: Isotonic regression is a monotonic transformation; ranking (`ROC-AUC`) remains effectively unchanged aside from step-function ties, and calibration targets probability reliability needed for expected-cost optimization (subject to temporal adjacency between validation and test splits).
 - **Actionable vs Contextual SHAP**: Separates the intervenable lever (`Shipping Mode` + derived `Days for shipment (scheduled)`) from non-intervenable context (`Market`, `Order Region`, `Type`, `order_month`, price, etc.).
 
-### 3. Multi-Order Batch CP-SAT Optimizer (`src/reasoning/optimizer.py`)
-- Jointly allocates `N` concurrent high-risk orders across shared daily tier capacities and a global incremental budget using **Google OR-Tools CP-SAT**, integer-scaled to exact USD cents (`COST_SCALE = 100`).
+### 3. Multi-Order Batch CP-SAT Optimizer (4 Operational Constraint Families) (`src/reasoning/optimizer.py`)
+- Jointly allocates `N` concurrent high-risk orders using **Google OR-Tools CP-SAT** (`COST_SCALE = 100` exact USD cents) across **4 real constraint families**:
+  1. **Shared Daily Tier Capacity** ($\sum_i x_{i,m} \le \text{Cap}_m$)
+  2. **Global Incremental Upgrade Budget** ($\sum_{i,m} \text{Cost}_{i,m} x_{i,m} \le B_{\max}$)
+  3. **Carrier Cut-Off Time Windows** (`order_hour <= cutoff_hour[mode]`, e.g., Same Day closes at `14:00`)
+  4. **Regional Hub Daily Express Handling Capacity** (`<= 3` upgraded express dispatches per `Market` hub)
 - **Keep-current (`UpgradeCost = $0`)** is always included so `$0` budgets remain feasible; **downgrades are strictly forbidden**.
-- Benchmarked against **two baselines**:
+- Benchmarked against **two baselines** enforcing the exact same 4 constraint families:
   - **Bang-for-Buck Greedy (Strong Baseline)**: ranks positive-cost upgrades (`cost > 0` to prevent division by zero) by `Δexpected_penalty / upgrade_cost`.
   - **Risk-First Greedy (Naive Baseline)**: sorts by baseline delay risk descending.
 - Includes a **penalty multiplier sensitivity sweep** (`0.05×`, `0.15×`, `0.30×` of order sales) and explicit `INFEASIBLE` conflict diagnostics.
@@ -92,12 +96,22 @@ flowchart TB
 
 *Isotonic calibration leaves ranking (`ROC-AUC`) virtually unchanged (`0.7732 -> 0.7729`) while cutting Expected Calibration Error (`ECE`) by **29.4%** (`0.0228 -> 0.0161`) and lowering Brier Score (`0.1830 -> 0.1827`).*
 
-### Batch CP-SAT Sensitivity (Real DataCo Top-30 Triage, Budget = `$250`, Exact Cents ×100)
+### Propensity Score (IPW) & Doubly-Robust (AIPW) Confounding Audit (`src/ml/causal_ipw.py`, `n = 9,863`)
+| Upgrade Transition | Naive ATE | XGB Associational | Stabilized IPW | Doubly-Robust AIPW (95% CI) | max SMD (Pre → Post) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `First Class → Same Day` | -44.8 pp | -47.0 pp | -42.7 pp | **-48.0 pp** `[-49.9, -46.2]` | `0.202 → 0.219` |
+| `Second Class → Same Day` | -26.6 pp | -27.3 pp | -24.5 pp | **-30.1 pp** `[-32.7, -27.8]` | `0.169 → 0.208` |
+| `Standard Class → Same Day` | +12.2 pp | +10.3 pp | +14.4 pp | **+9.1 pp** `[+7.3, +11.2]` | `0.196 → 0.159` |
+| `Standard Class → First Class` | +57.0 pp | +57.3 pp | +57.1 pp | **+57.1 pp** `[+55.6, +58.6]` | `0.021 → 0.079` |
+
+*Propensity clip fraction = `0.0000` (strong overlap on `[0.02, 0.98]`). Linear propensity weighting adjusts for measured contextual covariates (`Market`, `Region`, `Category`, `Segment`, `Sales`, `order_hour/month`) but does not eliminate all imbalance (`max SMD > 0.10` on some pairs) or unmeasured urgency confounding — confirming that true causal deployment requires online A/B experimentation.*
+
+### Batch CP-SAT Sensitivity (Real DataCo Top-30, 4 Constraint Families, Budget = `$250`, Exact Cents ×100)
 | Penalty Multiplier | CP-SAT Savings | Bang-for-Buck Greedy | CP-SAT Gain | Reroute Rate |
 | :---: | :---: | :---: | :---: | :---: |
 | `0.05×` | $0.00 | $0.00 | +$0.00 | 0.0% (rationally no upgrade) |
-| `0.15×` | $50.22 | $50.22 | +$0.00 | 20.0% (6/6 Same Day slots) |
-| `0.30×` | $244.50 | $244.50 | +$0.00 | 20.0% (6/6 Same Day slots) |
+| `0.15×` | $25.11 | $25.11 | +$0.00 | 10.0% (bounded by 14:00 cut-off & hub cap) |
+| `0.30×` | $122.25 | $122.25 | +$0.00 | 10.0% (bounded by 14:00 cut-off & hub cap) |
 
 *In real DataCo, top-30 highest-risk orders are concentrated in `First Class` (historical late rate ~95%), so all feasible upgrades share identical incremental cost (`First Class -> Same Day`, `$24`), where Bang-for-Buck Greedy ties exact CP-SAT as expected. The UI also exposes a `mixed_tier_high_risk` cohort selector alongside `top_risk` to inspect the regime boundary (homogeneous vs heterogeneous multi-tier costs and tight shared-slot contention) where combinatorial gains emerge vs tie.*
 

@@ -79,6 +79,8 @@ export function RiskBatchPage({
   const [selectionStrategy, setSelectionStrategy] = useState<"top_risk" | "mixed_tier_high_risk">(
     "top_risk"
   );
+  const [sameDayCutoff, setSameDayCutoff] = useState(14);
+  const [marketExpressCap, setMarketExpressCap] = useState(3);
   const [capOverrides, setCapOverrides] = useState<Record<string, number>>(() => {
     const out: Record<string, number> = {};
     for (const opt of metrics.shipping_options) {
@@ -117,7 +119,9 @@ export function RiskBatchPage({
     nextBudget = totalBudget,
     nextMult = penaltyMult,
     nextCaps = capOverrides,
-    nextStrategy = selectionStrategy
+    nextStrategy = selectionStrategy,
+    nextCutoff = sameDayCutoff,
+    nextMarketCap = marketExpressCap
   ) => {
     setOptLoading(true);
     setOptError(null);
@@ -128,6 +132,9 @@ export function RiskBatchPage({
         penalty_multiplier: nextMult,
         selection_strategy: nextStrategy,
         capacity_overrides: nextCaps,
+        enable_operational_constraints: true,
+        same_day_cutoff_hour: nextCutoff,
+        market_express_cap: nextMarketCap,
         include_sensitivity: true,
       });
       setOptResult(res);
@@ -728,6 +735,41 @@ export function RiskBatchPage({
                 );
               })}
             </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+                <label htmlFor="cutoff-hour-input" className="block text-[11px] text-slate-300">
+                  Same-Day Cut-Off Hour (0–23h, Constraint #3)
+                </label>
+                <input
+                  id="cutoff-hour-input"
+                  type="number"
+                  min={0}
+                  max={23}
+                  value={sameDayCutoff}
+                  onChange={(e) => setSameDayCutoff(Math.max(0, Math.min(23, Number(e.target.value))))}
+                  className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                />
+              </div>
+              <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+                <label htmlFor="market-cap-input" className="block text-[11px] text-slate-300">
+                  Regional Hub Express Cap / Market (Constraint #4)
+                </label>
+                <input
+                  id="market-cap-input"
+                  type="number"
+                  min={0}
+                  max={30}
+                  value={marketExpressCap}
+                  onChange={(e) => setMarketExpressCap(Math.max(0, Number(e.target.value)))}
+                  className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                />
+              </div>
+            </div>
+            {optResult?.constraints && (
+              <div className="mt-2 font-mono text-[10px] text-slate-400">
+                Active Constraints: {optResult.constraints.constraint_families_count ?? 4} families (Tier Cap · Budget · Cut-Off · Regional Hub) · Cut-off blocked {optResult.constraints.cutoff_blocked_candidates ?? 0} upgrade candidates
+              </div>
+            )}
           </div>
         </div>
 
@@ -1021,6 +1063,63 @@ export function RiskBatchPage({
               {metrics.rag_eval?.benchmark_note}
             </div>
           </div>
+
+          {/* Propensity Score / IPW & Doubly-Robust AIPW Confounding Audit */}
+          {metrics.causal_ipw && (
+            <div className="space-y-3 xl:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-200">
+                  Propensity Score (IPW) &amp; Doubly-Robust (AIPW) Confounding-Adjustment Audit (n ={" "}
+                  {metrics.causal_ipw.test_orders_evaluated.toLocaleString()})
+                </h3>
+                <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                  clip_frac={metrics.causal_ipw.propensity_clip_fraction.toFixed(4)}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                    <tr>
+                      <th scope="col" className="py-1.5 pr-2">Transition</th>
+                      <th scope="col" className="py-1.5 pr-2">Naive ATE</th>
+                      <th scope="col" className="py-1.5 pr-2">XGB Assoc.</th>
+                      <th scope="col" className="py-1.5 pr-2">IPW Adjusted</th>
+                      <th scope="col" className="py-1.5 pr-2">AIPW (95% CI)</th>
+                      <th scope="col" className="py-1.5">max SMD (Pre→Post)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/50 font-mono text-[11px]">
+                    {metrics.causal_ipw.transitions.map((tr) => (
+                      <tr key={`${tr.from_mode}-${tr.to_mode}`}>
+                        <td className="py-1.5 pr-2 font-sans text-slate-200">
+                          {tr.from_mode} → {tr.to_mode}
+                        </td>
+                        <td className="py-1.5 pr-2 text-slate-400">
+                          {(tr.naive_unadjusted_ate * 100).toFixed(1)} pp
+                        </td>
+                        <td className="py-1.5 pr-2 text-sky-300">
+                          {(tr.xgb_associational_ate * 100).toFixed(1)} pp
+                        </td>
+                        <td className="py-1.5 pr-2 text-amber-300">
+                          {(tr.ipw_adjusted_ate * 100).toFixed(1)} pp
+                        </td>
+                        <td className="py-1.5 pr-2 text-emerald-300">
+                          {(tr.aipw_doubly_robust_ate * 100).toFixed(1)} pp [{(tr.aipw_ci_95[0] * 100).toFixed(1)},{" "}
+                          {(tr.aipw_ci_95[1] * 100).toFixed(1)}]
+                        </td>
+                        <td className="py-1.5 text-slate-300">
+                          {tr.max_smd_before_ipw.toFixed(3)} → {tr.max_smd_after_ipw.toFixed(3)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                {metrics.causal_ipw.methodology_caveat}
+              </p>
+            </div>
+          )}
         </div>
       </details>
     </div>

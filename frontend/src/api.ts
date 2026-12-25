@@ -38,6 +38,9 @@ export const api = {
     penalty_multiplier: number;
     selection_strategy?: "top_risk" | "mixed_tier_high_risk";
     capacity_overrides?: Record<string, number>;
+    enable_operational_constraints?: boolean;
+    same_day_cutoff_hour?: number;
+    market_express_cap?: number;
     include_sensitivity?: boolean;
   }) =>
     request<BatchOptimizeResponse>("/api/optimize/batch", {

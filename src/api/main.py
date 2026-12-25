@@ -58,6 +58,9 @@ class BatchOptimizeRequest(BaseModel):
     penalty_multiplier: float = Field(default=0.15, ge=0.01, le=1.0)
     selection_strategy: Literal["top_risk", "mixed_tier_high_risk"] = "top_risk"
     capacity_overrides: dict[str, int] | None = None
+    enable_operational_constraints: bool = True
+    same_day_cutoff_hour: int = Field(default=14, ge=0, le=23)
+    market_express_cap: int = Field(default=3, ge=0, le=50)
     include_sensitivity: bool = True
 
 
@@ -154,6 +157,7 @@ def get_metrics() -> dict[str, Any]:
     data_prep = _read_json(settings.artifacts_path / "data_prep_report.json")
     rag_eval = _read_json(settings.artifacts_path / "rag_eval_report.json")
     sensitivity = _read_json(settings.artifacts_path / "optimizer_sensitivity.json")
+    causal_ipw = _read_json(settings.artifacts_path / "causal_ipw_report.json")
     shipping_opts = load_shipping_options() if settings.db_path.exists() else []
 
     return {
@@ -172,6 +176,7 @@ def get_metrics() -> dict[str, Any]:
         },
         "data_prep_report": data_prep,
         "model_metrics": model_metrics,
+        "causal_ipw": causal_ipw,
         "optimizer_sensitivity": sensitivity,
         "rag_eval": rag_eval,
         "shipping_options": shipping_opts,
@@ -245,6 +250,9 @@ def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
         penalty_multiplier=req.penalty_multiplier,
         capacity_overrides=req.capacity_overrides,
         selection_strategy=req.selection_strategy,
+        enable_operational_constraints=req.enable_operational_constraints,
+        same_day_cutoff_hour=req.same_day_cutoff_hour,
+        market_express_cap=req.market_express_cap,
     )
     if req.include_sensitivity and result["status"] != "INFEASIBLE":
         result["sensitivity"] = compute_penalty_sensitivity(
