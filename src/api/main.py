@@ -11,19 +11,25 @@ Endpoints:
 
 from __future__ import annotations
 
+import io
 import json
 from typing import Any, Literal
 
+import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from src.agent.copilot import fetch_all_orders, run_copilot_chat
 from src.config import settings
 from src.data.leakage_audit import (
+    ALL_MODEL_FEATURES,
+    DERIVED_ACTIONABLE_FEATURE,
     PRIMARY_ACTIONABLE_FEATURE,
     SHIPPING_MODE_RANK,
     SHIPPING_MODE_TIERS,
+    load_scheduled_days_map,
 )
 from src.ml.predict import ASSOCIATIONAL_CAVEAT, classify_risk_tier, get_order_by_id, get_predictor
 from src.rag.index import has_valid_openai_key
@@ -53,15 +59,21 @@ app.add_middleware(
 
 
 class BatchOptimizeRequest(BaseModel):
-    batch_size: int = Field(default=30, ge=5, le=50)
-    total_budget: float = Field(default=250.0, ge=0.0, le=2000.0)
+    batch_size: int = Field(default=30, ge=1, le=100)
+    total_budget: float = Field(default=250.0, ge=0.0, le=5000.0)
     penalty_multiplier: float = Field(default=0.15, ge=0.01, le=1.0)
     selection_strategy: Literal["top_risk", "mixed_tier_high_risk"] = "top_risk"
     capacity_overrides: dict[str, int] | None = None
     enable_operational_constraints: bool = True
     same_day_cutoff_hour: int = Field(default=14, ge=0, le=23)
-    market_express_cap: int = Field(default=3, ge=0, le=50)
+    market_express_cap: int = Field(default=3, ge=0, le=100)
+    custom_orders: list[dict[str, Any]] | None = None
     include_sensitivity: bool = True
+
+
+class UploadOrdersRequest(BaseModel):
+    filename: str = "uploaded_orders.csv"
+    csv_text: str = Field(..., min_length=10, max_length=2_000_000)
 
 
 class ChatHistoryItem(BaseModel):
@@ -242,19 +254,103 @@ def inspect_order(order_id: str) -> dict[str, Any]:
     }
 
 
+@app.get("/api/orders/template")
+def download_orders_template() -> PlainTextResponse:
+    """Return a ready-to-edit CSV template with 5 realistic sample orders."""
+    sample_rows = _load_scored_orders()[:5]
+    cols = ["order_id"] + ALL_MODEL_FEATURES
+    df = pd.DataFrame([{c: r.get(c, "") for c in cols} for r in sample_rows])
+    csv_body = df.to_csv(index=False)
+    return PlainTextResponse(
+        content=csv_body,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="chain_copilot_orders_template.csv"'},
+    )
+
+
+@app.post("/api/orders/upload")
+def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
+    """Ingest a user-uploaded CSV batch, normalize order-time columns, and score with calibrated XGB."""
+    try:
+        df = pd.read_csv(io.StringIO(req.csv_text))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Failed to parse CSV: {exc}") from exc
+
+    if df.empty:
+        raise HTTPException(status_code=400, detail="Uploaded CSV contains zero rows.")
+    if len(df) > 500:
+        df = df.head(500).copy()
+
+    schedule_map = load_scheduled_days_map(settings.artifacts_path)
+    warnings: list[str] = []
+
+    if "order_id" not in df.columns:
+        df["order_id"] = [f"UPL-{1001 + i}" for i in range(len(df))]
+        warnings.append("Missing 'order_id' column; auto-generated UPL-* identifiers.")
+
+    defaults: dict[str, Any] = {
+        PRIMARY_ACTIONABLE_FEATURE: "Standard Class",
+        "Order Region": "Southeast Asia",
+        "Market": "Pacific Asia",
+        "Category Name": "Cleats",
+        "Department Name": "Fan Shop",
+        "Customer Segment": "Corporate",
+        "Type": "DEBIT",
+        "Order Item Quantity": 2,
+        "Sales": 450.0,
+        "Order Item Discount Rate": 0.05,
+        "Order Item Product Price": 225.0,
+        "Latitude": 1.3521,
+        "Longitude": 103.8198,
+        "order_month": 6,
+        "order_dayofweek": 2,
+        "order_hour": 11,
+        "Late_delivery_risk": 0,
+    }
+    for col, val in defaults.items():
+        if col not in df.columns:
+            df[col] = val
+            if col != "Late_delivery_risk":
+                warnings.append(f"Column '{col}' not in CSV; filled default '{val}'.")
+
+    # Normalize unknown shipping modes safely
+    df[PRIMARY_ACTIONABLE_FEATURE] = df[PRIMARY_ACTIONABLE_FEATURE].astype(str).apply(
+        lambda m: m if m in SHIPPING_MODE_RANK else "Standard Class"
+    )
+    if DERIVED_ACTIONABLE_FEATURE not in df.columns:
+        df[DERIVED_ACTIONABLE_FEATURE] = df[PRIMARY_ACTIONABLE_FEATURE].map(schedule_map).astype(int)
+
+    rows = df.to_dict(orient="records")
+    probs = get_predictor().predict_batch_calibrated(rows)
+    for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
+        row["raw_late_prob"] = raw_p
+        row["calibrated_late_prob"] = cal_p
+        row["risk_level"] = classify_risk_tier(cal_p)
+
+    rows.sort(key=lambda r: (r["calibrated_late_prob"], float(r["Sales"])), reverse=True)
+    return {
+        "filename": req.filename,
+        "total": len(rows),
+        "warnings": warnings,
+        "items": rows,
+    }
+
+
 @app.post("/api/optimize/batch")
 def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
+    custom_batch = req.custom_orders[: req.batch_size] if req.custom_orders else None
     result = solve_batch_optimization(
-        batch_size=req.batch_size,
+        batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
         total_budget=req.total_budget,
         penalty_multiplier=req.penalty_multiplier,
         capacity_overrides=req.capacity_overrides,
+        orders=custom_batch,
         selection_strategy=req.selection_strategy,
         enable_operational_constraints=req.enable_operational_constraints,
         same_day_cutoff_hour=req.same_day_cutoff_hour,
         market_express_cap=req.market_express_cap,
     )
-    if req.include_sensitivity and result["status"] != "INFEASIBLE":
+    if req.include_sensitivity and result["status"] != "INFEASIBLE" and custom_batch is None:
         result["sensitivity"] = compute_penalty_sensitivity(
             batch_size=req.batch_size,
             total_budget=req.total_budget,

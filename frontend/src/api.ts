@@ -32,6 +32,14 @@ export const api = {
   },
   inspectOrder: (orderId: string) =>
     request<OrderInspectResponse>(`/api/orders/${encodeURIComponent(orderId)}/inspect`),
+  uploadOrdersCsv: (payload: { filename: string; csv_text: string }) =>
+    request<{ filename: string; total: number; warnings: string[]; items: OrderRecord[] }>(
+      "/api/orders/upload",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
   optimizeBatch: (payload: {
     batch_size: number;
     total_budget: number;
@@ -41,6 +49,7 @@ export const api = {
     enable_operational_constraints?: boolean;
     same_day_cutoff_hour?: number;
     market_express_cap?: number;
+    custom_orders?: OrderRecord[];
     include_sensitivity?: boolean;
   }) =>
     request<BatchOptimizeResponse>("/api/optimize/batch", {

@@ -177,3 +177,32 @@ def test_all_six_fastapi_endpoints_work_offline():
     chat = r_chat.json()
     assert chat["provider_used"] == "offline_deterministic"
     assert len(chat["execution_trace"]) >= 4
+
+
+def test_csv_template_upload_and_custom_batch_optimization():
+    tpl = client.get("/api/orders/template")
+    assert tpl.status_code == 200
+    assert "order_id" in tpl.text and "Shipping Mode" in tpl.text
+
+    up = client.post(
+        "/api/orders/upload",
+        json={"filename": "demo_batch.csv", "csv_text": tpl.text},
+    )
+    assert up.status_code == 200
+    body = up.json()
+    assert body["total"] == 5
+    assert all("calibrated_late_prob" in item for item in body["items"])
+
+    opt = client.post(
+        "/api/optimize/batch",
+        json={
+            "batch_size": 5,
+            "total_budget": 150.0,
+            "penalty_multiplier": 0.30,
+            "custom_orders": body["items"],
+            "include_sensitivity": False,
+        },
+    )
+    assert opt.status_code == 200
+    assert opt.json()["status"] == "OPTIMAL"
+    assert opt.json()["batch_size"] == 5

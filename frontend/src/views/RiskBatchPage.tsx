@@ -7,11 +7,15 @@ import {
   ChevronDown,
   ChevronRight,
   Cpu,
+  Download,
+  FileText,
   Gauge,
   Info,
+  RotateCcw,
   Search,
   ShieldAlert,
   TrendingUp,
+  Upload,
 } from "lucide-react";
 import {
   Bar,
@@ -81,6 +85,13 @@ export function RiskBatchPage({
   );
   const [sameDayCutoff, setSameDayCutoff] = useState(14);
   const [marketExpressCap, setMarketExpressCap] = useState(3);
+  // Custom uploaded CSV deliverable state
+  const [customOrders, setCustomOrders] = useState<OrderRecord[] | null>(null);
+  const [customFilename, setCustomFilename] = useState<string | null>(null);
+  const [uploadWarnings, setUploadWarnings] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const activeOrders = customOrders ?? orders;
   const [capOverrides, setCapOverrides] = useState<Record<string, number>>(() => {
     const out: Record<string, number> = {};
     for (const opt of metrics.shipping_options) {
@@ -121,13 +132,14 @@ export function RiskBatchPage({
     nextCaps = capOverrides,
     nextStrategy = selectionStrategy,
     nextCutoff = sameDayCutoff,
-    nextMarketCap = marketExpressCap
+    nextMarketCap = marketExpressCap,
+    nextCustomOrders = customOrders
   ) => {
     setOptLoading(true);
     setOptError(null);
     try {
       const res = await api.optimizeBatch({
-        batch_size: nextBatch,
+        batch_size: nextCustomOrders ? Math.min(nextBatch, nextCustomOrders.length) : nextBatch,
         total_budget: nextBudget,
         penalty_multiplier: nextMult,
         selection_strategy: nextStrategy,
@@ -135,7 +147,8 @@ export function RiskBatchPage({
         enable_operational_constraints: true,
         same_day_cutoff_hour: nextCutoff,
         market_express_cap: nextMarketCap,
-        include_sensitivity: true,
+        custom_orders: nextCustomOrders ?? undefined,
+        include_sensitivity: !nextCustomOrders,
       });
       setOptResult(res);
     } catch (err) {
@@ -152,7 +165,7 @@ export function RiskBatchPage({
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
+    return activeOrders.filter((o) => {
       if (riskFilter !== "ALL" && o.risk_level !== riskFilter) return false;
       if (!q) return true;
       return (
@@ -163,7 +176,113 @@ export function RiskBatchPage({
         o["Shipping Mode"].toLowerCase().includes(q)
       );
     });
-  }, [orders, search, riskFilter]);
+  }, [activeOrders, search, riskFilter]);
+
+  const handleCsvUpload = async (file: File) => {
+    setUploading(true);
+    setOptError(null);
+    try {
+      const csvText = await file.text();
+      const res = await api.uploadOrdersCsv({ filename: file.name, csv_text: csvText });
+      setCustomOrders(res.items);
+      setCustomFilename(res.filename);
+      setUploadWarnings(res.warnings);
+      setExpandedOrderId(null);
+      if (res.items.length > 0) {
+        onSelectOrder(res.items[0].order_id);
+      }
+      await runBatchOptimization(
+        Math.min(batchSize, res.items.length),
+        totalBudget,
+        penaltyMult,
+        capOverrides,
+        selectionStrategy,
+        sameDayCutoff,
+        marketExpressCap,
+        res.items
+      );
+    } catch (err) {
+      setOptError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const triggerDownload = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportDispatchCsv = () => {
+    if (!optResult?.allocations?.length) return;
+    const header = [
+      "order_id",
+      "market",
+      "order_region",
+      "sales_usd",
+      "current_mode",
+      "recommended_mode",
+      "upgraded",
+      "upgrade_cost_usd",
+      "baseline_calibrated_prob",
+      "new_calibrated_prob",
+      "expected_loss_reduction_usd",
+    ];
+    const lines = [
+      header.join(","),
+      ...optResult.allocations.map((a) =>
+        [
+          a.order_id,
+          `"${a.market}"`,
+          `"${a.order_region}"`,
+          a.sales_usd,
+          `"${a.current_mode}"`,
+          `"${a.recommended_mode}"`,
+          a.upgraded,
+          a.upgrade_cost_usd,
+          a.baseline_calibrated_prob,
+          a.new_calibrated_prob,
+          a.expected_loss_reduction_usd,
+        ].join(",")
+      ),
+    ];
+    triggerDownload("chaincopilot_dispatch_plan.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  };
+
+  const exportExecutiveBrief = () => {
+    if (!optResult || !optResult.cp_sat) return;
+    const upgradedRows = optResult.allocations.filter((a) => a.upgraded);
+    const md = [
+      `# ChainCopilot Executive Fulfillment Decision Brief`,
+      `- **Generated**: ${new Date().toISOString()}`,
+      `- **Dataset**: ${customFilename ? `Custom CSV (${customFilename}, ${customOrders?.length ?? 0} orders)` : "Real Kaggle DataCo Held-Out Test Split"}`,
+      `- **Constraints Enforced**: ${optResult.constraints.constraint_families_count ?? 4} families (Shared Tier Cap · Global Budget $${optResult.constraints.total_budget_usd} · Same-Day Cut-Off ${sameDayCutoff}:00 · Regional Hub Cap ${marketExpressCap}/Market)`,
+      `- **Cut-Off Blocked Candidates**: ${optResult.constraints.cutoff_blocked_candidates ?? 0}`,
+      ``,
+      `## Optimization Summary (CP-SAT vs Baselines)`,
+      `| Strategy | Upgraded Orders | Upgrade Spend | Expected Net Savings |`,
+      `| :--- | :---: | :---: | :---: |`,
+      `| **CP-SAT Exact Optimal** | ${optResult.cp_sat.upgraded_orders} (${optResult.cp_sat.reroute_rate_pct}%) | $${optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)} | **$${optResult.cp_sat.expected_savings_usd.toFixed(2)}** |`,
+      `| Bang-for-Buck Greedy | ${optResult.bang_for_buck_greedy?.upgraded_orders ?? 0} | $${optResult.bang_for_buck_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
+      `| Risk-First Greedy | ${optResult.risk_first_greedy?.upgraded_orders ?? 0} | $${optResult.risk_first_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.risk_first_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
+      ``,
+      `## Approved Carrier Rerouting Manifest (${upgradedRows.length} Orders)`,
+      `| Order ID | Market | Transition | Cost | Calibrated Prob Shift | Net Savings |`,
+      `| :--- | :--- | :--- | :---: | :---: | :---: |`,
+      ...upgradedRows.map(
+        (a) =>
+          `| ${a.order_id} | ${a.market} | ${a.current_mode} → ${a.recommended_mode} | +$${a.upgrade_cost_usd.toFixed(2)} | ${(a.baseline_calibrated_prob * 100).toFixed(1)}% → ${(a.new_calibrated_prob * 100).toFixed(1)}% | +$${a.expected_loss_reduction_usd.toFixed(2)} |`
+      ),
+      ``,
+      `> *Methodology Note*: Counterfactual risk shifts represent associational counterfactual estimates (not strict causal effects); refer to the IPW/AIPW confounding audit for measured covariate adjustment.`,
+    ].join("\n");
+    triggerDownload("chaincopilot_executive_brief.md", md, "text/markdown;charset=utf-8");
+  };
 
   const prodModel = metrics.model_metrics?.models.find(
     (m) => m.model === metrics.model_metrics?.selected_model
@@ -300,6 +419,76 @@ export function RiskBatchPage({
           tone="indigo"
         />
       </div>
+
+      {/* Deliverable Data Import & Export Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/75 px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 font-medium text-sky-200 transition hover:bg-sky-500/25">
+            <Upload className="h-3.5 w-3.5" />
+            {uploading ? "Scoring CSV…" : "Upload Orders CSV"}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void handleCsvUpload(f);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <a
+            href="/api/orders/template"
+            download="chain_copilot_orders_template.csv"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV Template
+          </a>
+          {customOrders && (
+            <button
+              type="button"
+              onClick={() => {
+                setCustomOrders(null);
+                setCustomFilename(null);
+                setUploadWarnings([]);
+                void runBatchOptimization(batchSize, totalBudget, penaltyMult, capOverrides, selectionStrategy, sameDayCutoff, marketExpressCap, null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-amber-200 transition hover:bg-amber-500/20"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset to DataCo ({customFilename}: {customOrders.length})
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={!optResult?.allocations?.length}
+            onClick={exportDispatchCsv}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-medium text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export Dispatch CSV
+          </button>
+          <button
+            type="button"
+            disabled={!optResult?.cp_sat}
+            onClick={exportExecutiveBrief}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-1.5 font-medium text-indigo-200 transition hover:bg-indigo-500/20 disabled:opacity-40"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Export Executive Brief (.md)
+          </button>
+        </div>
+      </div>
+
+      {uploadWarnings.length > 0 && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-[11px] text-amber-200">
+          CSV Auto-Normalization Notes: {uploadWarnings.slice(0, 4).join(" · ")}
+        </div>
+      )}
 
       {/* Order Risk Triage Table with Inline Actionable vs Contextual SHAP */}
       <Panel
