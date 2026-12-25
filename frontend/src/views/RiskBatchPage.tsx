@@ -628,7 +628,7 @@ export function RiskBatchPage({
               type="range"
               min={0}
               max={600}
-              step={25}
+              step={10}
               value={totalBudget}
               style={sliderStyle(totalBudget, 0, 600)}
               onChange={(e) => setTotalBudget(Number(e.target.value))}

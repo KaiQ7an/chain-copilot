@@ -331,9 +331,9 @@ export function CopilotPage({
                                 {c.bm25_score?.toFixed(2) ?? "—"} · RRF={c.rrf_score.toFixed(4)}
                               </span>
                             </div>
-                            <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-300">
-                              {c.content}
-                            </p>
+                            <div className="cc-prose mt-1 text-[11px] leading-relaxed text-slate-300">
+                              <ReactMarkdown>{c.content}</ReactMarkdown>
+                            </div>
                           </div>
                         ))}
                       </div>
