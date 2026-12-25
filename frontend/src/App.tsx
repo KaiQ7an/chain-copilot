@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, Bot, Globe, Layers } from "lucide-react";
+import { Activity, Bot, ChevronDown, Globe, Layers } from "lucide-react";
 import { api } from "./api";
 import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
 import type { HealthStatus, MetricsResponse, OrderRecord } from "./types";
@@ -101,26 +101,29 @@ export default function App() {
         </nav>
 
         {/* Language Switcher */}
-        <div className="border-t border-slate-800/80 px-4 py-3">
+        <div className="mt-3 border-t border-slate-800/80 px-3 pt-4 pb-3">
           <label
             htmlFor="global-lang-select"
-            className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-400"
+            className="mb-2 flex items-center gap-1.5 px-1 text-[11px] font-medium text-slate-400"
           >
             <Globe className="h-3.5 w-3.5 text-sky-400" />
             {t.languageLabel}
           </label>
-          <select
-            id="global-lang-select"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as LangCode)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
-          >
-            {SUPPORTED_LANGUAGES.map((opt) => (
-              <option key={opt.code} value={opt.code}>
-                {opt.nativeLabel}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="global-lang-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LangCode)}
+              className="w-full appearance-none rounded-xl border border-slate-700/90 bg-slate-900 py-2 pl-3 pr-9 text-xs text-slate-100 transition hover:border-slate-600 focus:border-sky-400 focus:outline-none"
+            >
+              {SUPPORTED_LANGUAGES.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.nativeLabel}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          </div>
         </div>
 
         <div className="mt-auto hidden space-y-2 border-t border-slate-800/80 p-4 text-[11px] lg:block">
