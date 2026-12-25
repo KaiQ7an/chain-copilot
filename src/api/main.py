@@ -228,13 +228,7 @@ def list_orders(
     }
 
 
-@app.get("/api/orders/{order_id}/inspect")
-def inspect_order(order_id: str) -> dict[str, Any]:
-    oid = order_id.strip().upper()
-    order = get_order_by_id(oid)
-    if not order:
-        raise HTTPException(status_code=404, detail=f"Order '{oid}' not found.")
-
+def _inspect_order_record(order: dict[str, Any]) -> dict[str, Any]:
     predictor = get_predictor()
     prediction = predictor.predict_order_risk(order, top_contextual=6)
     cur_mode = str(order[PRIMARY_ACTIONABLE_FEATURE])
@@ -252,6 +246,26 @@ def inspect_order(order_id: str) -> dict[str, Any]:
         "associational_counterfactuals": counterfactuals,
         "confounding_caveat": ASSOCIATIONAL_CAVEAT,
     }
+
+
+@app.get("/api/orders/{order_id}/inspect")
+def inspect_order(order_id: str) -> dict[str, Any]:
+    oid = order_id.strip().upper()
+    order = get_order_by_id(oid)
+    if not order:
+        raise HTTPException(status_code=404, detail=f"Order '{oid}' not found.")
+    return _inspect_order_record(order)
+
+
+@app.post("/api/orders/inspect")
+def inspect_custom_order(order: dict[str, Any]) -> dict[str, Any]:
+    """Inspect a custom uploaded order record (Actionable/Contextual SHAP + counterfactuals)."""
+    if PRIMARY_ACTIONABLE_FEATURE not in order:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order payload must include '{PRIMARY_ACTIONABLE_FEATURE}'.",
+        )
+    return _inspect_order_record(order)
 
 
 @app.get("/api/orders/template")
@@ -350,13 +364,17 @@ def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
         same_day_cutoff_hour=req.same_day_cutoff_hour,
         market_express_cap=req.market_express_cap,
     )
-    if req.include_sensitivity and result["status"] != "INFEASIBLE" and custom_batch is None:
+    if req.include_sensitivity and result["status"] != "INFEASIBLE":
         result["sensitivity"] = compute_penalty_sensitivity(
-            batch_size=req.batch_size,
+            batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
             total_budget=req.total_budget,
             multipliers=(0.05, 0.15, 0.30),
             selection_strategy=req.selection_strategy,
             capacity_overrides=req.capacity_overrides,
+            orders=custom_batch,
+            enable_operational_constraints=req.enable_operational_constraints,
+            same_day_cutoff_hour=req.same_day_cutoff_hour,
+            market_express_cap=req.market_express_cap,
         )
     return result
 

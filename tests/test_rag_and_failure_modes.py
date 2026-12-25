@@ -198,11 +198,20 @@ def test_csv_template_upload_and_custom_batch_optimization():
         json={
             "batch_size": 5,
             "total_budget": 150.0,
-            "penalty_multiplier": 0.30,
+            "penalty_multiplier": 0.15,
             "custom_orders": body["items"],
-            "include_sensitivity": False,
+            "include_sensitivity": True,
         },
     )
     assert opt.status_code == 200
-    assert opt.json()["status"] == "OPTIMAL"
-    assert opt.json()["batch_size"] == 5
+    opt_data = opt.json()
+    assert opt_data["status"] == "OPTIMAL"
+    assert opt_data["batch_size"] == 5
+    # Sensitivity table at 0.15x must exactly match CP-SAT savings for the uploaded CSV
+    s15 = next(s for s in opt_data["sensitivity"]["scenarios"] if abs(s["penalty_multiplier"] - 0.15) < 1e-6)
+    assert abs(s15["cp_sat_savings_usd"] - opt_data["cp_sat"]["expected_savings_usd"]) < 0.02
+
+    # Custom uploaded order must also support inline SHAP & counterfactual inspection
+    insp = client.post("/api/orders/inspect", json=body["items"][0])
+    assert insp.status_code == 200
+    assert "actionable_shap" in insp.json()["prediction"]

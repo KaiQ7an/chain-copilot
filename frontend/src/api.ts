@@ -32,6 +32,11 @@ export const api = {
   },
   inspectOrder: (orderId: string) =>
     request<OrderInspectResponse>(`/api/orders/${encodeURIComponent(orderId)}/inspect`),
+  inspectCustomOrder: (order: OrderRecord) =>
+    request<OrderInspectResponse>("/api/orders/inspect", {
+      method: "POST",
+      body: JSON.stringify(order),
+    }),
   uploadOrdersCsv: (payload: { filename: string; csv_text: string }) =>
     request<{ filename: string; total: number; warnings: string[]; items: OrderRecord[] }>(
       "/api/orders/upload",

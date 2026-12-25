@@ -121,13 +121,16 @@ export function RiskBatchPage({
   const [optLoading, setOptLoading] = useState(false);
   const [optError, setOptError] = useState<string | null>(null);
 
-  // Load inline inspection when expanded row changes
+  // Load inline inspection when expanded row changes (supports both built-in SQLite and uploaded CSV orders)
   useEffect(() => {
     if (!expandedOrderId || inspectCache[expandedOrderId]) return;
     let active = true;
     setInspectLoading(true);
-    api
-      .inspectOrder(expandedOrderId)
+    const customMatch = customOrders?.find((o) => o.order_id === expandedOrderId);
+    const req = customMatch
+      ? api.inspectCustomOrder(customMatch)
+      : api.inspectOrder(expandedOrderId);
+    req
       .then((res) => {
         if (active) {
           setInspectCache((prev) => ({ ...prev, [expandedOrderId]: res }));
@@ -140,7 +143,7 @@ export function RiskBatchPage({
     return () => {
       active = false;
     };
-  }, [expandedOrderId, inspectCache]);
+  }, [expandedOrderId, inspectCache, customOrders]);
 
   // Run initial batch CP-SAT on mount
   const runBatchOptimization = async (
@@ -166,7 +169,7 @@ export function RiskBatchPage({
         same_day_cutoff_hour: nextCutoff,
         market_express_cap: nextMarketCap,
         custom_orders: nextCustomOrders ?? undefined,
-        include_sensitivity: !nextCustomOrders,
+        include_sensitivity: true,
       });
       setOptResult(res);
     } catch (err) {
@@ -488,7 +491,7 @@ export function RiskBatchPage({
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 font-medium text-sky-200 transition hover:bg-sky-500/25">
             <Upload className="h-3.5 w-3.5" />
-            {uploading ? "Scoring CSV…" : "Upload Orders CSV"}
+            {uploading ? t.scoringCsvBtn : t.uploadCsvBtn}
             <input
               type="file"
               accept=".csv,text/csv"
@@ -506,7 +509,7 @@ export function RiskBatchPage({
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
           >
             <Download className="h-3.5 w-3.5" />
-            CSV Template
+            {t.csvTemplateBtn}
           </a>
           {customOrders && (
             <button
@@ -520,7 +523,7 @@ export function RiskBatchPage({
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-amber-200 transition hover:bg-amber-500/20"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset to DataCo ({customFilename}: {customOrders.length})
+              {t.resetDataCoBtn(customFilename ?? "CSV", customOrders.length)}
             </button>
           )}
         </div>
@@ -533,7 +536,7 @@ export function RiskBatchPage({
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-medium text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" />
-            Export Dispatch CSV
+            {t.exportDispatchBtn}
           </button>
           <button
             type="button"
@@ -542,7 +545,7 @@ export function RiskBatchPage({
             className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-1.5 font-medium text-indigo-200 transition hover:bg-indigo-500/20 disabled:opacity-40"
           >
             <FileText className="h-3.5 w-3.5" />
-            Export Executive Brief (.md)
+            {t.exportBriefBtn}
           </button>
         </div>
       </div>
@@ -990,7 +993,7 @@ export function RiskBatchPage({
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
                 <label htmlFor="cutoff-hour-input" className="block text-[11px] text-slate-300">
-                  Same-Day Cut-Off Hour (0–23h, Constraint #3)
+                  {t.cutoffHourLabel}
                 </label>
                 <input
                   id="cutoff-hour-input"
@@ -1004,7 +1007,7 @@ export function RiskBatchPage({
               </div>
               <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
                 <label htmlFor="market-cap-input" className="block text-[11px] text-slate-300">
-                  Regional Hub Express Cap / Market (Constraint #4)
+                  {t.marketCapLabel}
                 </label>
                 <input
                   id="market-cap-input"
@@ -1019,7 +1022,10 @@ export function RiskBatchPage({
             </div>
             {optResult?.constraints && (
               <div className="mt-2 font-mono text-[10px] text-slate-400">
-                Active Constraints: {optResult.constraints.constraint_families_count ?? 4} families (Tier Cap · Budget · Cut-Off · Regional Hub) · Cut-off blocked {optResult.constraints.cutoff_blocked_candidates ?? 0} upgrade candidates
+                {t.activeConstraintsLine(
+                  optResult.constraints.constraint_families_count ?? 4,
+                  optResult.constraints.cutoff_blocked_candidates ?? 0
+                )}
               </div>
             )}
           </div>

@@ -583,18 +583,29 @@ def compute_penalty_sensitivity(
     multipliers: tuple[float, ...] = (0.05, 0.15, 0.30),
     selection_strategy: str = "top_risk",
     capacity_overrides: dict[str, int] | None = None,
+    orders: list[dict[str, Any]] | None = None,
+    enable_operational_constraints: bool = True,
+    same_day_cutoff_hour: int = 14,
+    market_express_cap: int = DEFAULT_MARKET_EXPRESS_CAP,
 ) -> dict[str, Any]:
     """Pure in-memory parameter sensitivity sweep across penalty_multiplier values."""
-    batch_orders = load_batch_orders(batch_size=batch_size, selection_strategy=selection_strategy)
+    batch_orders = (
+        orders
+        if orders is not None
+        else load_batch_orders(batch_size=batch_size, selection_strategy=selection_strategy)
+    )
     scenarios = []
     for mult in multipliers:
         res = solve_batch_optimization(
-            batch_size=batch_size,
+            batch_size=len(batch_orders),
             total_budget=total_budget,
             penalty_multiplier=mult,
             capacity_overrides=capacity_overrides,
             orders=batch_orders,
             selection_strategy=selection_strategy,
+            enable_operational_constraints=enable_operational_constraints,
+            same_day_cutoff_hour=same_day_cutoff_hour,
+            market_express_cap=market_express_cap,
         )
         scenarios.append(
             {

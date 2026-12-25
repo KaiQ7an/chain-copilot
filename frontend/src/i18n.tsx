@@ -44,6 +44,15 @@ export interface TranslationDict {
   guideStep3Desc: string;
   guideHideBtn: string;
   guideShowBtn: string;
+  uploadCsvBtn: string;
+  scoringCsvBtn: string;
+  csvTemplateBtn: string;
+  resetDataCoBtn: (filename: string, count: number) => string;
+  exportDispatchBtn: string;
+  exportBriefBtn: string;
+  cutoffHourLabel: string;
+  marketCapLabel: string;
+  activeConstraintsLine: (families: number, blocked: number) => string;
   triageTitle: string;
   triageSubtitle: string;
   searchPlaceholder: string;
@@ -155,6 +164,16 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     guideStep3Desc: "Open ChainCopilot AI on the left and ask in plain language — it checks the order, runs the math, and cites company SOPs.",
     guideHideBtn: "Hide guide",
     guideShowBtn: "3-Step Guide",
+    uploadCsvBtn: "Upload Orders CSV",
+    scoringCsvBtn: "Scoring CSV…",
+    csvTemplateBtn: "CSV Template",
+    resetDataCoBtn: (filename, count) => `Reset to DataCo (${filename}: ${count})`,
+    exportDispatchBtn: "Export Dispatch CSV",
+    exportBriefBtn: "Export Executive Brief (.md)",
+    cutoffHourLabel: "Same-Day Cut-Off Hour (0–23h, Constraint #3)",
+    marketCapLabel: "Regional Hub Express Cap / Market (Constraint #4)",
+    activeConstraintsLine: (families, blocked) =>
+      `Active Constraints: ${families} families (Tier Cap · Budget · Cut-Off · Regional Hub) · Cut-off blocked ${blocked} upgrade candidates`,
     triageTitle: "Operational Risk Triage & Inline SHAP Inspector",
     triageSubtitle: "Click any order row to inspect calibrated probability, separated Actionable vs Contextual SHAP, and associational counterfactuals.",
     searchPlaceholder: "Search order ID, region, market, category, or shipping mode…",
@@ -278,6 +297,16 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     guideStep3Desc: "点左侧「ChainCopilot 助手」直接用中文提问，它会自动查订单、算方案并翻出公司 SOP 原文给你写好建议。",
     guideHideBtn: "收起引导",
     guideShowBtn: "3 步上手引导",
+    uploadCsvBtn: "上传订单 CSV",
+    scoringCsvBtn: "正在打分…",
+    csvTemplateBtn: "下载 CSV 模板",
+    resetDataCoBtn: (filename, count) => `恢复内置 DataCo（${filename}：${count} 单）`,
+    exportDispatchBtn: "导出改派清单 CSV",
+    exportBriefBtn: "导出决策简报 (.md)",
+    cutoffHourLabel: "当日达截单时间（0–23点，约束 #3）",
+    marketCapLabel: "各区域仓每日快运上限（约束 #4）",
+    activeConstraintsLine: (families, blocked) =>
+      `当前生效约束：${families} 类（档位运力 · 总预算 · 截单时间 · 区域仓上限）· 截单拦截 ${blocked} 个超时升级候选`,
     triageTitle: "履约风险分诊与内嵌 SHAP 归因面板",
     triageSubtitle: "点击任意订单展开校准延误概率、可干预 vs 不可干预 SHAP 归因，以及关联性反事实重算。",
     searchPlaceholder: "搜索订单号、区域、市场、品类或运输方式…",
@@ -400,6 +429,16 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     guideStep3Desc: "切換左側「ChainCopilot 助理」直接提問，系統會自動查單、試算並附上公司 SOP 原文引用。",
     guideHideBtn: "隱藏導覽",
     guideShowBtn: "3 步導覽",
+    uploadCsvBtn: "上傳訂單 CSV",
+    scoringCsvBtn: "正在評分…",
+    csvTemplateBtn: "下載 CSV 範本",
+    resetDataCoBtn: (filename, count) => `恢復內建 DataCo（${filename}：${count} 單）`,
+    exportDispatchBtn: "匯出改派清單 CSV",
+    exportBriefBtn: "匯出決策簡報 (.md)",
+    cutoffHourLabel: "當日達截單時間（0–23點，約束 #3）",
+    marketCapLabel: "各區域倉每日快運上限（約束 #4）",
+    activeConstraintsLine: (families, blocked) =>
+      `目前生效約束：${families} 類（檔位運力 · 總預算 · 截單時間 · 區域倉上限）· 截單攔截 ${blocked} 個超時升級候選`,
     triageTitle: "履約風險分診與內嵌 SHAP 歸因面板",
     triageSubtitle: "點擊任一訂單展開校準延誤機率、可干預 vs 不可干預 SHAP 歸因與關聯性反事實重算。",
     searchPlaceholder: "搜尋訂單編號、區域、市場、品類或運輸方式…",
@@ -522,6 +561,16 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     guideStep3Desc: "左の ChainCopilot AI から日本語で質問すると、注文確認・試算・社内 SOP 引用まで自動で回答します。",
     guideHideBtn: "ガイドを閉じる",
     guideShowBtn: "3ステップガイド",
+    uploadCsvBtn: "注文 CSV をアップロード",
+    scoringCsvBtn: "スコア計算中…",
+    csvTemplateBtn: "CSV テンプレート",
+    resetDataCoBtn: (filename, count) => `DataCo に戻す (${filename}: ${count}件)`,
+    exportDispatchBtn: "配送指示 CSV 出力",
+    exportBriefBtn: "意思決定レポート (.md)",
+    cutoffHourLabel: "当日便締切時刻 (0–23時, 制約 #3)",
+    marketCapLabel: "地域ハブ別エクスプレス上限 (制約 #4)",
+    activeConstraintsLine: (families, blocked) =>
+      `適用制約: ${families} 系統（ティア容量・予算・締切時刻・ハブ上限）・締切により ${blocked} 件のアップグレード候補を除外`,
     triageTitle: "配送遅延リスクトリアージ & インライン SHAP",
     triageSubtitle: "注文行をクリックして校正済み遅延確率、介入可能/不可 SHAP、反事実再スコアを確認できます。",
     searchPlaceholder: "注文ID・地域・市場・カテゴリ・配送モードを検索…",
@@ -644,6 +693,16 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     guideStep3Desc: "Abre ChainCopilot AI y pregunta en lenguaje natural: revisa el pedido, calcula opciones y cita las políticas SOP.",
     guideHideBtn: "Ocultar guía",
     guideShowBtn: "Guía en 3 pasos",
+    uploadCsvBtn: "Subir Pedidos CSV",
+    scoringCsvBtn: "Evaluando CSV…",
+    csvTemplateBtn: "Plantilla CSV",
+    resetDataCoBtn: (filename, count) => `Volver a DataCo (${filename}: ${count})`,
+    exportDispatchBtn: "Exportar CSV de Despacho",
+    exportBriefBtn: "Exportar Resumen Ejecutivo (.md)",
+    cutoffHourLabel: "Hora Límite Same-Day (0–23h, Restricción #3)",
+    marketCapLabel: "Límite Express por Hub Regional (Restricción #4)",
+    activeConstraintsLine: (families, blocked) =>
+      `Restricciones activas: ${families} familias (Capacidad · Presupuesto · Hora límite · Hub) · ${blocked} candidatos bloqueados por hora límite`,
     triageTitle: "Triaje de Riesgo Operativo e Inspector SHAP",
     triageSubtitle: "Haz clic en cualquier pedido para ver probabilidad calibrada, SHAP Accionable vs Contextual y contrafactuales.",
     searchPlaceholder: "Buscar ID de pedido, región, mercado, categoría o modo de envío…",
