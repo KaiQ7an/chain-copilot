@@ -1,0 +1,41 @@
+{
+  "non_timing_exact_match": true,
+  "excluded_fields": [
+    "evaluation_seconds",
+    "preparation_seconds",
+    "runtime_seconds",
+    "solver_ms"
+  ],
+  "runs": [
+    {
+      "sha256": "23b4936da22f4e36df78041d1aae5fb4eea9af6a60349a26877f188924482a4b",
+      "path": "docs/audit/policy_ablation_95a77d0.json",
+      "runtime_seconds": 112.29106245900039,
+      "original_sha256": "ef1354dd64a7e3ebcd4e7f2652150d8bc2913d642dad4426e8471a52e54988e3"
+    },
+    {
+      "sha256": "29c309d5774d05b891412b923f1ce93b527cafc3956179edeb021f7528c641a6",
+      "path": "replay-run/replay_ablation.json",
+      "runtime_seconds": 111.9172130000079,
+      "original_sha256": "74b58e1b75433c3908ebc98f0b1812880377550663325a8175cf9d9ab83bdac0"
+    }
+  ],
+  "python": "3.11.18",
+  "packages": {
+    "numpy": "2.0.2",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "ortools": "9.15.6755"
+  },
+  "source_sha256": {
+    "eval/policy_ablation.py": "4cae13e8f5a9aaf4132d27e9d0deba55fd6504031be17f978f70542c702bc9d0",
+    "eval/replay_ablation.py": "69e88d80678cf93abd309a2cb5cf39a48e46872042035c3acc4da7e4a950de7f",
+    "src/reasoning/cvar_ablation_support.py": "0712fb2dd4327dc2c0d3f943fc4c43b59ae49e82bf424608f2a718234cdae2e4",
+    "src/reasoning/isolation_ablation_support.py": "529785ac635208b16903fa2934ce0eaa8253f093a81c70a8cb8a05719f6bbf6f",
+    "src/reasoning/remediation_ablation_support.py": "4cf99f1d9c18eb0cee18e0ed0c256734c03d186c24614c0874d322cc11e3bb6d",
+    "tests/test_isolation_ablation.py": "773fcc3fdac0b08be6eb542db17b93ec93bb5d891ed45ba370a5a77b54a9e3e4",
+    "tests/test_policy_ablation.py": "b02b2721182756542890fb9235a69cf5fe5f155f60baf53d88568e58e285a6d0"
+  },
+  "constraint_checked_policy_days_per_run": 5145,
+  "paired_comparisons": 105
+}
