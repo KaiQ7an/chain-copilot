@@ -10,6 +10,7 @@ import pytest
 from src.config import settings
 from src.data.leakage_audit import (
     ALL_MODEL_FEATURES,
+    DEFAULT_SHIPPING_MODE_TO_SCHEDULED_DAYS,
     DERIVED_ACTIONABLE_FEATURE,
     LEAKY_COLUMNS,
     PRIMARY_ACTIONABLE_FEATURE,
@@ -18,7 +19,7 @@ from src.data.leakage_audit import (
     assert_no_leakage,
     is_valid_upgrade,
 )
-from src.data.prepare_dataco import PROCESSED_DIR
+from src.data.prepare_dataco import PROCESSED_DIR, _generate_exact_schema_fallback
 from src.ml.predict import get_order_by_id, get_predictor
 
 
@@ -115,3 +116,20 @@ def test_actionable_vs_contextual_shap_and_counterfactual_derivation():
     upgraded_order[DERIVED_ACTIONABLE_FEATURE] = predictor.schedule_map["First Class"]
     with pytest.raises(ValueError, match="Downgrade prohibited"):
         predictor.rescore_associational_counterfactual(upgraded_order, "Standard Class")
+
+
+def test_fallback_fixture_enforces_deterministic_mode_schedule_mapping():
+    fallback_df = _generate_exact_schema_fallback(n_orders=200, seed=42)
+    expected_days = fallback_df[PRIMARY_ACTIONABLE_FEATURE].map(
+        DEFAULT_SHIPPING_MODE_TO_SCHEDULED_DAYS
+    )
+    assert (fallback_df[DERIVED_ACTIONABLE_FEATURE] == expected_days).all()
+
+    # Predictor must still reject inconsistent (Shipping Mode, scheduled days) inputs
+    predictor = get_predictor()
+    test_df = pd.read_csv(PROCESSED_DIR / "test.csv")
+    row = test_df.iloc[0].to_dict()
+    row[PRIMARY_ACTIONABLE_FEATURE] = "Standard Class"
+    row[DERIVED_ACTIONABLE_FEATURE] = DEFAULT_SHIPPING_MODE_TO_SCHEDULED_DAYS["Standard Class"] + 1
+    with pytest.raises(ValueError, match="Invalid mode or inconsistent scheduled days"):
+        predictor.predict_batch_calibrated([row])

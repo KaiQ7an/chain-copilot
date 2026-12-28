@@ -30,6 +30,7 @@ import pandas as pd
 from src.config import settings
 from src.data.leakage_audit import (
     ALL_MODEL_FEATURES,
+    DEFAULT_SHIPPING_MODE_TO_SCHEDULED_DAYS,
     DERIVED_ACTIONABLE_FEATURE,
     PRIMARY_ACTIONABLE_FEATURE,
     TARGET_COLUMN,
@@ -110,15 +111,8 @@ def _generate_exact_schema_fallback(n_orders: int = 12_000, seed: int = 42) -> p
         oid = 50001 + i
         order_dt = start_dt + timedelta(hours=int(i * 1.15 + rng.integers(0, 6)))
         mode = str(rng.choice(modes, p=mode_probs))
-        # Realistic DataCo schedule distribution (Standard Class has 4 most often, occasionally 5)
-        if mode == "Standard Class":
-            sched = int(rng.choice([4, 5], p=[0.82, 0.18]))
-        elif mode == "Second Class":
-            sched = 2
-        elif mode == "First Class":
-            sched = 1
-        else:
-            sched = 0
+        # Match real DataCo's deterministic 1-to-1 Shipping Mode -> scheduled days mapping
+        sched = DEFAULT_SHIPPING_MODE_TO_SCHEDULED_DAYS[mode]
 
         market = str(rng.choice(markets, p=[0.28, 0.27, 0.24, 0.14, 0.07]))
         region = str(rng.choice(regions_by_market[market]))
