@@ -461,29 +461,93 @@ def review_dispatch(
 
 
 @app.get("/api/stochastic/summary")
-def stochastic_summary() -> dict[str, Any]:
+def stochastic_summary(
+    source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
+) -> dict[str, Any]:
     """Return precomputed 147-day probabilistic demand, SAA CP-SAT & Pareto frontier audit."""
-    from src.config import ROOT_DIR
+    from src.reasoning.provenance import load_audit_artifact
 
-    path = ROOT_DIR / "docs/audit/stochastic.json"
-    if not path.exists():
+    try:
+        return load_audit_artifact("stochastic.json", source=source)
+    except FileNotFoundError as exc:
         raise HTTPException(
-            503, "Stochastic audit report missing. Run `python -m eval.stochastic` first."
-        )
-    return json.loads(path.read_text(encoding="utf-8"))
+            503, f"Stochastic audit report missing ({exc}). Run `python -m eval.stochastic` first."
+        ) from exc
 
 
 @app.get("/api/validation/summary")
-def validation_summary() -> dict[str, Any]:
-    """Return precomputed ChainCopilot V2.3 Stochastic Decision Validation audit."""
-    from src.config import ROOT_DIR
+def validation_summary(
+    source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
+) -> dict[str, Any]:
+    """Return precomputed ChainCopilot V2.4 Stochastic Decision Validation audit."""
+    from src.reasoning.provenance import load_audit_artifact
 
-    path = ROOT_DIR / "docs/audit/validation.json"
-    if not path.exists():
+    try:
+        return load_audit_artifact("validation.json", source=source)
+    except FileNotFoundError as exc:
         raise HTTPException(
-            503, "Validation audit report missing. Run `python -m eval.validation` first."
-        )
-    return json.loads(path.read_text(encoding="utf-8"))
+            503, f"Validation audit report missing ({exc}). Run `python -m eval.validation` first."
+        ) from exc
+
+
+@app.get("/api/remediation/summary")
+def remediation_summary(
+    source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
+) -> dict[str, Any]:
+    """Return precomputed 147-day P1 6-action freight forwarding remediation audit."""
+    from src.reasoning.provenance import load_audit_artifact
+
+    try:
+        return load_audit_artifact("remediation.json", source=source)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            503, f"Remediation audit report missing ({exc}). Run `python -m eval.remediation` first."
+        ) from exc
+
+
+@app.get("/api/remediation/{day}")
+def remediation_day(day: str) -> dict[str, Any]:
+    """Run live single-day P1 6-action (A–F) freight remediation for a test-split date."""
+    from src.reasoning.remediation import (
+        load_enriched_test_orders_by_day,
+        solve_day_remediation,
+    )
+
+    days_map = load_enriched_test_orders_by_day()
+    if day not in days_map:
+        raise HTTPException(422, f"Day '{day}' outside 147-day test split.")
+    return solve_day_remediation(day, days_map[day])
+
+
+@app.get("/api/cvar-stress/summary")
+def cvar_stress_summary(
+    source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
+) -> dict[str, Any]:
+    """Return precomputed P2 CVaR95 risk optimization & extreme stress-testing audit."""
+    from src.reasoning.provenance import load_audit_artifact
+
+    try:
+        return load_audit_artifact("cvar_stress.json", source=source)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            503, f"CVaR stress audit report missing ({exc}). Run `python -m eval.cvar_stress` first."
+        ) from exc
+
+
+@app.get("/api/cvar-stress/simulate")
+def cvar_stress_simulate(
+    shock_type: Literal[
+        "demand_surge", "slot_reduction", "freight_rate_spike", "sailing_cancellation"
+    ] = Query("demand_surge"),
+    severity: float = Query(1.0, ge=0.25, le=2.0),
+    cvar_alpha: float = Query(0.5, ge=0.0, le=1.0),
+) -> dict[str, Any]:
+    """Run fast interactive P2 custom stress simulation comparing baseline, heuristic & CVaR95."""
+    from src.reasoning.cvar_stress import simulate_custom_stress
+
+    return simulate_custom_stress(
+        shock_type=shock_type, severity=severity, cvar_alpha=cvar_alpha
+    )
 
 
 @app.get("/api/stochastic/{day}")

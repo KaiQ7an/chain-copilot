@@ -1,4 +1,5 @@
 import { Dispatch } from "../components/Dispatch";
+import { RemediationStressPanel } from "../components/RemediationStressPanel";
 import { StochasticPanel } from "../components/StochasticPanel";
 import { ValidationPanel } from "../components/ValidationPanel";
 import { Review, usd } from "../components/Review";
@@ -853,6 +854,7 @@ export function RiskBatchPage({
       {!customOrders && !isFallbackData && <Dispatch zh={zh} />}
       {!customOrders && !isFallbackData && <StochasticPanel zh={zh} />}
       {!customOrders && !isFallbackData && <ValidationPanel zh={zh} />}
+      {!customOrders && !isFallbackData && <RemediationStressPanel zh={zh} />}
       {/* Batch CP-SAT Simulator */}
       <Panel
         title={t.batchTitle}

@@ -48,3 +48,15 @@ Implemented `src/reasoning/validation.py`, `eval/validation.py`, `docs/audit/val
 | `pytest -q` | **53 passed, 0 failed, 0 skipped, 0 warnings** in 3.86 s (47 prior tests + 6 new suites in `tests/test_validation.py` verifying `UNKNOWN`/`MODEL_INVALID` status handling, Exact-PMF vs explicit SAA equivalence, walk-forward zero-leakage causality across all 7 models, PSI/expected-shortage/block-bootstrap math, Exact-PMF prefix invariance, and API/default consistency). |
 | `ruff check` | Passed (`All checks passed!`) across all new & modified Python modules. |
 | `cd frontend && npm run build` | Passed TypeScript and Vite (`0 errors`, 1.22 s). |
+
+
+## V2.4 P0 + P1 + P2 Full Verification Record
+
+Completed V2.4 across P0 (`src/reasoning/provenance.py`, `src/reasoning/validation.py`, `eval/{validation,stochastic}.py`), P1 (`src/reasoning/remediation.py`, `eval/remediation.py`, `docs/audit/remediation.json`), P2 (`src/reasoning/cvar_stress.py`, `eval/cvar_stress.py`, `docs/audit/cvar_stress.json`), FastAPI (`/api/remediation/*`, `/api/cvar-stress/*`, `?source=auto|frozen|rebuilt`), React UI (`ValidationPanel.tsx`, `RemediationStressPanel.tsx`), and `docs/Technical-Report.md`. Zero new packages installed.
+
+| Check | Result and scope |
+|---|---|
+| `pytest -q` | **68 passed, 0 failed, 0 skipped, 0 warnings** (including `test_validation.py`, `test_remediation.py`, `test_cvar_stress.py`, and all prior 47 tests). |
+| `ruff check src/ eval/ tests/` | **All checks passed!** |
+| `cd frontend && npm run build` | Passed TypeScript and Vite (`0 errors`). |
+| Live Browser E2E (`http://127.0.0.1:5173/`) | Verified V2.4 provenance badges, validation-selected vs exploratory disclosure, Exact-PMF equivalence & Jaccard columns, P1 6-action bar chart, and P2 CVaR95 stress matrix + interactive custom stress simulation with zero console/network errors. |

@@ -169,3 +169,57 @@ Because Stage 2 has a single scalar shortage recourse variable, **Exact-PMF CP-S
 
 - **30-Seed Pareto Stability (`S = 128`)**: `Wave Greedy`, `Static p75/p85/p90/p90+Greedy/p99` appear on the online Pareto frontier in **0 / 30 (0.0%)** seeds; `Static p95` appears in **1 / 30 (3.3%)** seeds. Conversely, `Wave CP-SAT` (**30/30**), `SAA λ=$50` (**30/30**), `SAA λ=$150` (**26/30**), `SAA λ=$300` (**15/30**), `SAA λ=$600` (**13/30**), and `SAA λ=$1200` (**17/30**) form the stochastic frontier.
 - **Exact-PMF Advantage**: Eliminating MC sampling noise via `Exact-PMF` with walk-forward `expanding_window` at `λ = $600` deterministically completes **133 / 147 days** at `$268,092.34` (7-day Moving-Block Bootstrap vs `Static p90`: `-$199.76`, 95% CI `[-$1,073.31, +$341.48]`) in `1.39 ms/wave` — demonstrating both why `Exact-PMF` is preferred for scalar recourse and that cost-difference CIs remain wide enough to warrant caution against overclaiming statistical cost superiority.
+
+
+---
+
+## ChainCopilot V2.4 — P0 Credibility Hardening, P1 Freight Exception Remediation (A–F) & P2 CVaR95 Stress Testing
+
+### 1. Prominent Parameter-Transfer Disclosure: Validation-Selected (`λ = $2,500`) vs Exploratory (`λ = $600`) & Static P90
+To prevent post-hoc parameter selection bias, V2.4 strictly separates **validation-selected** results from **exploratory** test-split benchmarks across both the API/UI (`load_source` provenance metadata) and this report:
+
+| Policy Category | Forecaster / Rule | Completed Days (/147) | Common-Paired Loss (129d, USD) | Δ vs Static P90 (Calendar 7d Block CI) |
+| :--- | :--- | :---: | :---: | :---: |
+| **Validation-Selected (Strict)** | `expanding_window`, **λ = \$2,500** | **133** | **\$270,246.88** | **+\$1,954.78 [+\$932.67, +\$2,869.54]** |
+| Static Reserve Baseline | Empirical Train P90 | 132 | \$268,292.10 | `\$0.00` |
+| Exploratory Reference *(not val-selected)* | `expanding_window`, λ = \$600 (Exact-PMF) | 133 | \$268,092.34 | -\$199.76 [-\$1,073.31, +\$341.48] |
+| Exploratory Forecaster *(best test CRPS)* | `rolling_90d` (Wave-1 CRPS `1.5428`) | — | — | P90 cov `91.8%` vs `86.4%` (`expanding_window`) |
+
+**Key takeaway**: Strictly prioritizing completion rate on the validation split selects `λ = $2,500`, which transfers conservatively to the test split (+1 completed day vs Static P90 at `+$1,954.78` higher paired loss, 95% CI strictly positive). `λ = $600` achieves `133/147` days at lower point-estimate cost (`-$199.76`), but is an **exploratory** reference whose 95% CI spans zero.
+
+### 2. P0 Experimental Credibility Hardening (`docs/audit/validation.json`, `src/reasoning/provenance.py`)
+1. **1,084-Instance Exact-PMF vs Explicit SAA Equivalence Audit** (`1,000` fixed-seed random small instances + `24` exhaustive brute-force checks + `60` tie/near-tie boundary cases):
+   - `saa_vs_bruteforce_max_float_gap_cents = 0.0`, `exact_pmf_vs_bruteforce_int_max_gap_cents = 0.0`.
+   - Cent-rounding error is bounded strictly by the `0.50¢` theoretical limit (`mean_abs = 0.140¢`, `max_abs = 0.50¢`), causing only `1 / 1,084` (`0.09%`) tie flips.
+2. **Order-Level Convergence Consistency** (`S = 16 → 512`, 30 seeds):
+   - Upgraded-order-set Jaccard similarity rises from **`0.8839` (`S=16`)** to **`0.9866` (`S=512`)**; equal-objective different-plan rate drops from `1.41%` to `0.32%`.
+3. **Common-Sample Audit & Calendar-Preserving Block Bootstrap**:
+   - Audited `0` silently skipped common-date losses across all 30 seeds (`129 / 147` common paired days, `18` excluded dates explicitly listed).
+   - Preserving natural calendar dates across `block_lengths = [3, 5, 7, 10, 14]` days confirms CI stability relative to naive gap-collapsed slicing.
+4. **Artifact Provenance**: All V2.4 audit JSONs embed `experiment_version = "v2.4"`, `generated_at_utc`, SHA-256 `data_digest`, and runtime `load_source` (`frozen_docs_audit` vs `rebuilt_artifacts_dir`).
+
+### 3. P1 Freight Forwarding Exception Remediation — All 6 Actions A–F (`docs/audit/remediation.json`)
+Modeled on a **Tianjin → Europe** freight lane using clearly labeled **illustrative sample business parameters** (`is_sample_business_parameters: true`, `parameter_source: "illustrative_tianjin_europe_sample"` — **not** authorized DSV rates), incorporating Buying/Selling Rates, Gross Profit/Margin, CBM/Chargeable Weight, ETD/ETA, Carrier Capacity, Customer Priority, and Approval Authority across **all 147 interior test days (`0` skipped days, `9,766` orders)**:
+- **Outcome Breakdown**: `5,923` normal allocations + `3,193` remediated orders + `650` unresolved orders (**93.34% fulfillment** vs **60.65%** without remediation, **+32.69 pp**).
+- **6-Action Counts (A–F)**: `A (Wait Release): 820`, `B (Switch Carrier): 505`, `C (Buy Spot Slots): 461`, `D (Defer Next Sailing): 1,126`, `E (Split Shipment): 20`, `F (Sea-to-Air): 261`.
+- **Financial & Governance Accounting**: Total Selling Revenue `\$3,103,176.99`, Total Buying Cost `\$2,188,896.00`, Remediation Cost `\$171,214.41`, SLA Penalty `\$93,450.46`, Unresolved Penalty `\$480,204.83`, Net Gross Profit **`\$169,411.29`** (**+\$366,398.82** gain vs `-\$196,987.53` no-remediation baseline; **+11.81 pp** gross margin improvement). Approvals: `Ops Specialist (Auto): 1,736`, `Shift Supervisor: 1,160`, `Regional Ops Manager: 297`.
+
+### 4. P2 CVaR95 Risk Optimization & Extreme Stress Testing (`docs/audit/cvar_stress.json`)
+Built on the P1 remediation model using a Rockafellar-Uryasev two-stage MILP (`scipy.optimize.milp`) across 5 stress scenarios (147 days each):
+
+| Scenario | Policy | Mean Cost/d (USD) | CVaR95/d (USD) | Unfulfilled % | Gross Margin Δ |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Nominal** | `baseline_no_remediation` | \$22,450.10 | \$83,512.19 | 39.35% | -26.69 pp |
+| **Nominal** | `static_heuristic_remediation` | \$19,549.09 | \$71,507.03 | 4.26% | -12.95 pp |
+| **Nominal** | **`cvar95_balanced`** | **\$19,275.96** | **\$67,741.43** | **1.78%** | **-11.65 pp** |
+| **Demand Surge** | `baseline_no_remediation` | \$39,313.02 | \$159,091.64 | 49.66% | -33.09 pp |
+| **Demand Surge** | `static_heuristic_remediation` | \$35,492.63 | \$143,944.58 | 21.75% | -22.14 pp |
+| **Demand Surge** | **`cvar95_balanced`** | **\$34,778.10** | **\$141,324.30** | **12.78%** | **-20.09 pp** |
+| **Slot Reduction** | `static_heuristic_remediation` | \$21,894.99 | \$79,735.72 | 26.81% | -24.06 pp |
+| **Slot Reduction** | **`cvar95_balanced`** | **\$20,606.30** | **\$74,966.75** | **4.54%** | **-17.95 pp** |
+| **Rate Spike** | `static_heuristic_remediation` | \$19,566.56 | \$71,730.75 | 4.28% | -13.03 pp |
+| **Rate Spike** | **`cvar95_balanced`** | **\$19,079.08** | **\$67,705.28** | **2.00%** | **-10.72 pp** |
+| **Sailing Cancellation** | `static_heuristic_remediation` | \$20,765.54 | \$77,775.24 | 15.54% | -18.71 pp |
+| **Sailing Cancellation** | `cvar95_balanced` | \$20,861.68 | \$78,236.23 | **14.49%** | -19.16 pp |
+
+*Honest trade-off*: Under `sailing_cancellation`, pre-committed buffers lower unfulfilled orders (`15.54% -> 14.49%`) at slightly higher average cost (`+$96.14/d`) due to fixed buffer reservation fees when vessels cancel; across `nominal`, `demand_surge`, `slot_reduction`, and `freight_rate_spike`, `cvar95_balanced` reduces both mean cost and tail `CVaR95` while sharply cutting unfulfilled order ratios.

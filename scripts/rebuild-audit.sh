@@ -10,3 +10,5 @@ python -m eval.eval_rag
 python -m eval.dispatch
 python -m eval.stochastic
 python -m eval.validation
+python -m eval.remediation
+python -m eval.cvar_stress
