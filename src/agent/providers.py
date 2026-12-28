@@ -175,7 +175,7 @@ class DeterministicOfflineProvider:
             return ProviderResult(
                 text=text,
                 provider_used="offline_deterministic",
-                model_used="deterministic-template-v2.1",
+                model_used="deterministic-template",
                 degraded=True,
                 error_type="order_not_found",
             )
@@ -315,7 +315,7 @@ class DeterministicOfflineProvider:
         return ProviderResult(
             text="\n\n".join(sections),
             provider_used="offline_deterministic",
-            model_used="deterministic-template-v2.2",
+            model_used="deterministic-template",
             degraded=True,
         )
 

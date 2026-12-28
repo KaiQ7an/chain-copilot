@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { APP_VERSION_TAG } from "./version";
 
 export type LangCode = "en" | "zh-CN" | "zh-TW" | "ja" | "es";
 
@@ -138,7 +139,7 @@ export interface TranslationDict {
 
 const TRANSLATIONS: Record<LangCode, TranslationDict> = {
   en: {
-    brandSubtitle: "Hardened Engineering Edition",
+    brandSubtitle: "Supply Chain Decision Intelligence",
     navTriageLabel: "Risk & Batch CP-SAT",
     navTriageDesc: "Triage, Actionable SHAP & Optimizer",
     navCopilotLabel: "ChainCopilot AI",
@@ -238,7 +239,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "50-Query Self-Authored Ablation (Subsets Never Pooled)",
     colMode: "Mode",
     copilotWelcome:
-      "Welcome to **ChainCopilot V2.4.0** — a **deterministic-first** multilingual fulfillment assistant (`Order Lookup → Calibrated ML & Actionable/Contextual SHAP → Batch CP-SAT → Hybrid RAG Raw-Score Gate → LLM Synthesis`).\n\nAsk in **English, 中文, 日本語, or Español**. If the LLM is unavailable or times out (20s), the pipeline degrades cleanly to the **Deterministic Offline Synthesizer**.",
+      `Welcome to **ChainCopilot ${APP_VERSION_TAG}** — a **deterministic-first** multilingual fulfillment assistant (\`Order Lookup → Calibrated ML & Actionable/Contextual SHAP → Batch CP-SAT → Hybrid RAG Raw-Score Gate → LLM Synthesis\`).\n\nAsk in **English, 中文, 日本語, or Español**. If the LLM is unavailable or times out (20s), the pipeline degrades cleanly to the **Deterministic Offline Synthesizer**.`,
     activeOrderContext: "Active Order Context",
     synthesisProvider: "Synthesis Provider",
     providerAuto: "Auto (Online → Offline Fallback)",
@@ -271,7 +272,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ],
   },
   "zh-CN": {
-    brandSubtitle: "硬核工程版",
+    brandSubtitle: "供应链决策智能",
     navTriageLabel: "风险看板与批量优化",
     navTriageDesc: "订单分诊、可干预 SHAP 与 CP-SAT",
     navCopilotLabel: "ChainCopilot 助手",
@@ -371,7 +372,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "50 题自建 RAG 消融对比（中英文绝不混平均）",
     colMode: "检索模式",
     copilotWelcome:
-      "欢迎使用 **ChainCopilot V2.4.0** —— **确定性优先**的多语言供应链异常处置助手（`订单查询 → 校准 ML 与可干预 SHAP → 批量 CP-SAT → 混合 RAG 原始分拒答门 → 大模型综合`）。\n\n支持 **简体中文、繁體中文、English、日本語、Español** 提问与回答；若外部 LLM 超时（20s）或无 Key，将自动无损降级至确定性离线模板。",
+      `欢迎使用 **ChainCopilot ${APP_VERSION_TAG}** —— **确定性优先**的多语言供应链异常处置助手（\`订单查询 → 校准 ML 与可干预 SHAP → 批量 CP-SAT → 混合 RAG 原始分拒答门 → 大模型综合\`）。\n\n支持 **简体中文、繁體中文、English、日本語、Español** 提问与回答；若外部 LLM 超时（20s）或无 Key，将自动无损降级至确定性离线模板。`,
     activeOrderContext: "当前绑定订单",
     synthesisProvider: "生成引擎",
     providerAuto: "自动（在线优先 → 离线兜底）",
@@ -403,7 +404,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ],
   },
   "zh-TW": {
-    brandSubtitle: "強化工程版",
+    brandSubtitle: "供應鏈決策智慧",
     navTriageLabel: "風險看板與批次最佳化",
     navTriageDesc: "訂單分診、可干預 SHAP 與 CP-SAT",
     navCopilotLabel: "ChainCopilot 助理",
@@ -503,7 +504,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "50 題自建 RAG 消融對比（中英文絕不混平均）",
     colMode: "檢索模式",
     copilotWelcome:
-      "歡迎使用 **ChainCopilot V2.4.0** —— **確定性優先**的多語言供應鏈異常處置助理。\n\n支援 **繁體中文、简体中文、English、日本語、Español** 提問與回覆，並附帶完整工具執行軌跡與 SOP 原文引用。",
+      `歡迎使用 **ChainCopilot ${APP_VERSION_TAG}** —— **確定性優先**的多語言供應鏈異常處置助理。\n\n支援 **繁體中文、简体中文、English、日本語、Español** 提問與回覆，並附帶完整工具執行軌跡與 SOP 原文引用。`,
     activeOrderContext: "目前綁定訂單",
     synthesisProvider: "生成引擎",
     providerAuto: "自動（線上優先 → 離線兜底）",
@@ -535,7 +536,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ],
   },
   ja: {
-    brandSubtitle: "高信頼エンジニアリング版",
+    brandSubtitle: "サプライチェーン意思決定インテリジェンス",
     navTriageLabel: "リスク分析 & バッチCP-SAT",
     navTriageDesc: "トリアージ・介入可能SHAP・最適化",
     navCopilotLabel: "ChainCopilot AI",
@@ -635,7 +636,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "50問自作 RAG アブレーション（言語別分離評価）",
     colMode: "モード",
     copilotWelcome:
-      "**ChainCopilot V2.4.0** へようこそ。決定論的パイプラインに基づく多言語サプライチェーン異常対応アシスタントです。\n\n**日本語・English・中文・Español** で質問でき、すべての回答はモデル出力と SOP 条項に厳密に根拠付けられます。",
+      `**ChainCopilot ${APP_VERSION_TAG}** へようこそ。決定論的パイプラインに基づく多言語サプライチェーン異常対応アシスタントです。\n\n**日本語・English・中文・Español** で質問でき、すべての回答はモデル出力と SOP 条項に厳密に根拠付けられます。`,
     activeOrderContext: "対象注文コンテキスト",
     synthesisProvider: "生成プロバイダー",
     providerAuto: "自動（オンライン → オフライン）",
@@ -667,7 +668,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ],
   },
   es: {
-    brandSubtitle: "Edición de Ingeniería Robusta",
+    brandSubtitle: "Inteligencia de Decisiones Logísticas",
     navTriageLabel: "Riesgo y CP-SAT por Lote",
     navTriageDesc: "Triaje, SHAP Accionable y Optimizador",
     navCopilotLabel: "ChainCopilot AI",
@@ -767,7 +768,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "Ablación RAG de 50 Consultas (Subconjuntos Separados)",
     colMode: "Modo",
     copilotWelcome:
-      "Bienvenido a **ChainCopilot V2.4.0** — asistente multilingüe **determinista** para gestión de excepciones logísticas.\n\nPregunta en **Español, English, 中文 o 日本語**. Si el LLM no está disponible o supera los 20s, el sistema degrada limpiamente al sintetizador offline.",
+      `Bienvenido a **ChainCopilot ${APP_VERSION_TAG}** — asistente multilingüe **determinista** para gestión de excepciones logísticas.\n\nPregunta en **Español, English, 中文 o 日本語**. Si el LLM no está disponible o supera los 20s, el sistema degrada limpiamente al sintetizador offline.`,
     activeOrderContext: "Pedido Seleccionado",
     synthesisProvider: "Proveedor de Síntesis",
     providerAuto: "Auto (Online → Offline)",

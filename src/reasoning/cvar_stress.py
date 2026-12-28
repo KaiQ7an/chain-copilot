@@ -117,8 +117,8 @@ STRESS_SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "demand_surge": {
         "name": "demand_surge",
-        "label": "Demand Surge (+65%, 2.2x Peaks)",
-        "description": "+65% average volume surge (1.56x base surge with 2.20x peak tail bursts every 7th day).",
+        "label": "Demand Surge (1.56x / 2.20x)",
+        "description": "1.56x base volume surge with 2.20x peak tail bursts every 7th day.",
         "demand_multiplier": 1.65,
         "base_surge_multiplier": 1.56,
         "peak_burst_multiplier": 2.20,

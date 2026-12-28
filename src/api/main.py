@@ -1,4 +1,4 @@
-"""FastAPI REST backend for ChainCopilot V2.4 (Hardened Engineering Edition).
+"""FastAPI REST backend for ChainCopilot V2.4 (Supply Chain Decision Intelligence).
 
 Endpoints:
 - GET  /api/health

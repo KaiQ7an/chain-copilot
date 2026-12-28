@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Activity, Bot, ChevronDown, Globe, Layers } from "lucide-react";
 import { api } from "./api";
+import { PanelFallback } from "./components/ui";
 import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
 import type { HealthStatus, MetricsResponse, OrderRecord } from "./types";
-import { RiskBatchPage } from "./views/RiskBatchPage";
-import { CopilotPage } from "./views/CopilotPage";
+import { APP_VERSION_TAG } from "./version";
+
+const RiskBatchPage = lazy(() =>
+  import("./views/RiskBatchPage").then((m) => ({ default: m.RiskBatchPage }))
+);
+const CopilotPage = lazy(() =>
+  import("./views/CopilotPage").then((m) => ({ default: m.CopilotPage }))
+);
 
 type PageId = "triage" | "copilot";
 
@@ -67,7 +74,10 @@ export default function App() {
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-slate-50">
-              ChainCopilot <span className="font-mono text-[10px] font-medium text-sky-400">V2.4.0</span>
+              ChainCopilot{" "}
+              <span className="font-mono text-[10px] font-medium text-sky-400">
+                {health?.version ? `V${health.version}` : APP_VERSION_TAG}
+              </span>
             </div>
             <div className="text-[11px] text-slate-400">
               {t.brandSubtitle}
@@ -211,25 +221,34 @@ export default function App() {
             {t.loadingTelemetry}
           </div>
         ) : metrics ? (
-          page === "triage" ? (
-            <RiskBatchPage
-              metrics={metrics}
-              orders={orders}
-              selectedOrderId={selectedOrderId}
-              onSelectOrder={setSelectedOrderId}
-              onOpenCopilot={(orderId) => {
-                setSelectedOrderId(orderId);
-                setPage("copilot");
-              }}
-            />
-          ) : (
-            <CopilotPage
-              selectedOrderId={selectedOrderId}
-              orders={orders}
-              onSelectOrder={setSelectedOrderId}
-              health={health}
-            />
-          )
+          <Suspense
+            fallback={
+              <PanelFallback
+                label={t.loadingTelemetry}
+                minHeightClass={page === "copilot" ? "min-h-[560px]" : "min-h-[320px]"}
+              />
+            }
+          >
+            {page === "triage" ? (
+              <RiskBatchPage
+                metrics={metrics}
+                orders={orders}
+                selectedOrderId={selectedOrderId}
+                onSelectOrder={setSelectedOrderId}
+                onOpenCopilot={(orderId) => {
+                  setSelectedOrderId(orderId);
+                  setPage("copilot");
+                }}
+              />
+            ) : (
+              <CopilotPage
+                selectedOrderId={selectedOrderId}
+                orders={orders}
+                onSelectOrder={setSelectedOrderId}
+                health={health}
+              />
+            )}
+          </Suspense>
         ) : null}
       </main>
     </div>

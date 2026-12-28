@@ -97,6 +97,24 @@ export function KpiCard({
   );
 }
 
+export function PanelFallback({
+  label,
+  minHeightClass = "min-h-[120px]",
+}: {
+  label: string;
+  minHeightClass?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`flex ${minHeightClass} items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/60 p-6 text-xs text-slate-400`}
+    >
+      {label}
+    </div>
+  );
+}
+
 export function sliderStyle(value: number, min: number, max: number): React.CSSProperties {
   return {
     "--attr-min": min,
