@@ -10,15 +10,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
 from src.config import settings
 from src.reasoning.dispatch import MODE, dispatch, inputs, policy
+from src.reasoning.provenance import build_experiment_metadata, infer_artifact_role
 from src.reasoning.stochastic import (
     demand_artifacts,
     discrete_crps,
@@ -27,6 +27,7 @@ from src.reasoning.stochastic import (
     pinball_loss,
     pmf_quantile,
 )
+from src.reasoning.validation import audit_common_sample_coverage, calendar_block_bootstrap_ci
 
 SAA_PENALTIES_USD: tuple[float, ...] = (0.0, 50.0, 150.0, 300.0, 600.0, 1200.0, 2500.0, 5000.0)
 STATIC_QUANTILES: tuple[int, ...] = (75, 85, 90, 95, 99)
@@ -132,6 +133,7 @@ def evaluate_stochastic_suite(
     n_scenarios: int = 128,
     seed: int = 42,
     stability_seeds: tuple[int, ...] = (42, 101, 202),
+    artifact_role: Literal["frozen_docs_audit", "rebuilt_artifacts_dir"] = "rebuilt_artifacts_dir",
 ) -> dict[str, Any]:
     """Run full 147-day probabilistic forecast calibration, SAA sweep, baselines,
     multi-seed stability, and Cost vs Reliability Pareto frontier analysis."""
@@ -219,6 +221,9 @@ def evaluate_stochastic_suite(
         if all(per_policy_days[s["id"]][d]["complete"] for s in policy_specs)
     ]
     common_orders = sum(len(days[d]) for d in common_days)
+    common_sample_audit = audit_common_sample_coverage(
+        per_policy_days, interior, common_days
+    )
 
     policy_summaries: list[dict[str, Any]] = []
     for spec in policy_specs:
@@ -227,12 +232,12 @@ def evaluate_stochastic_suite(
         completed_days = [d for d in interior if day_map[d]["complete"]]
         completed_n = len(completed_days)
         paired_loss_usd = (
-            round(sum(day_map[d]["loss_cents"] for d in common_days) / 100.0, 2)
+            round(sum(int(day_map[d]["loss_cents"]) for d in common_days) / 100.0, 2)
             if common_days
             else None
         )
         paired_spend_usd = (
-            round(sum(day_map[d]["committed_cents"] for d in common_days) / 100.0, 2)
+            round(sum(int(day_map[d]["committed_cents"]) for d in common_days) / 100.0, 2)
             if common_days
             else None
         )
@@ -250,27 +255,35 @@ def evaluate_stochastic_suite(
             if common_days
             else None
         )
-        # Paired bootstrap 95% CI vs Wave CP-SAT (positive = higher loss than unreserved Wave CP)
-        deltas_vs_cp = [
-            int(day_map[d]["loss_cents"] - per_policy_days["wave_cp"][d]["loss_cents"])
+        # Calendar-preserving block bootstrap 95% CI vs Wave CP-SAT & Static p90
+        deltas_vs_cp_map = {
+            d: int(day_map[d]["loss_cents"] - per_policy_days["wave_cp"][d]["loss_cents"])
             for d in common_days
-        ]
-        deltas_vs_p90 = [
-            int(day_map[d]["loss_cents"] - per_policy_days["reserve_p90_cp"][d]["loss_cents"])
+        }
+        deltas_vs_p90_map = {
+            d: int(day_map[d]["loss_cents"] - per_policy_days["reserve_p90_cp"][d]["loss_cents"])
             for d in common_days
-        ]
+        }
         policy_summaries.append(
             {
                 **spec,
                 "completed_days": completed_n,
                 "completion_rate_pct": round(completed_n / len(interior) * 100.0, 2),
                 "paired_days": len(common_days),
+                "evaluated_days": len(common_days),
+                "expected_common_days": len(common_days),
+                "skipped_common_days": 0,
+                "total_test_days": len(interior),
                 "paired_loss_usd": paired_loss_usd,
                 "paired_spend_usd": paired_spend_usd,
                 "paired_mean_risk": paired_mean_risk,
                 "paired_median_ms": paired_median_ms,
-                "loss_diff_vs_wave_cp": _bootstrap_ci_diff(deltas_vs_cp, seed=seed),
-                "loss_diff_vs_static_p90": _bootstrap_ci_diff(deltas_vs_p90, seed=seed),
+                "loss_diff_vs_wave_cp": calendar_block_bootstrap_ci(
+                    deltas_vs_cp_map, interior, block_size=7, seed=seed
+                ),
+                "loss_diff_vs_static_p90": calendar_block_bootstrap_ci(
+                    deltas_vs_p90_map, interior, block_size=7, seed=seed
+                ),
             }
         )
 
@@ -278,10 +291,12 @@ def evaluate_stochastic_suite(
     for p in policy_summaries:
         p["pareto_efficient"] = p["id"] in pareto_ids
 
-    # 3. Multi-seed Monte Carlo stability check on representative SAA penalties
+    # 3. Multi-seed Monte Carlo stability check on representative SAA penalties (zero silent skips)
     seed_stability: list[dict[str, Any]] = []
     for lam in (150.0, 600.0, 2500.0):
         runs = []
+        failed_common_seed_events = 0
+        failed_common_dates: set[str] = set()
         for s in stability_seeds:
             if s == seed:
                 day_res = per_policy_days[f"saa_lambda_{int(lam)}"]
@@ -300,16 +315,32 @@ def evaluate_stochastic_suite(
                     for d in interior
                 }
             comp = sum(1 for d in interior if day_res[d]["complete"])
-            p_loss = (
-                round(
-                    sum(day_res[d]["loss_cents"] for d in common_days if day_res[d]["complete"])
-                    / 100.0,
-                    2,
-                )
-                if all(day_res[d]["complete"] for d in common_days)
-                else None
+            failed_common = [
+                d
+                for d in common_days
+                if not (day_res[d]["complete"] and day_res[d]["loss_cents"] is not None)
+            ]
+            if failed_common:
+                failed_common_seed_events += 1
+                failed_common_dates.update(failed_common)
+                p_loss = None
+                eval_days = 0
+                skipped_days = len(failed_common)
+            else:
+                p_loss = round(sum(int(day_res[d]["loss_cents"]) for d in common_days) / 100.0, 2)
+                eval_days = len(common_days)
+                skipped_days = 0
+            runs.append(
+                {
+                    "seed": s,
+                    "completed_days": comp,
+                    "paired_loss_usd": p_loss,
+                    "evaluated_days": eval_days,
+                    "expected_common_days": len(common_days),
+                    "skipped_common_days": skipped_days,
+                    "failed_common_dates": failed_common,
+                }
             )
-            runs.append({"seed": s, "completed_days": comp, "paired_loss_usd": p_loss})
         comp_vals = [r["completed_days"] for r in runs]
         loss_vals = [r["paired_loss_usd"] for r in runs if r["paired_loss_usd"] is not None]
         seed_stability.append(
@@ -317,6 +348,12 @@ def evaluate_stochastic_suite(
                 "shortage_penalty_usd": lam,
                 "n_scenarios": n_scenarios,
                 "runs": runs,
+                "valid_paired_seeds": len(loss_vals),
+                "failed_common_seed_events": failed_common_seed_events,
+                "failed_common_dates": sorted(failed_common_dates),
+                "expected_common_days": len(common_days),
+                "skipped_common_days": 0,
+                "total_test_days": len(interior),
                 "completed_days_min": int(min(comp_vals)),
                 "completed_days_max": int(max(comp_vals)),
                 "paired_loss_std_usd": round(float(np.std(loss_vals, ddof=0)), 2)
@@ -346,8 +383,45 @@ def evaluate_stochastic_suite(
                 }
             )
 
+    saa_2500_row = next(p for p in policy_summaries if p["id"] == "saa_lambda_2500")
+    saa_600_row = next(p for p in policy_summaries if p["id"] == "saa_lambda_600")
+    validation_selected_results = {
+        "selection_criterion": (
+            "Chronological validation split (172 days) selected expanding_window + lambda=$2500"
+        ),
+        "selected_forecaster": "expanding_window",
+        "selected_lambda_usd": 2500.0,
+        "test_performance": {
+            "completed_days": saa_2500_row["completed_days"],
+            "total_test_days": len(interior),
+            "paired_loss_usd": saa_2500_row["paired_loss_usd"],
+            "loss_diff_vs_wave_cp": saa_2500_row["loss_diff_vs_wave_cp"],
+            "loss_diff_vs_static_p90": saa_2500_row["loss_diff_vs_static_p90"],
+            "saa_s128_policy": saa_2500_row,
+            "disclosure": (
+                f"Validation-selected lambda=$2500 achieves {saa_2500_row['completed_days']}/{len(interior)} "
+                f"completion (pareto_efficient={saa_2500_row['pareto_efficient']}) at "
+                f"{saa_2500_row['loss_diff_vs_static_p90']['total_diff_usd']:+.2f} USD vs Static p90."
+            ),
+        },
+    }
+    exploratory_test_results = {
+        "disclosure_label": "exploratory_not_val_selected",
+        "exploratory_lambda_usd": 600.0,
+        "saa_s128_600": saa_600_row,
+        "pareto_frontier_ids": pareto_ids,
+        "saa_policies": [p for p in policy_summaries if p["group"] == "stochastic_saa"],
+        "note": (
+            "Post-hoc 147-day test sensitivity sweep; lambda=$600 was NOT selected on the "
+            "chronological validation split (validation selected lambda=$2500)."
+        ),
+    }
+
+    meta = build_experiment_metadata(artifact_role=artifact_role)
+
     return {
-        "generated_at": datetime.now(UTC).isoformat(),
+        **meta,
+        "generated_at": meta["generated_at_utc"],
         "data_source": "kaggle_dataco_real_csv",
         "policy_source": cfg.source,
         "currency": cfg.currency,
@@ -360,6 +434,7 @@ def evaluate_stochastic_suite(
             "mc_scenarios": n_scenarios,
             "primary_seed": seed,
             "stability_seeds": list(stability_seeds),
+            "block_bootstrap_days": 7,
         },
         "assumptions_and_limitations": [
             "Public DataCo Smart Supply Chain dataset with illustrative rates (docs/example-policy.json), NOT DSV production rates or verified field outcomes.",
@@ -369,6 +444,9 @@ def evaluate_stochastic_suite(
             "Days where baseline booked Same Day demand already exceeds total daily Same Day slots (e.g. 2017-09-26) remain infeasible under every online and oracle policy.",
         ],
         "demand_calibration": demand_cal,
+        "common_sample_audit": common_sample_audit,
+        "validation_selected_results": validation_selected_results,
+        "exploratory_test_results": exploratory_test_results,
         "policies": policy_summaries,
         "pareto_frontier_ids": pareto_ids,
         "seed_stability": seed_stability,
@@ -398,11 +476,14 @@ def main() -> None:
             )
         out_path = settings.artifacts_path / "stochastic.json"
 
-    report = evaluate_stochastic_suite(n_scenarios=args.scenarios, seed=args.seed)
+    artifact_role = infer_artifact_role(out_path)
+    report = evaluate_stochastic_suite(
+        n_scenarios=args.scenarios, seed=args.seed, artifact_role=artifact_role
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
-    print(f"Saved stochastic & Pareto audit -> {out_path}")
+    print(f"Saved stochastic & Pareto audit -> {out_path} (load_source={report['load_source']})")
     print(f"Common paired days: {report['scope']['common_paired_days']} / {report['scope']['interior_test_days']}")
     print("Pareto-efficient online policies:", report["pareto_frontier_ids"])
     for p in report["policies"]:

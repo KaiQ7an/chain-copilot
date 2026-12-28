@@ -1,5 +1,37 @@
 {
-  "generated_at": "2026-12-28T07:07:18.261952+00:00",
+  "experiment_version": "v2.4",
+  "version": "2.4.0",
+  "generated_at_utc": "2026-12-28T07:50:48.916794+00:00",
+  "data_digest": "382c90be03519d9bb28859b7cd1d794aa89c8771460d7685de9ce1d2b0371944",
+  "data_digest_details": {
+    "algorithm": "sha256",
+    "digest": "382c90be03519d9bb28859b7cd1d794aa89c8771460d7685de9ce1d2b0371944",
+    "short_digest": "382c90be0351",
+    "files": [
+      {
+        "name": "train.csv",
+        "sha256": "7368ace3a4990706aaaab57efc6afc7276e90d092dde8d00ef494900ce13782d",
+        "bytes": 7737765
+      },
+      {
+        "name": "val.csv",
+        "sha256": "3acc8d9ba57e17cbef411226cfa3deeca0e8a8cfc593efd3e497c18800262dfc",
+        "bytes": 1663120
+      },
+      {
+        "name": "test.csv",
+        "sha256": "136c28f5d091fd349af230594445fc27812e79399452f9fab355b0eef69def6a",
+        "bytes": 1678600
+      },
+      {
+        "name": "data_prep_report.json",
+        "sha256": "29b4f22176dde5cb64450b556238a2a017c7a875480886bc5a5da73caa945a53",
+        "bytes": 531
+      }
+    ]
+  },
+  "load_source": "frozen_docs_audit",
+  "generated_at": "2026-12-28T07:50:48.916794+00:00",
   "data_source": "kaggle_dataco_real_csv",
   "policy_source": "illustrative",
   "currency": "USD",
@@ -15,7 +47,8 @@
       42,
       101,
       202
-    ]
+    ],
+    "block_bootstrap_days": 7
   },
   "assumptions_and_limitations": [
     "Public DataCo Smart Supply Chain dataset with illustrative rates (docs/example-policy.json), NOT DSV production rates or verified field outcomes.",
@@ -107,6 +140,589 @@
       }
     }
   },
+  "common_sample_audit": {
+    "total_interior_days": 147,
+    "common_paired_days": 129,
+    "excluded_days_count": 18,
+    "excluded_dates": [
+      "2017-09-16",
+      "2017-09-26",
+      "2017-10-04",
+      "2017-10-08",
+      "2017-10-17",
+      "2017-10-24",
+      "2017-11-02",
+      "2017-11-15",
+      "2017-12-01",
+      "2017-12-12",
+      "2017-12-15",
+      "2017-12-17",
+      "2017-12-20",
+      "2017-12-26",
+      "2018-01-04",
+      "2018-01-07",
+      "2018-01-25",
+      "2018-01-28"
+    ],
+    "all_policies_verified_zero_silent_skips": true,
+    "policy_coverage": {
+      "wave_greedy": {
+        "completed_days": 130,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "wave_cp": {
+        "completed_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p90_greedy": {
+        "completed_days": 132,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p75_cp": {
+        "completed_days": 130,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p85_cp": {
+        "completed_days": 130,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p90_cp": {
+        "completed_days": 132,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p95_cp": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "reserve_p99_cp": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_0": {
+        "completed_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_50": {
+        "completed_days": 130,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_150": {
+        "completed_days": 131,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_300": {
+        "completed_days": 132,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_600": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_1200": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_2500": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "saa_lambda_5000": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      },
+      "oracle_cp": {
+        "completed_days": 133,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147
+      }
+    }
+  },
+  "validation_selected_results": {
+    "selection_criterion": "Chronological validation split (172 days) selected expanding_window + lambda=$2500",
+    "selected_forecaster": "expanding_window",
+    "selected_lambda_usd": 2500.0,
+    "test_performance": {
+      "completed_days": 133,
+      "total_test_days": 147,
+      "paired_loss_usd": 270098.57,
+      "loss_diff_vs_wave_cp": {
+        "total_diff_usd": 2741.35,
+        "ci95_low_usd": 1093.29,
+        "ci95_high_usd": 4618.32,
+        "ci95_width_usd": 3525.03,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
+      },
+      "loss_diff_vs_static_p90": {
+        "total_diff_usd": 1806.47,
+        "ci95_low_usd": 788.6,
+        "ci95_high_usd": 3091.77,
+        "ci95_width_usd": 2303.17,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
+      },
+      "saa_s128_policy": {
+        "id": "saa_lambda_2500",
+        "label": "SAA CP-SAT (\u03bb=$2500)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 2500.0,
+        "is_oracle": false,
+        "completed_days": 133,
+        "completion_rate_pct": 90.48,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 270098.57,
+        "paired_spend_usd": 4876.0,
+        "paired_mean_risk": 0.57038,
+        "paired_median_ms": 3.88,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 2741.35,
+          "ci95_low_usd": 1093.29,
+          "ci95_high_usd": 4618.32,
+          "ci95_width_usd": 3525.03,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": 1806.47,
+          "ci95_low_usd": 788.6,
+          "ci95_high_usd": 3091.77,
+          "ci95_width_usd": 2303.17,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": false
+      },
+      "disclosure": "Validation-selected lambda=$2500 achieves 133/147 completion (pareto_efficient=False) at +1806.47 USD vs Static p90."
+    }
+  },
+  "exploratory_test_results": {
+    "disclosure_label": "exploratory_not_val_selected",
+    "exploratory_lambda_usd": 600.0,
+    "saa_s128_600": {
+      "id": "saa_lambda_600",
+      "label": "SAA CP-SAT (\u03bb=$600)",
+      "group": "stochastic_saa",
+      "shortage_penalty_usd": 600.0,
+      "is_oracle": false,
+      "completed_days": 133,
+      "completion_rate_pct": 90.48,
+      "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
+      "paired_loss_usd": 268163.72,
+      "paired_spend_usd": 5032.0,
+      "paired_mean_risk": 0.56854,
+      "paired_median_ms": 4.24,
+      "loss_diff_vs_wave_cp": {
+        "total_diff_usd": 806.5,
+        "ci95_low_usd": 296.16,
+        "ci95_high_usd": 1348.28,
+        "ci95_width_usd": 1052.12,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
+      },
+      "loss_diff_vs_static_p90": {
+        "total_diff_usd": -128.38,
+        "ci95_low_usd": -1044.7,
+        "ci95_high_usd": 388.54,
+        "ci95_width_usd": 1433.24,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
+      },
+      "pareto_efficient": true
+    },
+    "pareto_frontier_ids": [
+      "wave_cp",
+      "saa_lambda_0",
+      "saa_lambda_50",
+      "saa_lambda_150",
+      "saa_lambda_300",
+      "saa_lambda_600"
+    ],
+    "saa_policies": [
+      {
+        "id": "saa_lambda_0",
+        "label": "SAA CP-SAT (\u03bb=$0)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 0.0,
+        "is_oracle": false,
+        "completed_days": 129,
+        "completion_rate_pct": 87.76,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 267357.22,
+        "paired_spend_usd": 5652.0,
+        "paired_mean_risk": 0.56625,
+        "paired_median_ms": 1.84,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 0.0,
+          "ci95_low_usd": 0.0,
+          "ci95_high_usd": 0.0,
+          "ci95_width_usd": 0.0,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": -934.88,
+          "ci95_low_usd": -2418.63,
+          "ci95_high_usd": -39.27,
+          "ci95_width_usd": 2379.36,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": true
+      },
+      {
+        "id": "saa_lambda_50",
+        "label": "SAA CP-SAT (\u03bb=$50)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 50.0,
+        "is_oracle": false,
+        "completed_days": 130,
+        "completion_rate_pct": 88.44,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 267422.67,
+        "paired_spend_usd": 5406.0,
+        "paired_mean_risk": 0.56688,
+        "paired_median_ms": 4.43,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 65.45,
+          "ci95_low_usd": 25.98,
+          "ci95_high_usd": 109.48,
+          "ci95_width_usd": 83.5,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": -869.43,
+          "ci95_low_usd": -2360.24,
+          "ci95_high_usd": 28.56,
+          "ci95_width_usd": 2388.8,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": true
+      },
+      {
+        "id": "saa_lambda_150",
+        "label": "SAA CP-SAT (\u03bb=$150)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 150.0,
+        "is_oracle": false,
+        "completed_days": 131,
+        "completion_rate_pct": 89.12,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 267617.92,
+        "paired_spend_usd": 5100.0,
+        "paired_mean_risk": 0.56778,
+        "paired_median_ms": 4.18,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 260.7,
+          "ci95_low_usd": 121.47,
+          "ci95_high_usd": 410.76,
+          "ci95_width_usd": 289.29,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": -674.18,
+          "ci95_low_usd": -2074.67,
+          "ci95_high_usd": 165.86,
+          "ci95_width_usd": 2240.53,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": true
+      },
+      {
+        "id": "saa_lambda_300",
+        "label": "SAA CP-SAT (\u03bb=$300)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 300.0,
+        "is_oracle": false,
+        "completed_days": 132,
+        "completion_rate_pct": 89.8,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 267775.29,
+        "paired_spend_usd": 5042.0,
+        "paired_mean_risk": 0.56814,
+        "paired_median_ms": 4.12,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 418.07,
+          "ci95_low_usd": 180.45,
+          "ci95_high_usd": 711.87,
+          "ci95_width_usd": 531.42,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": -516.81,
+          "ci95_low_usd": -1691.33,
+          "ci95_high_usd": 235.0,
+          "ci95_width_usd": 1926.33,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": true
+      },
+      {
+        "id": "saa_lambda_600",
+        "label": "SAA CP-SAT (\u03bb=$600)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 600.0,
+        "is_oracle": false,
+        "completed_days": 133,
+        "completion_rate_pct": 90.48,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 268163.72,
+        "paired_spend_usd": 5032.0,
+        "paired_mean_risk": 0.56854,
+        "paired_median_ms": 4.24,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 806.5,
+          "ci95_low_usd": 296.16,
+          "ci95_high_usd": 1348.28,
+          "ci95_width_usd": 1052.12,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": -128.38,
+          "ci95_low_usd": -1044.7,
+          "ci95_high_usd": 388.54,
+          "ci95_width_usd": 1433.24,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": true
+      },
+      {
+        "id": "saa_lambda_1200",
+        "label": "SAA CP-SAT (\u03bb=$1200)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 1200.0,
+        "is_oracle": false,
+        "completed_days": 133,
+        "completion_rate_pct": 90.48,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 269100.54,
+        "paired_spend_usd": 4920.0,
+        "paired_mean_risk": 0.56946,
+        "paired_median_ms": 3.94,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 1743.32,
+          "ci95_low_usd": 634.99,
+          "ci95_high_usd": 3186.07,
+          "ci95_width_usd": 2551.08,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": 808.44,
+          "ci95_low_usd": 353.1,
+          "ci95_high_usd": 1413.1,
+          "ci95_width_usd": 1060.0,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": false
+      },
+      {
+        "id": "saa_lambda_2500",
+        "label": "SAA CP-SAT (\u03bb=$2500)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 2500.0,
+        "is_oracle": false,
+        "completed_days": 133,
+        "completion_rate_pct": 90.48,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 270098.57,
+        "paired_spend_usd": 4876.0,
+        "paired_mean_risk": 0.57038,
+        "paired_median_ms": 3.88,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 2741.35,
+          "ci95_low_usd": 1093.29,
+          "ci95_high_usd": 4618.32,
+          "ci95_width_usd": 3525.03,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": 1806.47,
+          "ci95_low_usd": 788.6,
+          "ci95_high_usd": 3091.77,
+          "ci95_width_usd": 2303.17,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": false
+      },
+      {
+        "id": "saa_lambda_5000",
+        "label": "SAA CP-SAT (\u03bb=$5000)",
+        "group": "stochastic_saa",
+        "shortage_penalty_usd": 5000.0,
+        "is_oracle": false,
+        "completed_days": 133,
+        "completion_rate_pct": 90.48,
+        "paired_days": 129,
+        "evaluated_days": 129,
+        "expected_common_days": 129,
+        "skipped_common_days": 0,
+        "total_test_days": 147,
+        "paired_loss_usd": 270706.72,
+        "paired_spend_usd": 4886.0,
+        "paired_mean_risk": 0.57074,
+        "paired_median_ms": 3.75,
+        "loss_diff_vs_wave_cp": {
+          "total_diff_usd": 3349.5,
+          "ci95_low_usd": 1245.66,
+          "ci95_high_usd": 5640.77,
+          "ci95_width_usd": 4395.11,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "loss_diff_vs_static_p90": {
+          "total_diff_usd": 2414.62,
+          "ci95_low_usd": 1022.65,
+          "ci95_high_usd": 3917.95,
+          "ci95_width_usd": 2895.3,
+          "block_length_calendar_days": 7,
+          "calendar_span_days": 147,
+          "evaluated_common_days": 129,
+          "mean_valid_days_per_boot": 129.0
+        },
+        "pareto_efficient": false
+      }
+    ],
+    "note": "Post-hoc 147-day test sensitivity sweep; lambda=$600 was NOT selected on the chronological validation split (validation selected lambda=$2500)."
+  },
   "policies": [
     {
       "id": "wave_greedy",
@@ -116,19 +732,33 @@
       "completed_days": 130,
       "completion_rate_pct": 88.44,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267896.79,
       "paired_spend_usd": 5014.0,
       "paired_mean_risk": 0.56753,
       "paired_median_ms": 0.02,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 539.57,
-        "ci95_low_usd": 288.83,
-        "ci95_high_usd": 822.83
+        "ci95_low_usd": 267.39,
+        "ci95_high_usd": 853.74,
+        "ci95_width_usd": 586.35,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -395.31,
-        "ci95_low_usd": -1326.01,
-        "ci95_high_usd": 303.59
+        "ci95_low_usd": -1570.05,
+        "ci95_high_usd": 412.61,
+        "ci95_width_usd": 1982.66,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -140,19 +770,33 @@
       "completed_days": 129,
       "completion_rate_pct": 87.76,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267357.22,
       "paired_spend_usd": 5652.0,
       "paired_mean_risk": 0.56625,
-      "paired_median_ms": 1.74,
+      "paired_median_ms": 1.75,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 0.0,
         "ci95_low_usd": 0.0,
-        "ci95_high_usd": 0.0
+        "ci95_high_usd": 0.0,
+        "ci95_width_usd": 0.0,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -934.88,
-        "ci95_low_usd": -1862.15,
-        "ci95_high_usd": -213.14
+        "ci95_low_usd": -2418.63,
+        "ci95_high_usd": -39.27,
+        "ci95_width_usd": 2379.36,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -164,19 +808,33 @@
       "completed_days": 132,
       "completion_rate_pct": 89.8,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 268678.19,
       "paired_spend_usd": 4982.0,
       "paired_mean_risk": 0.56814,
       "paired_median_ms": 0.02,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 1320.97,
-        "ci95_low_usd": 572.86,
-        "ci95_high_usd": 2279.48
+        "ci95_low_usd": 370.1,
+        "ci95_high_usd": 2726.31,
+        "ci95_width_usd": 2356.21,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 386.09,
-        "ci95_low_usd": 211.57,
-        "ci95_high_usd": 614.9
+        "ci95_low_usd": 189.48,
+        "ci95_high_usd": 618.72,
+        "ci95_width_usd": 429.24,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -189,19 +847,33 @@
       "completed_days": 130,
       "completion_rate_pct": 88.44,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267577.72,
       "paired_spend_usd": 5620.0,
       "paired_mean_risk": 0.56647,
-      "paired_median_ms": 1.71,
+      "paired_median_ms": 1.7,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 220.5,
-        "ci95_low_usd": 3.24,
-        "ci95_high_usd": 504.89
+        "ci95_low_usd": -0.06,
+        "ci95_high_usd": 581.66,
+        "ci95_width_usd": 581.72,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -714.38,
-        "ci95_low_usd": -1407.1,
-        "ci95_high_usd": -146.87
+        "ci95_low_usd": -1782.06,
+        "ci95_high_usd": -29.56,
+        "ci95_width_usd": 1752.5,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -214,19 +886,33 @@
       "completed_days": 130,
       "completion_rate_pct": 88.44,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267794.34,
       "paired_spend_usd": 5558.0,
       "paired_mean_risk": 0.56676,
-      "paired_median_ms": 1.73,
+      "paired_median_ms": 1.79,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 437.12,
-        "ci95_low_usd": 58.73,
-        "ci95_high_usd": 1006.35
+        "ci95_low_usd": 7.08,
+        "ci95_high_usd": 1206.99,
+        "ci95_width_usd": 1199.91,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -497.76,
-        "ci95_low_usd": -942.9,
-        "ci95_high_usd": -118.23
+        "ci95_low_usd": -1121.49,
+        "ci95_high_usd": -16.76,
+        "ci95_width_usd": 1104.73,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -239,19 +925,33 @@
       "completed_days": 132,
       "completion_rate_pct": 89.8,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 268292.1,
       "paired_spend_usd": 5504.0,
       "paired_mean_risk": 0.56719,
-      "paired_median_ms": 1.69,
+      "paired_median_ms": 1.74,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 934.88,
-        "ci95_low_usd": 213.14,
-        "ci95_high_usd": 1862.15
+        "ci95_low_usd": 39.27,
+        "ci95_high_usd": 2418.63,
+        "ci95_width_usd": 2379.36,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 0.0,
         "ci95_low_usd": 0.0,
-        "ci95_high_usd": 0.0
+        "ci95_high_usd": 0.0,
+        "ci95_width_usd": 0.0,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -264,19 +964,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 269767.83,
       "paired_spend_usd": 5088.0,
       "paired_mean_risk": 0.56962,
-      "paired_median_ms": 1.67,
+      "paired_median_ms": 1.71,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 2410.61,
-        "ci95_low_usd": 1266.42,
-        "ci95_high_usd": 3641.53
+        "ci95_low_usd": 708.19,
+        "ci95_high_usd": 4606.74,
+        "ci95_width_usd": 3898.55,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 1475.73,
-        "ci95_low_usd": 779.25,
-        "ci95_high_usd": 2290.36
+        "ci95_low_usd": 581.56,
+        "ci95_high_usd": 2431.75,
+        "ci95_width_usd": 1850.19,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -289,19 +1003,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 271324.81,
       "paired_spend_usd": 4872.0,
       "paired_mean_risk": 0.57107,
-      "paired_median_ms": 1.67,
+      "paired_median_ms": 1.66,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 3967.59,
-        "ci95_low_usd": 2519.56,
-        "ci95_high_usd": 5526.44
+        "ci95_low_usd": 1558.16,
+        "ci95_high_usd": 6769.09,
+        "ci95_width_usd": 5210.93,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 3032.71,
-        "ci95_low_usd": 1836.0,
-        "ci95_high_usd": 4446.76
+        "ci95_low_usd": 1291.23,
+        "ci95_high_usd": 4891.26,
+        "ci95_width_usd": 3600.03,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -314,19 +1042,33 @@
       "completed_days": 129,
       "completion_rate_pct": 87.76,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267357.22,
       "paired_spend_usd": 5652.0,
       "paired_mean_risk": 0.56625,
-      "paired_median_ms": 1.81,
+      "paired_median_ms": 1.84,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 0.0,
         "ci95_low_usd": 0.0,
-        "ci95_high_usd": 0.0
+        "ci95_high_usd": 0.0,
+        "ci95_width_usd": 0.0,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -934.88,
-        "ci95_low_usd": -1862.15,
-        "ci95_high_usd": -213.14
+        "ci95_low_usd": -2418.63,
+        "ci95_high_usd": -39.27,
+        "ci95_width_usd": 2379.36,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -339,19 +1081,33 @@
       "completed_days": 130,
       "completion_rate_pct": 88.44,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267422.67,
       "paired_spend_usd": 5406.0,
       "paired_mean_risk": 0.56688,
-      "paired_median_ms": 4.36,
+      "paired_median_ms": 4.43,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 65.45,
-        "ci95_low_usd": 30.92,
-        "ci95_high_usd": 106.71
+        "ci95_low_usd": 25.98,
+        "ci95_high_usd": 109.48,
+        "ci95_width_usd": 83.5,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -869.43,
-        "ci95_low_usd": -1807.89,
-        "ci95_high_usd": -148.92
+        "ci95_low_usd": -2360.24,
+        "ci95_high_usd": 28.56,
+        "ci95_width_usd": 2388.8,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -364,19 +1120,33 @@
       "completed_days": 131,
       "completion_rate_pct": 89.12,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267617.92,
       "paired_spend_usd": 5100.0,
       "paired_mean_risk": 0.56778,
-      "paired_median_ms": 4.17,
+      "paired_median_ms": 4.18,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 260.7,
-        "ci95_low_usd": 142.07,
-        "ci95_high_usd": 409.22
+        "ci95_low_usd": 121.47,
+        "ci95_high_usd": 410.76,
+        "ci95_width_usd": 289.29,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -674.18,
-        "ci95_low_usd": -1583.15,
-        "ci95_high_usd": 43.4
+        "ci95_low_usd": -2074.67,
+        "ci95_high_usd": 165.86,
+        "ci95_width_usd": 2240.53,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -389,19 +1159,33 @@
       "completed_days": 132,
       "completion_rate_pct": 89.8,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 267775.29,
       "paired_spend_usd": 5042.0,
       "paired_mean_risk": 0.56814,
-      "paired_median_ms": 4.1,
+      "paired_median_ms": 4.12,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 418.07,
-        "ci95_low_usd": 215.23,
-        "ci95_high_usd": 662.18
+        "ci95_low_usd": 180.45,
+        "ci95_high_usd": 711.87,
+        "ci95_width_usd": 531.42,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -516.81,
-        "ci95_low_usd": -1414.75,
-        "ci95_high_usd": 145.41
+        "ci95_low_usd": -1691.33,
+        "ci95_high_usd": 235.0,
+        "ci95_width_usd": 1926.33,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -414,19 +1198,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 268163.72,
       "paired_spend_usd": 5032.0,
       "paired_mean_risk": 0.56854,
-      "paired_median_ms": 3.99,
+      "paired_median_ms": 4.24,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 806.5,
-        "ci95_low_usd": 432.28,
-        "ci95_high_usd": 1235.35
+        "ci95_low_usd": 296.16,
+        "ci95_high_usd": 1348.28,
+        "ci95_width_usd": 1052.12,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -128.38,
-        "ci95_low_usd": -744.93,
-        "ci95_high_usd": 335.34
+        "ci95_low_usd": -1044.7,
+        "ci95_high_usd": 388.54,
+        "ci95_width_usd": 1433.24,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": true
     },
@@ -439,19 +1237,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 269100.54,
       "paired_spend_usd": 4920.0,
       "paired_mean_risk": 0.56946,
-      "paired_median_ms": 3.73,
+      "paired_median_ms": 3.94,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 1743.32,
-        "ci95_low_usd": 881.71,
-        "ci95_high_usd": 2763.61
+        "ci95_low_usd": 634.99,
+        "ci95_high_usd": 3186.07,
+        "ci95_width_usd": 2551.08,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 808.44,
-        "ci95_low_usd": 443.25,
-        "ci95_high_usd": 1218.02
+        "ci95_low_usd": 353.1,
+        "ci95_high_usd": 1413.1,
+        "ci95_width_usd": 1060.0,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -464,19 +1276,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 270098.57,
       "paired_spend_usd": 4876.0,
       "paired_mean_risk": 0.57038,
-      "paired_median_ms": 3.69,
+      "paired_median_ms": 3.88,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 2741.35,
-        "ci95_low_usd": 1559.93,
-        "ci95_high_usd": 3964.42
+        "ci95_low_usd": 1093.29,
+        "ci95_high_usd": 4618.32,
+        "ci95_width_usd": 3525.03,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 1806.47,
-        "ci95_low_usd": 1038.91,
-        "ci95_high_usd": 2658.29
+        "ci95_low_usd": 788.6,
+        "ci95_high_usd": 3091.77,
+        "ci95_width_usd": 2303.17,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -489,19 +1315,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 270706.72,
       "paired_spend_usd": 4886.0,
       "paired_mean_risk": 0.57074,
-      "paired_median_ms": 3.69,
+      "paired_median_ms": 3.75,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": 3349.5,
-        "ci95_low_usd": 2055.06,
-        "ci95_high_usd": 4722.61
+        "ci95_low_usd": 1245.66,
+        "ci95_high_usd": 5640.77,
+        "ci95_width_usd": 4395.11,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": 2414.62,
-        "ci95_low_usd": 1402.55,
-        "ci95_high_usd": 3629.07
+        "ci95_low_usd": 1022.65,
+        "ci95_high_usd": 3917.95,
+        "ci95_width_usd": 2895.3,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     },
@@ -513,19 +1353,33 @@
       "completed_days": 133,
       "completion_rate_pct": 90.48,
       "paired_days": 129,
+      "evaluated_days": 129,
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "paired_loss_usd": 264729.26,
       "paired_spend_usd": 5208.0,
       "paired_mean_risk": 0.56596,
-      "paired_median_ms": 1.56,
+      "paired_median_ms": 1.52,
       "loss_diff_vs_wave_cp": {
         "total_diff_usd": -2627.96,
-        "ci95_low_usd": -4287.65,
-        "ci95_high_usd": -1407.51
+        "ci95_low_usd": -4331.32,
+        "ci95_high_usd": -827.03,
+        "ci95_width_usd": 3504.29,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "loss_diff_vs_static_p90": {
         "total_diff_usd": -3562.84,
-        "ci95_low_usd": -5351.18,
-        "ci95_high_usd": -2021.56
+        "ci95_low_usd": -5617.81,
+        "ci95_high_usd": -1270.59,
+        "ci95_width_usd": 4347.22,
+        "block_length_calendar_days": 7,
+        "calendar_span_days": 147,
+        "evaluated_common_days": 129,
+        "mean_valid_days_per_boot": 129.0
       },
       "pareto_efficient": false
     }
@@ -546,19 +1400,37 @@
         {
           "seed": 42,
           "completed_days": 131,
-          "paired_loss_usd": 267617.92
+          "paired_loss_usd": 267617.92,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 101,
           "completed_days": 131,
-          "paired_loss_usd": 267622.37
+          "paired_loss_usd": 267622.37,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 202,
           "completed_days": 132,
-          "paired_loss_usd": 267614.63
+          "paired_loss_usd": 267614.63,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         }
       ],
+      "valid_paired_seeds": 3,
+      "failed_common_seed_events": 0,
+      "failed_common_dates": [],
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "completed_days_min": 131,
       "completed_days_max": 132,
       "paired_loss_std_usd": 3.17
@@ -570,19 +1442,37 @@
         {
           "seed": 42,
           "completed_days": 133,
-          "paired_loss_usd": 268163.72
+          "paired_loss_usd": 268163.72,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 101,
           "completed_days": 132,
-          "paired_loss_usd": 268249.58
+          "paired_loss_usd": 268249.58,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 202,
           "completed_days": 132,
-          "paired_loss_usd": 268127.54
+          "paired_loss_usd": 268127.54,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         }
       ],
+      "valid_paired_seeds": 3,
+      "failed_common_seed_events": 0,
+      "failed_common_dates": [],
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "completed_days_min": 132,
       "completed_days_max": 133,
       "paired_loss_std_usd": 51.18
@@ -594,19 +1484,37 @@
         {
           "seed": 42,
           "completed_days": 133,
-          "paired_loss_usd": 270098.57
+          "paired_loss_usd": 270098.57,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 101,
           "completed_days": 133,
-          "paired_loss_usd": 270223.36
+          "paired_loss_usd": 270223.36,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         },
         {
           "seed": 202,
           "completed_days": 133,
-          "paired_loss_usd": 269956.08
+          "paired_loss_usd": 269956.08,
+          "evaluated_days": 129,
+          "expected_common_days": 129,
+          "skipped_common_days": 0,
+          "failed_common_dates": []
         }
       ],
+      "valid_paired_seeds": 3,
+      "failed_common_seed_events": 0,
+      "failed_common_dates": [],
+      "expected_common_days": 129,
+      "skipped_common_days": 0,
+      "total_test_days": 147,
       "completed_days_min": 133,
       "completed_days_max": 133,
       "paired_loss_std_usd": 109.2

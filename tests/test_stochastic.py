@@ -146,10 +146,45 @@ def test_stochastic_api_and_audit_artifact(public):
     r_sum = client.get("/api/stochastic/summary")
     assert r_sum.status_code == 200
     body = r_sum.json()
+    assert body["version"] == "2.4.0"
+    assert body["experiment_version"] == "v2.4"
+    assert body["load_source"] == "frozen_docs_audit"
+    assert len(body["data_digest"]) == 64
     assert body["scope"]["interior_test_days"] == 147
     assert body["scope"]["common_paired_days"] == 129
+    assert body["scope"]["block_bootstrap_days"] == 7
     assert "saa_lambda_300" in body["pareto_frontier_ids"]
     assert "saa_lambda_600" in body["pareto_frontier_ids"]
+
+    csa = body["common_sample_audit"]
+    assert csa["total_interior_days"] == 147
+    assert csa["common_paired_days"] == 129
+    assert csa["all_policies_verified_zero_silent_skips"] is True
+
+    for pol in body["policies"]:
+        assert pol["evaluated_days"] == 129
+        assert pol["expected_common_days"] == 129
+        assert pol["skipped_common_days"] == 0
+        assert pol["total_test_days"] == 147
+        assert pol["loss_diff_vs_wave_cp"]["calendar_span_days"] == 147
+        assert pol["loss_diff_vs_wave_cp"]["evaluated_common_days"] == 129
+        assert pol["loss_diff_vs_static_p90"]["calendar_span_days"] == 147
+
+    for item in body["seed_stability"]:
+        assert item["valid_paired_seeds"] == len(item["runs"])
+        assert item["failed_common_seed_events"] == 0
+        assert item["skipped_common_days"] == 0
+        for run in item["runs"]:
+            assert run["evaluated_days"] == 129
+            assert run["expected_common_days"] == 129
+            assert run["skipped_common_days"] == 0
+
+    vsr = body["validation_selected_results"]
+    assert vsr["selected_lambda_usd"] == 2500.0
+    assert vsr["selected_forecaster"] == "expanding_window"
+    etr = body["exploratory_test_results"]
+    assert etr["disclosure_label"] == "exploratory_not_val_selected"
+    assert etr["exploratory_lambda_usd"] == 600.0
 
     r_day = client.get("/api/stochastic/2018-01-28?shortage_penalty=600&scenarios=128&seed=42")
     assert r_day.status_code == 200

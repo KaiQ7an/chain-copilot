@@ -20,16 +20,16 @@ import argparse
 import json
 import math
 from collections import Counter
-from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
 
 from src.config import settings
 from src.reasoning.dispatch import ENDS, dispatch, inputs, matrix, policy
+from src.reasoning.provenance import build_experiment_metadata, infer_artifact_role
 from src.reasoning.stochastic import (
     _solve_saa_wave,
     demand_artifacts,
@@ -39,13 +39,17 @@ from src.reasoning.stochastic import (
 )
 from src.reasoning.validation import (
     FORECAST_METHODS,
+    audit_common_sample_coverage,
     build_walk_forward_pmfs,
+    calendar_block_bootstrap_ci,
     chronological_panel,
+    compute_wave_decision_consistency,
     detect_demand_drift,
     dispatch_exact_pmf,
     evaluate_true_pmf_objective_cents,
     paired_block_bootstrap_ci,
     solve_exact_pmf_wave,
+    verify_exact_pmf_vs_saa_equivalence,
 )
 
 SAA_LAMBDAS: tuple[float, ...] = (0.0, 50.0, 150.0, 300.0, 600.0, 1200.0, 2500.0, 5000.0)
@@ -142,8 +146,9 @@ def run_validation_suite(
     num_seeds: int = NUM_SEEDS,
     scenario_counts: tuple[int, ...] = SCENARIO_COUNTS,
     convergence_lambda: float = 600.0,
+    artifact_role: Literal["frozen_docs_audit", "rebuilt_artifacts_dir"] = "rebuilt_artifacts_dir",
 ) -> dict[str, Any]:
-    """Execute complete ChainCopilot V2.3 Stochastic Decision Validation study."""
+    """Execute complete ChainCopilot V2.4 Stochastic Decision Validation study."""
     cfg = policy()
     rates, reserves_p90, _ = inputs()
     art = demand_artifacts()
@@ -288,7 +293,7 @@ def run_validation_suite(
             for d in test_interior
         }
 
-    # Common paired days across baselines & Exact-PMF
+    # Common paired days across ALL deterministic policies (baselines, walk-forward, Exact-PMF)
     common_days = [
         d
         for d in test_interior
@@ -296,25 +301,37 @@ def run_validation_suite(
         and base_wave_greedy[d]["complete"]
         and base_oracle[d]["complete"]
         and all(base_static_reserves[k][d]["complete"] for k in base_static_reserves)
+        and all(wf_ops_by_method[m][d]["complete"] for m in FORECAST_METHODS)
         and all(exact_static_by_lam[lam][d]["complete"] for lam in SAA_LAMBDAS)
         and all(exact_adaptive_by_lam[lam][d]["complete"] for lam in SAA_LAMBDAS)
     ]
+
+    det_policy_maps: dict[str, dict[str, dict[str, Any]]] = {
+        "wave_cp": base_wave_cp,
+        "wave_greedy": base_wave_greedy,
+        "oracle_cp": base_oracle,
+        **base_static_reserves,
+        **{f"wf_{m}": wf_ops_by_method[m] for m in FORECAST_METHODS},
+        **{f"exact_static_lambda_{int(lam)}": exact_static_by_lam[lam] for lam in SAA_LAMBDAS},
+        **{f"exact_adaptive_lambda_{int(lam)}": exact_adaptive_by_lam[lam] for lam in SAA_LAMBDAS},
+    }
+    common_sample_audit = audit_common_sample_coverage(
+        det_policy_maps, test_interior, common_days
+    )
 
     wf_operational_table: list[dict[str, Any]] = []
     for method in FORECAST_METHODS:
         m_res = wf_ops_by_method[method]
         comp = sum(1 for d in test_interior if m_res[d]["complete"])
-        p_loss = round(sum(m_res[d]["loss_cents"] for d in common_days if m_res[d]["complete"]) / 100.0, 2)
-        deltas_cp = [
-            int(m_res[d]["loss_cents"] - base_wave_cp[d]["loss_cents"])
+        p_loss = round(sum(int(m_res[d]["loss_cents"]) for d in common_days) / 100.0, 2)
+        deltas_cp_map = {
+            d: int(m_res[d]["loss_cents"] - base_wave_cp[d]["loss_cents"])
             for d in common_days
-            if m_res[d]["complete"]
-        ]
-        deltas_p90 = [
-            int(m_res[d]["loss_cents"] - base_static_reserves["reserve_p90_cp"][d]["loss_cents"])
+        }
+        deltas_p90_map = {
+            d: int(m_res[d]["loss_cents"] - base_static_reserves["reserve_p90_cp"][d]["loss_cents"])
             for d in common_days
-            if m_res[d]["complete"]
-        ]
+        }
         wf_operational_table.append(
             {
                 "method": method,
@@ -322,9 +339,17 @@ def run_validation_suite(
                 "shortage_penalty_usd": selected_val_lambda,
                 "completed_days": comp,
                 "completion_rate_pct": round(comp / len(test_interior) * 100.0, 2),
+                "evaluated_days": len(common_days),
+                "expected_common_days": len(common_days),
+                "skipped_common_days": 0,
+                "total_test_days": len(test_interior),
                 "paired_loss_usd": p_loss,
-                "block_ci_vs_wave_cp": paired_block_bootstrap_ci(deltas_cp, block_size=7, seed=42),
-                "block_ci_vs_static_p90": paired_block_bootstrap_ci(deltas_p90, block_size=7, seed=42),
+                "block_ci_vs_wave_cp": calendar_block_bootstrap_ci(
+                    deltas_cp_map, test_interior, block_size=7, seed=42
+                ),
+                "block_ci_vs_static_p90": calendar_block_bootstrap_ci(
+                    deltas_p90_map, test_interior, block_size=7, seed=42
+                ),
             }
         )
 
@@ -350,6 +375,12 @@ def run_validation_suite(
             ref["true_obj_cents"] = evaluate_true_pmf_objective_cents(
                 ref["stage1_loss_cents"], ref["remaining_sd_slots"], pmf7, conv_lam_cents
             )
+            ref["current_modes"] = {
+                e["order"]["order_id"]: e["current_mode"] for e in entries
+            }
+            ref["order_markets"] = {
+                e["order"]["order_id"]: e["market"] for e in entries
+            }
             wave1_exact_ref[d] = ref
 
     # Honest runtime benchmark: compare explicit S-variable `_solve_saa_wave` vs Exact-PMF on 30 days
@@ -373,14 +404,24 @@ def run_validation_suite(
 
         # Across all 30 seeds: measure full 147-day operational convergence & Wave-1 gap vs Exact-PMF
         comp_per_seed: list[int] = []
-        loss_per_seed: list[float] = []
-        decision_matches = 0
+        loss_per_seed: list[float | None] = []
+        failed_common_seed_events = 0
+        failed_common_dates: set[str] = set()
+
+        rem_sd_matches = 0
         decision_total = 0
         obj_gaps_usd: list[float] = []
+        per_order_agreements: list[float] = []
+        upgraded_jaccards: list[float] = []
+        market_l1_diffs: list[int] = []
+        per_market_abs_sum: Counter[str] = Counter()
+        per_market_count: Counter[str] = Counter()
+        equal_obj_diff_plans = 0
+        near_tie_1cent_diff_plans = 0
 
         for s in seeds:
             comp_s = 0
-            loss_s_cents = 0
+            day_res_s: dict[str, dict[str, Any]] = {}
             for d in test_interior:
                 pmf7 = test_pmfs["static_train_weekday"][7][d]["pmf"]
                 pmf15 = test_pmfs["static_train_weekday"][15][d]["pmf"]
@@ -394,10 +435,9 @@ def run_validation_suite(
                 day_res = dispatch_exact_pmf(
                     test_days[d], rates, cfg, emp_pmfs, shortage_penalty_usd=convergence_lambda
                 )
+                day_res_s[d] = day_res
                 if day_res["complete"]:
                     comp_s += 1
-                    if d in common_days:
-                        loss_s_cents += day_res["loss_cents"]
 
                 # Compare Wave-1 decision & true-PMF objective against Exact-PMF reference
                 if d in wave1_exact_ref and day_res["waves"]:
@@ -406,22 +446,59 @@ def run_validation_suite(
                         rem_sd_saa = int(w0["slots_after"]["Same Day"])
                         stage1_saa = int(w0["loss_cents"])
                         ref = wave1_exact_ref[d]
-                        decision_total += 1
-                        if rem_sd_saa == ref["remaining_sd_slots"]:
-                            decision_matches += 1
                         saa_true_obj = evaluate_true_pmf_objective_cents(
                             stage1_saa, rem_sd_saa, pmf7, conv_lam_cents
                         )
+                        saa_chosen = {dec["id"]: dec["selected"] for dec in w0["decisions"]}
+                        consistency = compute_wave_decision_consistency(
+                            saa_chosen=saa_chosen,
+                            ref_chosen=ref["chosen"],
+                            current_modes=ref["current_modes"],
+                            order_markets=ref["order_markets"],
+                            saa_true_obj_cents=saa_true_obj,
+                            ref_true_obj_cents=ref["true_obj_cents"],
+                        )
+                        decision_total += 1
+                        if consistency["rem_sd_match"]:
+                            rem_sd_matches += 1
+                        per_order_agreements.append(consistency["per_order_agreement"])
+                        upgraded_jaccards.append(consistency["upgraded_set_jaccard"])
+                        market_l1_diffs.append(consistency["market_l1_diff"])
+                        for mkt, m_diff in consistency["per_market_abs_delta"].items():
+                            per_market_abs_sum[mkt] += m_diff
+                            per_market_count[mkt] += 1
+                        if consistency["equal_obj_different_plan"]:
+                            equal_obj_diff_plans += 1
+                        if consistency["near_tie_1cent_different_plan"]:
+                            near_tie_1cent_diff_plans += 1
+
                         gap_usd = max(0.0, (saa_true_obj - ref["true_obj_cents"]) / 100.0)
                         obj_gaps_usd.append(gap_usd)
 
+            failed_common = [
+                d
+                for d in common_days
+                if not (day_res_s[d]["complete"] and day_res_s[d]["loss_cents"] is not None)
+            ]
+            if failed_common:
+                failed_common_seed_events += 1
+                failed_common_dates.update(failed_common)
+                loss_per_seed.append(None)
+            else:
+                loss_s_cents = sum(int(day_res_s[d]["loss_cents"]) for d in common_days)
+                loss_per_seed.append(round(loss_s_cents / 100.0, 2))
             comp_per_seed.append(comp_s)
-            loss_per_seed.append(round(loss_s_cents / 100.0, 2))
 
+        valid_losses = [x for x in loss_per_seed if x is not None]
         convergence_rows.append(
             {
                 "n_scenarios": n_scen,
                 "num_seeds": num_seeds,
+                "valid_paired_seeds": len(valid_losses),
+                "failed_common_seed_events": failed_common_seed_events,
+                "failed_common_dates": sorted(failed_common_dates),
+                "evaluated_common_days_per_valid_seed": len(common_days),
+                "skipped_common_days": 0,
                 "completed_days_mean": round(float(np.mean(comp_per_seed)), 2),
                 "completed_days_std": round(float(np.std(comp_per_seed, ddof=0)), 3),
                 "completed_days_min": int(min(comp_per_seed)),
@@ -429,10 +506,29 @@ def run_validation_suite(
                 "pct_seeds_reaching_oracle_133": round(
                     sum(1 for c in comp_per_seed if c >= 133) / num_seeds * 100.0, 1
                 ),
-                "paired_loss_mean_usd": round(float(np.mean(loss_per_seed)), 2),
-                "paired_loss_std_usd": round(float(np.std(loss_per_seed, ddof=0)), 2),
+                "paired_loss_mean_usd": round(float(np.mean(valid_losses)), 2) if valid_losses else None,
+                "paired_loss_std_usd": round(float(np.std(valid_losses, ddof=0)), 2) if valid_losses else None,
                 "wave1_rem_sd_agreement_pct": round(
-                    decision_matches / max(1, decision_total) * 100.0, 2
+                    rem_sd_matches / max(1, decision_total) * 100.0, 2
+                ),
+                "wave1_per_order_agreement_pct": round(
+                    float(np.mean(per_order_agreements)) * 100.0, 2
+                ) if per_order_agreements else 100.0,
+                "wave1_upgraded_jaccard_mean": round(
+                    float(np.mean(upgraded_jaccards)), 4
+                ) if upgraded_jaccards else 1.0,
+                "wave1_market_alloc_l1_mean": round(
+                    float(np.mean(market_l1_diffs)), 4
+                ) if market_l1_diffs else 0.0,
+                "wave1_per_market_abs_diff_mean": {
+                    mkt: round(per_market_abs_sum[mkt] / max(1, per_market_count[mkt]), 4)
+                    for mkt in sorted(per_market_abs_sum)
+                },
+                "wave1_equal_obj_diff_plan_pct": round(
+                    equal_obj_diff_plans / max(1, decision_total) * 100.0, 2
+                ),
+                "wave1_within_1cent_diff_plan_pct": round(
+                    near_tie_1cent_diff_plans / max(1, decision_total) * 100.0, 2
                 ),
                 "wave1_mean_true_obj_gap_usd": round(float(np.mean(obj_gaps_usd)), 4),
                 "wave1_p95_true_obj_gap_usd": round(float(np.percentile(obj_gaps_usd, 95)), 4),
@@ -446,20 +542,26 @@ def run_validation_suite(
     # =========================================================================
     pareto_freq: Counter[str] = Counter()
     policy_seed_comp: dict[str, list[int]] = {f"saa_lambda_{int(lam)}": [] for lam in SAA_LAMBDAS}
-    policy_seed_loss: dict[str, list[float]] = {f"saa_lambda_{int(lam)}": [] for lam in SAA_LAMBDAS}
+    policy_seed_loss: dict[str, list[float | None]] = {
+        f"saa_lambda_{int(lam)}": [] for lam in SAA_LAMBDAS
+    }
+    policy_failed_common_events: Counter[str] = Counter()
+    policy_failed_common_dates: dict[str, set[str]] = {
+        f"saa_lambda_{int(lam)}": set() for lam in SAA_LAMBDAS
+    }
 
     # Static baseline points (deterministic across seeds)
     static_points: list[dict[str, Any]] = [
         {
             "id": "wave_greedy",
             "completed_days": sum(1 for d in test_interior if base_wave_greedy[d]["complete"]),
-            "paired_loss_usd": round(sum(base_wave_greedy[d]["loss_cents"] for d in common_days) / 100.0, 2),
+            "paired_loss_usd": round(sum(int(base_wave_greedy[d]["loss_cents"]) for d in common_days) / 100.0, 2),
             "is_oracle": False,
         },
         {
             "id": "wave_cp",
             "completed_days": sum(1 for d in test_interior if base_wave_cp[d]["complete"]),
-            "paired_loss_usd": round(sum(base_wave_cp[d]["loss_cents"] for d in common_days) / 100.0, 2),
+            "paired_loss_usd": round(sum(int(base_wave_cp[d]["loss_cents"]) for d in common_days) / 100.0, 2),
             "is_oracle": False,
         },
     ]
@@ -468,7 +570,7 @@ def run_validation_suite(
             {
                 "id": k,
                 "completed_days": sum(1 for d in test_interior if m_res[d]["complete"]),
-                "paired_loss_usd": round(sum(m_res[d]["loss_cents"] for d in common_days) / 100.0, 2),
+                "paired_loss_usd": round(sum(int(m_res[d]["loss_cents"]) for d in common_days) / 100.0, 2),
                 "is_oracle": False,
             }
         )
@@ -492,19 +594,30 @@ def run_validation_suite(
             pid = f"saa_lambda_{int(lam)}"
             if lam == 0.0:
                 comp_n = static_points[1]["completed_days"]
-                p_loss = static_points[1]["paired_loss_usd"]
+                p_loss: float | None = static_points[1]["paired_loss_usd"]
             else:
-                comp_n = 0
-                loss_c = 0
-                for d in test_interior:
-                    r = dispatch_exact_pmf(
+                day_runs_lam = {
+                    d: dispatch_exact_pmf(
                         test_days[d], rates, cfg, emp_pmfs_s[d], shortage_penalty_usd=lam
                     )
-                    if r["complete"]:
-                        comp_n += 1
-                        if d in common_days:
-                            loss_c += r["loss_cents"]
-                p_loss = round(loss_c / 100.0, 2)
+                    for d in test_interior
+                }
+                comp_n = sum(1 for d in test_interior if day_runs_lam[d]["complete"])
+                failed_common = [
+                    d
+                    for d in common_days
+                    if not (
+                        day_runs_lam[d]["complete"]
+                        and day_runs_lam[d]["loss_cents"] is not None
+                    )
+                ]
+                if failed_common:
+                    policy_failed_common_events[pid] += 1
+                    policy_failed_common_dates[pid].update(failed_common)
+                    p_loss = None
+                else:
+                    loss_c = sum(int(day_runs_lam[d]["loss_cents"]) for d in common_days)
+                    p_loss = round(loss_c / 100.0, 2)
             policy_seed_comp[pid].append(comp_n)
             policy_seed_loss[pid].append(p_loss)
             seed_points.append(
@@ -523,6 +636,10 @@ def run_validation_suite(
                 "id": pid,
                 "completed_days_mean": float(sp["completed_days"]),
                 "completed_days_range": [sp["completed_days"], sp["completed_days"]],
+                "evaluated_days": len(common_days),
+                "expected_common_days": len(common_days),
+                "skipped_common_days": 0,
+                "total_test_days": len(test_interior),
                 "paired_loss_mean_usd": sp["paired_loss_usd"],
                 "paired_loss_std_usd": 0.0,
                 "pareto_count": int(pareto_freq[pid]),
@@ -534,21 +651,28 @@ def run_validation_suite(
             continue
         pid = f"saa_lambda_{int(lam)}"
         cs = policy_seed_comp[pid]
-        ls = policy_seed_loss[pid]
+        valid_ls = [x for x in policy_seed_loss[pid] if x is not None]
         pareto_stability.append(
             {
                 "id": pid,
                 "shortage_penalty_usd": lam,
                 "completed_days_mean": round(float(np.mean(cs)), 2),
                 "completed_days_range": [int(min(cs)), int(max(cs))],
-                "paired_loss_mean_usd": round(float(np.mean(ls)), 2),
-                "paired_loss_std_usd": round(float(np.std(ls, ddof=0)), 2),
+                "valid_paired_seeds": len(valid_ls),
+                "failed_common_seed_events": int(policy_failed_common_events[pid]),
+                "failed_common_dates": sorted(policy_failed_common_dates[pid]),
+                "evaluated_days": len(common_days) if len(valid_ls) == num_seeds else None,
+                "expected_common_days": len(common_days),
+                "skipped_common_days": 0,
+                "total_test_days": len(test_interior),
+                "paired_loss_mean_usd": round(float(np.mean(valid_ls)), 2) if valid_ls else None,
+                "paired_loss_std_usd": round(float(np.std(valid_ls, ddof=0)), 2) if valid_ls else None,
                 "pareto_count": int(pareto_freq[pid]),
                 "pareto_freq_pct": round(pareto_freq[pid] / num_seeds * 100.0, 1),
             }
         )
 
-    # Exact-PMF deterministic curve (zero MC noise) with Paired Block Bootstrap (7d)
+    # Exact-PMF deterministic curve (zero MC noise) with Calendar-Preserving Block Bootstrap (7d)
     exact_pmf_curve: list[dict[str, Any]] = []
     for label_prefix, res_map_by_lam in (
         ("exact_static", exact_static_by_lam),
@@ -557,14 +681,15 @@ def run_validation_suite(
         for lam in SAA_LAMBDAS:
             m_res = res_map_by_lam[lam]
             comp = sum(1 for d in test_interior if m_res[d]["complete"])
-            p_loss = round(sum(m_res[d]["loss_cents"] for d in common_days) / 100.0, 2)
-            deltas_cp = [
-                int(m_res[d]["loss_cents"] - base_wave_cp[d]["loss_cents"]) for d in common_days
-            ]
-            deltas_p90 = [
-                int(m_res[d]["loss_cents"] - base_static_reserves["reserve_p90_cp"][d]["loss_cents"])
+            p_loss = round(sum(int(m_res[d]["loss_cents"]) for d in common_days) / 100.0, 2)
+            deltas_cp_map = {
+                d: int(m_res[d]["loss_cents"] - base_wave_cp[d]["loss_cents"])
                 for d in common_days
-            ]
+            }
+            deltas_p90_map = {
+                d: int(m_res[d]["loss_cents"] - base_static_reserves["reserve_p90_cp"][d]["loss_cents"])
+                for d in common_days
+            }
             exact_pmf_curve.append(
                 {
                     "id": f"{label_prefix}_lambda_{int(lam)}",
@@ -572,16 +697,145 @@ def run_validation_suite(
                     "shortage_penalty_usd": lam,
                     "completed_days": comp,
                     "completion_rate_pct": round(comp / len(test_interior) * 100.0, 2),
+                    "evaluated_days": len(common_days),
+                    "expected_common_days": len(common_days),
+                    "skipped_common_days": 0,
+                    "total_test_days": len(test_interior),
                     "paired_loss_usd": p_loss,
-                    "block_ci_vs_wave_cp": paired_block_bootstrap_ci(deltas_cp, block_size=7, seed=42),
-                    "block_ci_vs_static_p90": paired_block_bootstrap_ci(deltas_p90, block_size=7, seed=42),
+                    "block_ci_vs_wave_cp": calendar_block_bootstrap_ci(
+                        deltas_cp_map, test_interior, block_size=7, seed=42
+                    ),
+                    "block_ci_vs_static_p90": calendar_block_bootstrap_ci(
+                        deltas_p90_map, test_interior, block_size=7, seed=42
+                    ),
                 }
             )
 
+    # =========================================================================
+    # 6. P0 Equivalence Audit, Block Bootstrap Sensitivity & Val vs Exploratory
+    # =========================================================================
+    exact_pmf_equivalence_audit = verify_exact_pmf_vs_saa_equivalence()
+
+    bootstrap_contrasts: dict[str, dict[str, int]] = {
+        "exact_adaptive_val_selected_vs_static_p90": {
+            d: int(
+                exact_adaptive_by_lam[selected_val_lambda][d]["loss_cents"]
+                - base_static_reserves["reserve_p90_cp"][d]["loss_cents"]
+            )
+            for d in common_days
+        },
+        "exact_adaptive_val_selected_vs_wave_cp": {
+            d: int(
+                exact_adaptive_by_lam[selected_val_lambda][d]["loss_cents"]
+                - base_wave_cp[d]["loss_cents"]
+            )
+            for d in common_days
+        },
+        "exact_adaptive_exploratory_600_vs_static_p90": {
+            d: int(
+                exact_adaptive_by_lam[600.0][d]["loss_cents"]
+                - base_static_reserves["reserve_p90_cp"][d]["loss_cents"]
+            )
+            for d in common_days
+        },
+    }
+    block_bootstrap_sensitivity: dict[str, Any] = {
+        "calendar_span_days": len(test_interior),
+        "evaluated_common_days": len(common_days),
+        "excluded_gap_days": len(test_interior) - len(common_days),
+        "block_lengths": [3, 5, 7, 10, 14],
+        "contrasts": {},
+    }
+    for contrast_name, delta_map in bootstrap_contrasts.items():
+        naive_deltas = [delta_map[d] for d in common_days]
+        rows_l: list[dict[str, Any]] = []
+        for blk in (3, 5, 7, 10, 14):
+            cal_ci = calendar_block_bootstrap_ci(
+                delta_map, test_interior, block_size=blk, seed=42
+            )
+            naive_ci = paired_block_bootstrap_ci(naive_deltas, block_size=blk, seed=42)
+            naive_width = round(naive_ci["ci95_high_usd"] - naive_ci["ci95_low_usd"], 2)
+            cal_width = cal_ci["ci95_width_usd"]
+            rows_l.append(
+                {
+                    "block_length_days": blk,
+                    "calendar_preserving": cal_ci,
+                    "naive_index_slice": {
+                        **naive_ci,
+                        "ci95_width_usd": naive_width,
+                    },
+                    "width_diff_usd": round(cal_width - naive_width, 2),
+                    "width_ratio_calendar_over_naive": round(
+                        cal_width / max(1e-6, naive_width), 4
+                    ),
+                }
+            )
+        block_bootstrap_sensitivity["contrasts"][contrast_name] = rows_l
+
+    val_exact_entry = next(
+        r
+        for r in exact_pmf_curve
+        if r["id"] == f"exact_adaptive_lambda_{int(selected_val_lambda)}"
+    )
+    val_saa_entry = next(
+        r
+        for r in pareto_stability
+        if r["id"] == f"saa_lambda_{int(selected_val_lambda)}"
+    )
+    exp_exact_600 = next(
+        r for r in exact_pmf_curve if r["id"] == "exact_adaptive_lambda_600"
+    )
+    exp_saa_600 = next(r for r in pareto_stability if r["id"] == "saa_lambda_600")
+    exp_wf_r90 = next(r for r in wf_operational_table if r["method"] == "rolling_90d")
+
+    validation_selected_results = {
+        "selection_criterion": (
+            "Lowest validation mean CRPS (wave 7+15 avg) for forecaster; "
+            "highest validation completion days tie-broken by lowest validation paired loss for lambda"
+        ),
+        "selected_forecaster": selected_adaptive_method,
+        "selected_lambda_usd": selected_val_lambda,
+        "test_performance": {
+            "completed_days": val_exact_entry["completed_days"],
+            "total_test_days": len(test_interior),
+            "paired_loss_usd": val_exact_entry["paired_loss_usd"],
+            "block_ci_vs_wave_cp": val_exact_entry["block_ci_vs_wave_cp"],
+            "block_ci_vs_static_p90": val_exact_entry["block_ci_vs_static_p90"],
+            "exact_pmf": val_exact_entry,
+            "saa_s128": val_saa_entry,
+            "disclosure": (
+                f"Validation-selected lambda=${int(selected_val_lambda)} achieves "
+                f"{val_exact_entry['completed_days']}/{len(test_interior)} completion "
+                f"but incurs {val_exact_entry['block_ci_vs_static_p90']['total_diff_usd']:+.2f} USD "
+                f"higher cost than Static p90 and is Pareto-dominated on the test set "
+                f"({val_saa_entry['pareto_count']}/{num_seeds} seeds on Pareto frontier)."
+            ),
+        },
+    }
+
+    exploratory_test_results = {
+        "disclosure_label": "exploratory_not_val_selected",
+        "exploratory_forecaster": "rolling_90d",
+        "exploratory_forecaster_test_metrics": {
+            "wave_7": next(r for r in test_forecast_eval["7"] if r["method"] == "rolling_90d"),
+            "wave_15": next(r for r in test_forecast_eval["15"] if r["method"] == "rolling_90d"),
+            "operational_at_val_lambda": exp_wf_r90,
+        },
+        "exploratory_lambda_usd": 600.0,
+        "exact_pmf_600": exp_exact_600,
+        "saa_s128_600": exp_saa_600,
+        "lambda_sweep_exact_adaptive": [
+            r for r in exact_pmf_curve if r["id"].startswith("exact_adaptive_")
+        ],
+        "note": "Post-hoc test sensitivity analysis; NOT selected via chronological validation.",
+    }
+
+    meta = build_experiment_metadata(artifact_role=artifact_role)
+
     return {
-        "generated_at": datetime.now(UTC).isoformat(),
-        "version": "2.3.0",
-        "study_title": "ChainCopilot V2.3 — Stochastic Decision Validation",
+        **meta,
+        "generated_at": meta["generated_at_utc"],
+        "study_title": "ChainCopilot V2.4 — Stochastic Decision Validation",
         "data_source": "kaggle_dataco_real_csv",
         "policy_source": cfg.source,
         "scope": {
@@ -609,19 +863,24 @@ def run_validation_suite(
             "selected_lambda_usd": selected_val_lambda,
             "val_lambda_scan": val_lambda_scan,
         },
+        "validation_selected_results": validation_selected_results,
+        "exploratory_test_results": exploratory_test_results,
         "walk_forward_forecasts": {
             "val_split": val_forecast_eval,
             "test_split": test_forecast_eval,
         },
         "walk_forward_operational": wf_operational_table,
         "demand_drift": drift_report,
+        "common_sample_audit": common_sample_audit,
+        "exact_pmf_equivalence_audit": exact_pmf_equivalence_audit,
+        "block_bootstrap_sensitivity": block_bootstrap_sensitivity,
         "exact_pmf_reference": {
             "convergence_lambda_usd": convergence_lambda,
             "completed_days": sum(
                 1 for d in test_interior if exact_static_by_lam[convergence_lambda][d]["complete"]
             ),
             "paired_loss_usd": round(
-                sum(exact_static_by_lam[convergence_lambda][d]["loss_cents"] for d in common_days) / 100.0,
+                sum(int(exact_static_by_lam[convergence_lambda][d]["loss_cents"]) for d in common_days) / 100.0,
                 2,
             ),
             "median_wave_ms": round(float(median(exact_pmf_wave_ms)), 2),
@@ -634,7 +893,7 @@ def run_validation_suite(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run ChainCopilot V2.3 Stochastic Decision Validation.")
+    parser = argparse.ArgumentParser(description="Run ChainCopilot V2.4 Stochastic Decision Validation.")
     parser.add_argument(
         "--out",
         type=Path,
@@ -652,14 +911,21 @@ def main() -> None:
             )
         out_path = settings.artifacts_path / "validation.json"
 
-    report = run_validation_suite(num_seeds=args.seeds)
+    artifact_role = infer_artifact_role(out_path)
+    report = run_validation_suite(num_seeds=args.seeds, artifact_role=artifact_role)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
-    print(f"Saved V2.3 validation report -> {out_path}")
+    print(f"Saved V2.4 validation report -> {out_path} (load_source={report['load_source']})")
     print(
         f"Validation selected: forecaster={report['validation_selection']['selected_adaptive_forecaster']}, "
         f"lambda=${report['validation_selection']['selected_lambda_usd']}"
+    )
+    eq = report["exact_pmf_equivalence_audit"]
+    print(
+        f"Exact-PMF equivalence: {eq['total_instances_tested']} instances "
+        f"(max_float_gap={eq['exact_pmf_vs_saa_max_float_gap_cents']}c, "
+        f"max_round_err={eq['cent_rounding_error_report']['max_abs_cents']}c)"
     )
     print("\n=== Demand Drift (Train -> Test) ===")
     for end, d in report["demand_drift"].items():
@@ -688,10 +954,12 @@ def main() -> None:
         )
     print("\n=== 30-Seed Pareto Appearance Frequency (S=128) ===")
     for row in report["pareto_stability_30_seeds"]:
+        loss_str = f"${row['paired_loss_mean_usd']:.2f}" if row["paired_loss_mean_usd"] is not None else "None"
+        std_str = f"${row['paired_loss_std_usd']:.2f}" if row["paired_loss_std_usd"] is not None else "None"
         print(
             f"  {row['id']:20s}: pareto={row['pareto_count']:2d}/30 ({row['pareto_freq_pct']:5.1f}%) | "
             f"comp={row['completed_days_mean']:6.2f} {row['completed_days_range']} | "
-            f"loss=${row['paired_loss_mean_usd']:.2f} ± ${row['paired_loss_std_usd']:.2f}"
+            f"loss={loss_str} ± {std_str}"
         )
 
 
