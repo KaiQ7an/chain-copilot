@@ -51,6 +51,7 @@ interface RemediationAudit {
 }
 
 interface StressCell {
+  net_gross_margin_pct?: number;
   mean_total_cost_usd: number;
   p95_total_cost_usd: number;
   cvar95_total_cost_usd: number;
@@ -59,6 +60,11 @@ interface StressCell {
 }
 
 interface CvarStressAudit {
+  audit_mode?: string;
+  scope?: string;
+  selected?: { alpha: number };
+  resolved_path?: string;
+  splits?: Record<string, { days: number; orders: number; first_day: string; last_day: string }>;
   experiment_version?: string;
   load_source?: string;
   data_digest_details?: { short_digest: string };
@@ -89,8 +95,8 @@ const ACTION_LABELS: Record<string, { en: string; zh: string }> = {
 
 const SCENARIO_LABELS: Record<string, { en: string; zh: string }> = {
   nominal: { en: "Nominal (Baseline)", zh: "常规基准 (Nominal)" },
-  demand_surge: { en: "Demand Surge (+50%/+100%)", zh: "需求暴涨 (Demand Surge)" },
-  slot_reduction: { en: "Slot Reduction (-20%/-40%)", zh: "舱位缩减 (Slot Reduction)" },
+  demand_surge: { en: "Demand Surge (1.56×/2.20×)", zh: "需求暴涨 (Demand Surge)" },
+  slot_reduction: { en: "Slot Reduction (-50%)", zh: "舱位缩减 (Slot Reduction)" },
   freight_rate_spike: { en: "Freight Rate Spike", zh: "运价飙升 (Rate Spike)" },
   sailing_cancellation: { en: "Sailing Cancellation", zh: "航次取消 (Cancellation)" },
 };
@@ -114,6 +120,10 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
 
   const [rem, setRem] = useState<RemediationAudit | null>(null);
   const [cvar, setCvar] = useState<CvarStressAudit | null>(null);
+  const [mode, setMode] = useState("isolated");
+  const [source, setSource] = useState("frozen");
+  const [auditError, setAuditError] = useState("");
+  const [simError, setSimError] = useState("");
   const [scenario, setScenario] = useState<string>("demand_surge");
 
   const [simShock, setSimShock] = useState<string>("demand_surge");
@@ -123,16 +133,17 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
   const [simBusy, setSimBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/remediation/summary").then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/cvar-stress/summary").then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([rData, cData]) => {
-        if (rData) setRem(rData);
-        if (cData) setCvar(cData);
-      })
-      .catch(() => {});
+    fetch("/api/remediation/summary").then((r) => r.ok ? r.json() : null)
+      .then(setRem).catch(() => {});
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setCvar(null); setAuditError(""); setSimRes(null); setSimError("");
+    fetch(`/api/${mode === "isolated" ? "cvar-isolation" : "cvar-stress"}/summary?source=${source}`, { signal: controller.signal })
+      .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.json(); })
+      .then(setCvar).catch((e) => { if (e.name !== "AbortError") setAuditError(String(e)); });
+    return () => controller.abort();
+  }, [mode, source]);
 
   const actionChartData = useMemo(() => {
     if (!rem) return [];
@@ -145,22 +156,23 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
 
   async function runCustomStress() {
     setSimBusy(true);
+    setSimRes(null); setSimError("");
     try {
       const qs = new URLSearchParams({
         shock_type: simShock,
         severity: simSev,
         cvar_alpha: simAlpha,
+        mode,
       });
       const res = await fetch(`/api/cvar-stress/simulate?${qs.toString()}`);
-      if (res.ok) {
-        setSimRes(await res.json());
-      }
+      if (!res.ok) throw new Error(await res.text());
+      setSimRes(await res.json());
+    } catch (e) {
+      setSimError(String(e));
     } finally {
       setSimBusy(false);
     }
   }
-
-  if (!rem && !cvar) return null;
 
   const scenarioMatrix = cvar?.matrix?.[scenario] ?? {};
 
@@ -169,6 +181,24 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
       className="space-y-5 rounded-2xl border border-cyan-900/70 bg-slate-900/90 p-5 text-sm text-slate-200"
       data-testid="remediation-cvar"
     >
+      <div className="flex flex-wrap gap-3">
+        <label>Audit mode <select className="bg-slate-900 text-sky-200" aria-label="Audit mode" value={mode} disabled={simBusy} onChange={(e) => setMode(e.target.value)}>
+          <option value="isolated">隔离历史重分析 / Isolated retrospective</option>
+          <option value="legacy">历史模拟 / Legacy test-informed simulation</option>
+        </select></label>
+        <label>Artifact source <select className="bg-slate-900 text-sky-200" aria-label="Artifact source" value={source} onChange={(e) => setSource(e.target.value)}>
+          <option value="frozen">Frozen</option><option value="rebuilt">Rebuilt</option><option value="auto">Auto (explicit resolution)</option>
+        </select></label>
+      </div>
+      {auditError && <p role="alert" className="text-rose-300">{auditError} — No legacy fallback.</p>}
+      {cvar && <div data-testid="audit-provenance" className="text-xs text-amber-200">
+        <p>{cvar.audit_mode} · {cvar.load_source} · {cvar.scope}</p>
+        <p className="break-all">{cvar.resolved_path}</p>
+        {cvar.selected && <p>Validation-selected α={cvar.selected.alpha}. 相同预订，风险权重无额外增益 / Identical bookings; no added benefit from risk weights.</p>}
+        {cvar.splits && Object.entries(cvar.splits).map(([name, split]) => <p key={name}>{name}: {split.first_day} → {split.last_day}, {split.days} days / {split.orders} orders</p>)}
+        <p>公开 DataCo 历史重分析；示例成本，非企业收益或全新外部验证。Fulfillment is not on-time delivery; margin change is percentage points.</p>
+        {mode === "isolated" && <p>取消航班下锁定策略成本高于启发式；需求激增下毛利仍为负 / Locked policy loses to the heuristic on cancellation costs; surge margin remains negative.</p>}
+      </div>}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -308,6 +338,8 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
                   <th scope="col" className="py-1.5 pr-3">P95 Cost/d</th>
                   <th scope="col" className="py-1.5 pr-3">CVaR95/d</th>
                   <th scope="col" className="py-1.5 pr-3">Unfulfilled %</th>
+                  <th scope="col" className="py-1.5 pr-3">Fulfilled %</th>
+                  <th scope="col" className="py-1.5 pr-3">Net Margin %</th>
                   <th scope="col" className="py-1.5">Gross Margin Δ</th>
                 </tr>
               </thead>
@@ -331,6 +363,10 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
                       {(cell.unfulfilled_order_ratio * 100).toFixed(2)}%
                     </td>
                     <td className="py-1.5 text-slate-300">
+                      {((1 - cell.unfulfilled_order_ratio) * 100).toFixed(2)}%
+                    </td>
+                    <td className="py-1.5 text-slate-300">{cell.net_gross_margin_pct?.toFixed(2) ?? "—"}%</td>
+                    <td className="py-1.5 text-slate-300">
                       {cell.gross_margin_change_pct.toFixed(2)} pp
                     </td>
                   </tr>
@@ -341,6 +377,8 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
 
           {/* Interactive Custom Stress Simulator */}
           <div className="border-t border-slate-800 pt-3">
+            <p className="text-xs text-amber-200">{mode === "isolated" ? "隔离探索 / Isolated exploratory" : "历史模拟 / Legacy simulation"}: 37-day slice; custom α and severity do not update the frozen 147-day audit or validation selection.</p>
+            {simError && <p role="alert" className="text-rose-300">{simError}</p>}
             <form
               className="flex flex-wrap items-end gap-3 text-xs"
               onSubmit={(e) => {

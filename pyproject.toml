@@ -1,6 +1,6 @@
 [project]
 name = "chain-copilot"
-version = "0.1.0"
+version = "2.4.0"
 description = "Enterprise AI Supply Chain Fulfillment Risk Prediction, Constraint Optimization (OR-Tools), and Hybrid RAG Agentic Copilot"
 readme = "README.md"
 requires-python = ">=3.11"

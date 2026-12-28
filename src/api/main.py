@@ -1,4 +1,4 @@
-"""FastAPI REST backend for ChainCopilot V2.2 (Hardened Engineering Edition).
+"""FastAPI REST backend for ChainCopilot V2.4 (Hardened Engineering Edition).
 
 Endpoints:
 - GET  /api/health
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 from typing import Any, Literal
 
 import pandas as pd
@@ -48,7 +49,7 @@ app = FastAPI(
         "multi-order CP-SAT batch optimization, Hybrid RAG with raw-score abstention gate, "
         "and deterministic-first Copilot."
     ),
-    version="2.2.0",
+    version="2.4.0",
 )
 
 app.add_middleware(
@@ -168,7 +169,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "ChainCopilot",
-        "version": "2.2.0",
+        "version": "2.4.0",
         "llm_provider_configured": settings.llm_provider,
         "llm_effective_mode": llm_mode,
         "openai_key_present": key_present,
@@ -527,11 +528,41 @@ def cvar_stress_summary(
     from src.reasoning.provenance import load_audit_artifact
 
     try:
-        return load_audit_artifact("cvar_stress.json", source=source)
+        return {**load_audit_artifact("cvar_stress.json", source=source),
+                "audit_mode": "legacy_simulation",
+                "scope": "Historical simulation: test orders informed reservation optimization; not isolated validation"}
     except FileNotFoundError as exc:
         raise HTTPException(
             503, f"CVaR stress audit report missing ({exc}). Run `python -m eval.cvar_stress` first."
         ) from exc
+
+
+@app.get("/api/cvar-isolation/summary")
+def cvar_isolation_summary(
+    source: Literal["auto", "frozen", "rebuilt"] = Query("frozen"),
+) -> dict[str, Any]:
+    from src.reasoning.provenance import load_audit_artifact
+
+    try:
+        report = load_audit_artifact("cvar_isolation_95a77d0.json", source=source)
+        if report.get("base_commit") != "95a77d0" or not report.get("selected") or not report.get("matrix"):
+            raise ValueError("Invalid isolated audit schema")
+        from src.reasoning.cvar_stress import STRESS_SCENARIOS
+        if set(report["matrix"]) != set(STRESS_SCENARIOS):
+            raise ValueError("Isolated audit requires all five scenarios")
+        for cells in report["matrix"].values():
+            for name in ("baseline_no_remediation", "static_heuristic_remediation",
+                         "risk_neutral_expected", "cvar95_balanced", "cvar95_conservative",
+                         "validation_selected"):
+                for metric in ("mean_total_cost_usd", "p95_total_cost_usd",
+                               "cvar95_total_cost_usd", "unfulfilled_order_ratio",
+                               "gross_margin_change_pct", "net_gross_margin_pct"):
+                    if not math.isfinite(cells[name][metric]):
+                        raise ValueError("Isolated audit contains non-finite metrics")
+        return {**report, "audit_mode": "isolated_retrospective",
+                "days_evaluated": report["splits"]["test"]["days"]}
+    except (FileNotFoundError, ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(503, f"Isolated audit unavailable: {exc}. Run python -m eval.cvar_isolation; no legacy fallback.") from exc
 
 
 @app.get("/api/cvar-stress/simulate")
@@ -539,15 +570,25 @@ def cvar_stress_simulate(
     shock_type: Literal[
         "demand_surge", "slot_reduction", "freight_rate_spike", "sailing_cancellation"
     ] = Query("demand_surge"),
-    severity: float = Query(1.0, ge=0.25, le=2.0),
-    cvar_alpha: float = Query(0.5, ge=0.0, le=1.0),
+    severity: float = Query(1.0, ge=0.25, le=2.0, allow_inf_nan=False),
+    cvar_alpha: float = Query(0.5, ge=0.0, le=1.0, allow_inf_nan=False),
+    mode: Literal["isolated", "legacy"] = Query("legacy"),
 ) -> dict[str, Any]:
     """Run fast interactive P2 custom stress simulation comparing baseline, heuristic & CVaR95."""
     from src.reasoning.cvar_stress import simulate_custom_stress
 
-    return simulate_custom_stress(
-        shock_type=shock_type, severity=severity, cvar_alpha=cvar_alpha
-    )
+    try:
+        if mode == "isolated":
+            from src.reasoning.cvar_interactive import simulate_isolated_stress
+            return simulate_isolated_stress(shock_type, severity, cvar_alpha)
+        return {**simulate_custom_stress(
+            shock_type=shock_type, severity=severity, cvar_alpha=cvar_alpha
+        ), "audit_mode": "legacy_simulation",
+            "scope": "Historical simulation; test-informed optimization, not isolated validation"}
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "Public DataCo inputs missing; no fallback") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/api/stochastic/{day}")

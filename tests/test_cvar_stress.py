@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -114,6 +115,7 @@ def test_eval_cli_guard_and_frozen_cvar_stress_artifact(public_data_available):
         capture_output=True,
         text=True,
         check=False,
+        env={**os.environ, "ARTIFACTS_DIR": "artifacts"},
     )
     assert proc.returncode != 0
     assert "audit-env.sh" in proc.stderr or "audit-env.sh" in proc.stdout

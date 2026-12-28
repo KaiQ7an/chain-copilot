@@ -276,9 +276,18 @@ def _build_scenario_ensemble_cached(
     if n_scenarios < 20:
         raise ValueError(f"n_scenarios must be >= 20, got {n_scenarios}")
 
-    days = get_test_interior_days()
     by_day = load_enriched_test_orders_by_day()
 
+    return tuple(build_scenarios_from_panel(by_day, n_scenarios, seed))
+
+
+def build_scenarios_from_panel(
+    by_day: dict[str, list[dict[str, Any]]], n_scenarios: int, seed: int,
+) -> tuple[dict[str, Any], ...]:
+    """Build an ensemble only from the explicitly supplied panel."""
+    if n_scenarios < 20 or not by_day:
+        raise ValueError("Need a nonempty panel and at least 20 scenarios")
+    days = sorted(by_day)
     day_ranks: list[tuple[int, int, str]] = []
     heavy_days: list[int] = []
     for idx, d in enumerate(days):
@@ -428,6 +437,7 @@ def optimize_cvar_buffers(
     n_scenarios: int = DEFAULT_ENSEMBLE_SCENARIOS,
     seed: int = DEFAULT_ENSEMBLE_SEED,
     upper_bounds: dict[str, float] | None = None,
+    scenario_ensemble: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Solve the Two-Stage Rockafellar-Uryasev CVaR95 MILP via `scipy.optimize.milp` (HiGHS).
 
@@ -446,7 +456,10 @@ def optimize_cvar_buffers(
         raise ValueError(f"beta must be in (0, 1), got {beta}")
 
     t0 = time.perf_counter()
-    scenarios = _build_scenario_ensemble_cached(n_scenarios=n_scenarios, seed=seed)
+    scenarios = (tuple(scenario_ensemble) if scenario_ensemble is not None else
+                 _build_scenario_ensemble_cached(n_scenarios=n_scenarios, seed=seed))
+    if not scenarios:
+        raise ValueError("Empty scenario ensemble")
     s_count = len(scenarios)
 
     ub_map = dict(BUFFER_UPPER_BOUNDS)
@@ -829,6 +842,8 @@ def evaluate_policy_on_scenario(
     solver_backend: Literal["cp_sat", "highs"] = "cp_sat",
     seed: int = DEFAULT_ENSEMBLE_SEED,
     n_scenarios: int = DEFAULT_ENSEMBLE_SCENARIOS,
+    orders_by_day: dict[str, list[dict[str, Any]]] | None = None,
+    shock_day_indices: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Evaluate one policy across the 147-day P1 horizon (or specified day subset) under a scenario."""
     if policy_name not in POLICY_NAMES:
@@ -836,8 +851,8 @@ def evaluate_policy_on_scenario(
     if scenario_name not in STRESS_SCENARIOS:
         raise ValueError(f"Unknown scenario: {scenario_name!r}")
 
-    all_days = get_test_interior_days()
-    by_day = load_enriched_test_orders_by_day()
+    by_day = orders_by_day if orders_by_day is not None else load_enriched_test_orders_by_day()
+    all_days = sorted(by_day)
 
     if days_subset is None:
         eval_indices = list(range(len(all_days)))
@@ -857,6 +872,8 @@ def evaluate_policy_on_scenario(
     else:
         policy_mode = "optimal"
         if prebooked_buffers is None:
+            if orders_by_day is not None:
+                raise ValueError("Explicit evaluation panels require locked prebooked buffers")
             use_alpha = alpha if alpha is not None else POLICY_ALPHAS[policy_name]
             opt_diag = optimize_cvar_buffers(
                 alpha=use_alpha,
@@ -889,7 +906,8 @@ def evaluate_policy_on_scenario(
 
     for idx in eval_indices:
         d = all_days[idx]
-        shock_kw = _day_shock_kwargs(scenario_name, idx, severity=severity)
+        shock_idx = shock_day_indices[d] if shock_day_indices is not None else idx
+        shock_kw = _day_shock_kwargs(scenario_name, shock_idx, severity=severity)
         res = solve_day_remediation(
             d,
             by_day[d],
