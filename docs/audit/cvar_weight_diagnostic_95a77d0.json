@@ -1,0 +1,2866 @@
+{
+  "base_commit": "95a77d0",
+  "scope": "retrospective public DataCo MILP weight-plateau diagnostic; follows v24-cvar-isolated splits, seeds, and costs; no parameter retuning from test results",
+  "is_sample_business_parameters": true,
+  "parameter_source": "illustrative_tianjin_europe_sample",
+  "alpha_grid": [
+    0.0,
+    0.5,
+    0.85
+  ],
+  "beta": 0.95,
+  "seeds": {
+    "optimization": 2026,
+    "validation_stress": 2027,
+    "test_stress": 2028
+  },
+  "selection_criterion": "minimum validation nominal daily CVaR95, then mean cost, then alpha",
+  "n_scenarios": 64,
+  "runtime_seconds": 3.4288,
+  "isolation_verification": {
+    "train_split": {
+      "first_day": "2015-01-02",
+      "last_day": "2017-03-07",
+      "first_order_time": "2015-01-02 00:10:00",
+      "last_order_time": "2017-03-07 23:24:00",
+      "days": 796,
+      "orders": 45467,
+      "order_ids_sha256": "5c260e1a9c5d274ba8d6eb97a876f530f66a4782d9dfca6745eb260e38daba47"
+    },
+    "validation_split": {
+      "first_day": "2017-03-17",
+      "last_day": "2017-09-04",
+      "first_order_time": "2017-03-17 00:16:00",
+      "last_order_time": "2017-09-04 23:40:00",
+      "days": 172,
+      "orders": 9817,
+      "order_ids_sha256": "7e5ab498041712277fa691b76acc023790998793e0580f5d7804cf2f6a8a620f"
+    },
+    "test_csv_read": false,
+    "optimization_ensemble_sha256": "d7213de4ba269dc8e19ed3066710bb3c7ab9caa88ec85da06b91c2ddb6c5c01b",
+    "matches_v24_cvar_isolated_sha256": true,
+    "n_unique_source_days": 63,
+    "n_cancelled_scenarios_in_ensemble": 0,
+    "exception_count_summary": {
+      "min": 20,
+      "median": 30.5,
+      "mean": 31.4688,
+      "p90": 36.0,
+      "p95": 37.85,
+      "max": 109,
+      "base_wait_plus_ub_standby": 30
+    },
+    "mean_base_buying_usd": 22539.7359
+  },
+  "verdict": {
+    "classification": "genuine_boundary_plateau_with_integrality_and_budget_cutoff",
+    "is_risk_weight_bug": false,
+    "summary": "All three risk weights (alpha=0.0, 0.50, 0.85) genuinely solve to standby=24, alt=0, spot=0, air_slots=0, air_kg=0.0 ($192/day) at HiGHS global optimality (status 0, gap 0.0). Risk-weight coefficients are active and mathematically verified. The identical booking is caused by four interacting structural forces: (1) standby hits its upper bound 24 even at alpha=0.0 (23->24 saves $63.38/day in E[L] and $523.97/day in CVaR95 vs $8 fee); (2) alt has zero Stage-2 dual in all 64 scenarios because base_alt=8 already matches max_supervisor_approvals=8 and budget+sup bind in the tail; (3) spot IS positive in the continuous LP relaxation at alpha=0.50/0.85 (x_spot=0.113574) but the $1,200 daily remediation budget caps its total CVaR95 saving at $23.95, below the $32 integer fee for x_spot=1; (4) air_kg and air_slots are blocked by cF_r=$1,610.37 > $1,200 budget and 1030.4 kg/order > 450 kg/slot, while all 64 optimization scenarios have cancelled=False.",
+    "secondary_implementation_caveats": [
+      "Omitted decision-independent constant: MILP objective omits (1-alpha)*mean(base_buying)=$22,539.74*(1-alpha), which does not affect x* or adjacent differences, but makes raw objective_value_usd non-comparable across alpha without adding the constant back.",
+      "Unconstrained eta at alpha=0.0: when alpha=0, c[eta]=0 and c[z_s]=0, so HiGHS sets stage2_var95_usd=167,805.96 (max scenario loss) rather than empirical VaR95 ($62,080.53); x* and stage2_cvar95_usd (closed-form fallback) are unaffected.",
+      "Default HiGHS mip_rel_gap=1e-4: optimize_cvar_buffers does not set mip_rel_gap=0.0. On $28k-$88k objectives, 1e-4 allows $2.8-$8.8 MIP suboptimality (comparable to the $8/slot standby fee). Under default ub=24 all neighbor deltas exceed $11.46 so x* is unaffected, but under the ub_standby=100 counterfactual default mip_rel_gap=1e-4 returns suboptimal standby=43 (+$0.98/day at alpha=0.50, +$4.15/day at alpha=0.25) instead of 42."
+    ]
+  },
+  "audit_checks": {
+    "production_reproduction": [
+      {
+        "alpha": 0.0,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "upfront_reservation_cost_per_day_usd": 192.0,
+        "objective_value_usd": 28439.23,
+        "expected_stage2_cost_usd": 50786.97,
+        "expected_total_cost_usd": 50978.97,
+        "stage2_var95_usd": 167805.96,
+        "stage2_cvar95_usd": 98096.04,
+        "stage2_cvar95_closed_form_usd": 98096.04,
+        "solver_success": true,
+        "solver_status": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "solver_ms": 15.03,
+        "matches_exact_mip0_buffers": true,
+        "objective_diff_vs_exact_mip0_usd": 0.0011
+      },
+      {
+        "alpha": 0.5,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "upfront_reservation_cost_per_day_usd": 192.0,
+        "objective_value_usd": 63363.64,
+        "expected_stage2_cost_usd": 50786.97,
+        "expected_total_cost_usd": 50978.97,
+        "stage2_var95_usd": 62080.53,
+        "stage2_cvar95_usd": 98096.04,
+        "stage2_cvar95_closed_form_usd": 98096.04,
+        "solver_success": true,
+        "solver_status": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "solver_ms": 15.05,
+        "matches_exact_mip0_buffers": true,
+        "objective_diff_vs_exact_mip0_usd": 0.0034
+      },
+      {
+        "alpha": 0.85,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "upfront_reservation_cost_per_day_usd": 192.0,
+        "objective_value_usd": 87810.72,
+        "expected_stage2_cost_usd": 50786.97,
+        "expected_total_cost_usd": 50978.97,
+        "stage2_var95_usd": 62080.53,
+        "stage2_cvar95_usd": 98096.04,
+        "stage2_cvar95_closed_form_usd": 98096.04,
+        "solver_success": true,
+        "solver_status": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "solver_ms": 11.43,
+        "matches_exact_mip0_buffers": true,
+        "objective_diff_vs_exact_mip0_usd": 0.0005
+      }
+    ],
+    "lp_vs_milp_and_coefficients": [
+      {
+        "alpha": 0.0,
+        "lp_relaxation_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "lp_relaxation_objective_usd": 28439.2311,
+        "exact_mip0_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "exact_mip0_objective_usd": 28439.2311,
+        "default_mip_1e4_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "default_mip_1e4_objective_usd": 28439.2311,
+        "integrality_gap_usd": 0.0,
+        "formula_identity_residual_usd": 0.0,
+        "omitted_base_buying_constant_usd": 22539.7359,
+        "full_objective_value_usd": 50978.9671,
+        "cvar_ru_vs_closed_diff_usd": 69709.91668929,
+        "stage2_var95_eta_raw_usd": 167805.9589,
+        "objective_coefficients": {
+          "eta_coeff": 0.0,
+          "z_coeff": 0.0,
+          "expected_z_coeff": 0.0,
+          "recourse_weight_factor": 0.015625,
+          "nonzero_z_coeffs": 0,
+          "nonzero_recourse_coeffs": 896
+        },
+        "max_integer_deviation": 0.0
+      },
+      {
+        "alpha": 0.5,
+        "lp_relaxation_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.113574,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "lp_relaxation_objective_usd": 63354.6949,
+        "exact_mip0_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "exact_mip0_objective_usd": 63363.6366,
+        "default_mip_1e4_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "default_mip_1e4_objective_usd": 63363.6366,
+        "integrality_gap_usd": 8.9417,
+        "formula_identity_residual_usd": 0.0,
+        "omitted_base_buying_constant_usd": 11269.868,
+        "full_objective_value_usd": 74633.5046,
+        "cvar_ru_vs_closed_diff_usd": 0.0,
+        "stage2_var95_eta_raw_usd": 62080.5305,
+        "objective_coefficients": {
+          "eta_coeff": 0.5,
+          "z_coeff": 0.15624999999999986,
+          "expected_z_coeff": 0.15624999999999986,
+          "recourse_weight_factor": 0.0078125,
+          "nonzero_z_coeffs": 64,
+          "nonzero_recourse_coeffs": 896
+        },
+        "max_integer_deviation": 0.0
+      },
+      {
+        "alpha": 0.85,
+        "lp_relaxation_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.113574,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "lp_relaxation_objective_usd": 87793.8139,
+        "exact_mip0_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "exact_mip0_objective_usd": 87810.7205,
+        "default_mip_1e4_raw_x": {
+          "standby": 24.0,
+          "alt": 0.0,
+          "spot": 0.0,
+          "air_slots": 0.0,
+          "air_kg": 0.0
+        },
+        "default_mip_1e4_objective_usd": 87810.7205,
+        "integrality_gap_usd": 16.9066,
+        "formula_identity_residual_usd": 0.0,
+        "omitted_base_buying_constant_usd": 3380.9604,
+        "full_objective_value_usd": 91191.6809,
+        "cvar_ru_vs_closed_diff_usd": 0.0,
+        "stage2_var95_eta_raw_usd": 62080.5305,
+        "objective_coefficients": {
+          "eta_coeff": 0.85,
+          "z_coeff": 0.2656249999999998,
+          "expected_z_coeff": 0.2656249999999998,
+          "recourse_weight_factor": 0.0023437500000000003,
+          "nonzero_z_coeffs": 64,
+          "nonzero_recourse_coeffs": 896
+        },
+        "max_integer_deviation": 0.0
+      }
+    ],
+    "alpha_grid_sweep": [
+      {
+        "alpha": 0.0,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 50978.9671,
+        "milp_objective_value_usd": 28439.2311
+      },
+      {
+        "alpha": 0.1,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 55709.8746,
+        "milp_objective_value_usd": 35424.1122
+      },
+      {
+        "alpha": 0.25,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 62806.2358,
+        "milp_objective_value_usd": 45901.4339
+      },
+      {
+        "alpha": 0.5,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 74633.5046,
+        "milp_objective_value_usd": 63363.6366
+      },
+      {
+        "alpha": 0.75,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 86460.7734,
+        "milp_objective_value_usd": 80825.8394
+      },
+      {
+        "alpha": 0.85,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 91191.6809,
+        "milp_objective_value_usd": 87810.7205
+      },
+      {
+        "alpha": 0.95,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 95922.5884,
+        "milp_objective_value_usd": 94795.6016
+      },
+      {
+        "alpha": 1.0,
+        "optimal_buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "full_objective_value_usd": 98288.0422,
+        "milp_objective_value_usd": 98288.0422
+      }
+    ],
+    "units_check": {
+      "reservation_fees": {
+        "standby": "USD / (slot * day) = 8.0",
+        "alt": "USD / (slot * day) = 18.0",
+        "spot": "USD / (slot * day) = 32.0",
+        "air_slots": "USD / (slot * day) = 95.0",
+        "air_kg": "USD / (kg * day) = 0.35"
+      },
+      "stage2_recourse_and_epigraph": "USD / day per scenario; y_* in orders/day (1 order = 1 slot)",
+      "air_coupling": "x_air_kg (kg/day) <= 450 (kg/slot) * x_air_slots (slots/day)",
+      "budget_constraint": "sum(extra_cost_usd_per_order * y) <= 1200 USD/day",
+      "approval_constraints": "sum(y_sup) <= 8 orders/day; sum(y_mgr) <= 4 orders/day",
+      "risk_weights": "alpha, beta, 1/S, 1/((1-beta)*S) dimensionless; CVaR translation equivariance verified",
+      "dimensionally_consistent": true
+    }
+  },
+  "fixed_scenario_decomposition": {
+    "standby_sweep": [
+      {
+        "standby": 0,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 0.0,
+        "expected_stage2_cost_usd": 64374.4979,
+        "stage2_cvar95_usd": 123760.2223,
+        "full_objectives_usd": {
+          "0.00": 64374.4979,
+          "0.50": 94067.3601,
+          "0.85": 114852.3636
+        }
+      },
+      {
+        "standby": 1,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 8.0,
+        "expected_stage2_cost_usd": 63305.1829,
+        "stage2_cvar95_usd": 122595.8851,
+        "full_objectives_usd": {
+          "0.00": 63313.1829,
+          "0.50": 92958.534,
+          "0.85": 113710.2797
+        }
+      },
+      {
+        "standby": 2,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 16.0,
+        "expected_stage2_cost_usd": 62248.43,
+        "stage2_cvar95_usd": 121432.0602,
+        "full_objectives_usd": {
+          "0.00": 62264.43,
+          "0.50": 91856.2451,
+          "0.85": 112570.5156
+        }
+      },
+      {
+        "standby": 3,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 24.0,
+        "expected_stage2_cost_usd": 61197.3775,
+        "stage2_cvar95_usd": 120268.2353,
+        "full_objectives_usd": {
+          "0.00": 61221.3775,
+          "0.50": 90756.8064,
+          "0.85": 111431.6066
+        }
+      },
+      {
+        "standby": 4,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 32.0,
+        "expected_stage2_cost_usd": 60156.7593,
+        "stage2_cvar95_usd": 119104.4104,
+        "full_objectives_usd": {
+          "0.00": 60188.7593,
+          "0.50": 89662.5848,
+          "0.85": 110294.2627
+        }
+      },
+      {
+        "standby": 5,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 40.0,
+        "expected_stage2_cost_usd": 59167.6803,
+        "stage2_cvar95_usd": 117940.5855,
+        "full_objectives_usd": {
+          "0.00": 59207.6803,
+          "0.50": 88594.1329,
+          "0.85": 109164.6497
+        }
+      },
+      {
+        "standby": 6,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 48.0,
+        "expected_stage2_cost_usd": 58219.6468,
+        "stage2_cvar95_usd": 116776.7606,
+        "full_objectives_usd": {
+          "0.00": 58267.6468,
+          "0.50": 87546.2037,
+          "0.85": 108041.1935
+        }
+      },
+      {
+        "standby": 7,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 56.0,
+        "expected_stage2_cost_usd": 57284.0306,
+        "stage2_cvar95_usd": 115612.9357,
+        "full_objectives_usd": {
+          "0.00": 57340.0306,
+          "0.50": 86504.4831,
+          "0.85": 106919.5999
+        }
+      },
+      {
+        "standby": 8,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 64.0,
+        "expected_stage2_cost_usd": 56401.0937,
+        "stage2_cvar95_usd": 114449.1108,
+        "full_objectives_usd": {
+          "0.00": 56465.0937,
+          "0.50": 85489.1022,
+          "0.85": 105805.9082
+        }
+      },
+      {
+        "standby": 9,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 72.0,
+        "expected_stage2_cost_usd": 55596.9343,
+        "stage2_cvar95_usd": 113285.2859,
+        "full_objectives_usd": {
+          "0.00": 55668.9343,
+          "0.50": 84513.1101,
+          "0.85": 104704.0331
+        }
+      },
+      {
+        "standby": 10,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 80.0,
+        "expected_stage2_cost_usd": 54834.862,
+        "stage2_cvar95_usd": 112121.461,
+        "full_objectives_usd": {
+          "0.00": 54914.862,
+          "0.50": 83558.1615,
+          "0.85": 103608.4711
+        }
+      },
+      {
+        "standby": 11,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 88.0,
+        "expected_stage2_cost_usd": 54099.655,
+        "stage2_cvar95_usd": 110957.636,
+        "full_objectives_usd": {
+          "0.00": 54187.655,
+          "0.50": 82616.6455,
+          "0.85": 102516.9389
+        }
+      },
+      {
+        "standby": 12,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 96.0,
+        "expected_stage2_cost_usd": 53484.0453,
+        "stage2_cvar95_usd": 109793.8111,
+        "full_objectives_usd": {
+          "0.00": 53580.0453,
+          "0.50": 81734.9282,
+          "0.85": 101443.3463
+        }
+      },
+      {
+        "standby": 13,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 104.0,
+        "expected_stage2_cost_usd": 52961.0957,
+        "stage2_cvar95_usd": 108629.9862,
+        "full_objectives_usd": {
+          "0.00": 53065.0957,
+          "0.50": 80899.541,
+          "0.85": 100383.6527
+        }
+      },
+      {
+        "standby": 14,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 112.0,
+        "expected_stage2_cost_usd": 52489.1279,
+        "stage2_cvar95_usd": 107489.6679,
+        "full_objectives_usd": {
+          "0.00": 52601.1279,
+          "0.50": 80101.3979,
+          "0.85": 99351.5869
+        }
+      },
+      {
+        "standby": 15,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 120.0,
+        "expected_stage2_cost_usd": 52073.3986,
+        "stage2_cvar95_usd": 106351.5656,
+        "full_objectives_usd": {
+          "0.00": 52193.3986,
+          "0.50": 79332.4821,
+          "0.85": 98329.8405
+        }
+      },
+      {
+        "standby": 16,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 128.0,
+        "expected_stage2_cost_usd": 51746.8991,
+        "stage2_cvar95_usd": 105213.4633,
+        "full_objectives_usd": {
+          "0.00": 51874.8991,
+          "0.50": 78608.1812,
+          "0.85": 97321.4786
+        }
+      },
+      {
+        "standby": 17,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 136.0,
+        "expected_stage2_cost_usd": 51475.236,
+        "stage2_cvar95_usd": 104121.6269,
+        "full_objectives_usd": {
+          "0.00": 51611.236,
+          "0.50": 77934.4314,
+          "0.85": 96360.6682
+        }
+      },
+      {
+        "standby": 18,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 144.0,
+        "expected_stage2_cost_usd": 51326.6073,
+        "stage2_cvar95_usd": 103163.9477,
+        "full_objectives_usd": {
+          "0.00": 51470.6073,
+          "0.50": 77389.2775,
+          "0.85": 95532.3466
+        }
+      },
+      {
+        "standby": 19,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 152.0,
+        "expected_stage2_cost_usd": 51190.6199,
+        "stage2_cvar95_usd": 102207.8877,
+        "full_objectives_usd": {
+          "0.00": 51342.6199,
+          "0.50": 76851.2538,
+          "0.85": 94707.2975
+        }
+      },
+      {
+        "standby": 20,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 160.0,
+        "expected_stage2_cost_usd": 51084.7907,
+        "stage2_cvar95_usd": 101257.0928,
+        "full_objectives_usd": {
+          "0.00": 51244.7907,
+          "0.50": 76330.9417,
+          "0.85": 93891.2474
+        }
+      },
+      {
+        "standby": 21,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 168.0,
+        "expected_stage2_cost_usd": 50998.4991,
+        "stage2_cvar95_usd": 100306.2978,
+        "full_objectives_usd": {
+          "0.00": 51166.4991,
+          "0.50": 75820.3984,
+          "0.85": 93078.128
+        }
+      },
+      {
+        "standby": 22,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 176.0,
+        "expected_stage2_cost_usd": 50919.9051,
+        "stage2_cvar95_usd": 99373.2867,
+        "full_objectives_usd": {
+          "0.00": 51095.9051,
+          "0.50": 75322.5959,
+          "0.85": 92281.2795
+        }
+      },
+      {
+        "standby": 23,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 184.0,
+        "expected_stage2_cost_usd": 50850.3455,
+        "stage2_cvar95_usd": 98620.0096,
+        "full_objectives_usd": {
+          "0.00": 51034.3455,
+          "0.50": 74919.1775,
+          "0.85": 91638.5599
+        }
+      },
+      {
+        "standby": 24,
+        "feasible_under_default_ub": true,
+        "upfront_reservation_cost_usd": 192.0,
+        "expected_stage2_cost_usd": 50786.9671,
+        "stage2_cvar95_usd": 98096.0422,
+        "full_objectives_usd": {
+          "0.00": 50978.9671,
+          "0.50": 74633.5046,
+          "0.85": 91191.6809
+        }
+      },
+      {
+        "standby": 25,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 200.0,
+        "expected_stage2_cost_usd": 50746.3135,
+        "stage2_cvar95_usd": 97647.4572,
+        "full_objectives_usd": {
+          "0.00": 50946.3135,
+          "0.50": 74396.8854,
+          "0.85": 90812.2856
+        }
+      },
+      {
+        "standby": 26,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 208.0,
+        "expected_stage2_cost_usd": 50715.0329,
+        "stage2_cvar95_usd": 97235.6318,
+        "full_objectives_usd": {
+          "0.00": 50923.0329,
+          "0.50": 74183.3324,
+          "0.85": 90465.542
+        }
+      },
+      {
+        "standby": 27,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 216.0,
+        "expected_stage2_cost_usd": 50687.9194,
+        "stage2_cvar95_usd": 96873.8757,
+        "full_objectives_usd": {
+          "0.00": 50903.9194,
+          "0.50": 73996.8975,
+          "0.85": 90161.9822
+        }
+      },
+      {
+        "standby": 28,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 224.0,
+        "expected_stage2_cost_usd": 50667.683,
+        "stage2_cvar95_usd": 96591.7412,
+        "full_objectives_usd": {
+          "0.00": 50891.683,
+          "0.50": 73853.7121,
+          "0.85": 89927.1324
+        }
+      },
+      {
+        "standby": 29,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 232.0,
+        "expected_stage2_cost_usd": 50653.3343,
+        "stage2_cvar95_usd": 96396.3037,
+        "full_objectives_usd": {
+          "0.00": 50885.3343,
+          "0.50": 73756.819,
+          "0.85": 89766.8583
+        }
+      },
+      {
+        "standby": 30,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 240.0,
+        "expected_stage2_cost_usd": 50640.1243,
+        "stage2_cvar95_usd": 96205.5963,
+        "full_objectives_usd": {
+          "0.00": 50880.1243,
+          "0.50": 73662.8603,
+          "0.85": 89610.7755
+        }
+      },
+      {
+        "standby": 31,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 248.0,
+        "expected_stage2_cost_usd": 50628.5465,
+        "stage2_cvar95_usd": 96018.3751,
+        "full_objectives_usd": {
+          "0.00": 50876.5465,
+          "0.50": 73571.4608,
+          "0.85": 89457.9008
+        }
+      },
+      {
+        "standby": 32,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 256.0,
+        "expected_stage2_cost_usd": 50617.9785,
+        "stage2_cvar95_usd": 95836.4442,
+        "full_objectives_usd": {
+          "0.00": 50873.9785,
+          "0.50": 73483.2113,
+          "0.85": 89309.6743
+        }
+      },
+      {
+        "standby": 33,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 264.0,
+        "expected_stage2_cost_usd": 50608.7383,
+        "stage2_cvar95_usd": 95657.6858,
+        "full_objectives_usd": {
+          "0.00": 50872.7383,
+          "0.50": 73397.212,
+          "0.85": 89164.3437
+        }
+      },
+      {
+        "standby": 34,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 272.0,
+        "expected_stage2_cost_usd": 50599.498,
+        "stage2_cvar95_usd": 95478.9275,
+        "full_objectives_usd": {
+          "0.00": 50871.498,
+          "0.50": 73311.2128,
+          "0.85": 89019.0131
+        }
+      },
+      {
+        "standby": 35,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 280.0,
+        "expected_stage2_cost_usd": 50590.2956,
+        "stage2_cvar95_usd": 95300.3202,
+        "full_objectives_usd": {
+          "0.00": 50870.2956,
+          "0.50": 73225.3079,
+          "0.85": 88873.8165
+        }
+      },
+      {
+        "standby": 36,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 288.0,
+        "expected_stage2_cost_usd": 50581.21,
+        "stage2_cvar95_usd": 95122.1806,
+        "full_objectives_usd": {
+          "0.00": 50869.21,
+          "0.50": 73139.6953,
+          "0.85": 88729.035
+        }
+      },
+      {
+        "standby": 37,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 296.0,
+        "expected_stage2_cost_usd": 50572.1245,
+        "stage2_cvar95_usd": 94944.0409,
+        "full_objectives_usd": {
+          "0.00": 50868.1245,
+          "0.50": 73054.0827,
+          "0.85": 88584.2535
+        }
+      },
+      {
+        "standby": 38,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 304.0,
+        "expected_stage2_cost_usd": 50563.039,
+        "stage2_cvar95_usd": 94765.9013,
+        "full_objectives_usd": {
+          "0.00": 50867.039,
+          "0.50": 72968.4701,
+          "0.85": 88439.4719
+        }
+      },
+      {
+        "standby": 39,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 312.0,
+        "expected_stage2_cost_usd": 50554.1766,
+        "stage2_cvar95_usd": 94588.6544,
+        "full_objectives_usd": {
+          "0.00": 50866.1766,
+          "0.50": 72883.4155,
+          "0.85": 88295.4828
+        }
+      },
+      {
+        "standby": 40,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 320.0,
+        "expected_stage2_cost_usd": 50545.3143,
+        "stage2_cvar95_usd": 94411.4076,
+        "full_objectives_usd": {
+          "0.00": 50865.3143,
+          "0.50": 72798.3609,
+          "0.85": 88151.4936
+        }
+      },
+      {
+        "standby": 41,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 328.0,
+        "expected_stage2_cost_usd": 50536.4519,
+        "stage2_cvar95_usd": 94234.1608,
+        "full_objectives_usd": {
+          "0.00": 50864.4519,
+          "0.50": 72713.3064,
+          "0.85": 88007.5044
+        }
+      },
+      {
+        "standby": 42,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 336.0,
+        "expected_stage2_cost_usd": 50527.5896,
+        "stage2_cvar95_usd": 94056.9139,
+        "full_objectives_usd": {
+          "0.00": 50863.5896,
+          "0.50": 72628.2518,
+          "0.85": 87863.5153
+        }
+      },
+      {
+        "standby": 43,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 344.0,
+        "expected_stage2_cost_usd": 50526.9205,
+        "stage2_cvar95_usd": 94043.5315,
+        "full_objectives_usd": {
+          "0.00": 50870.9205,
+          "0.50": 72629.226,
+          "0.85": 87860.0399
+        }
+      },
+      {
+        "standby": 44,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 352.0,
+        "expected_stage2_cost_usd": 50526.9205,
+        "stage2_cvar95_usd": 94043.5315,
+        "full_objectives_usd": {
+          "0.00": 50878.9205,
+          "0.50": 72637.226,
+          "0.85": 87868.0399
+        }
+      },
+      {
+        "standby": 45,
+        "feasible_under_default_ub": false,
+        "upfront_reservation_cost_usd": 360.0,
+        "expected_stage2_cost_usd": 50526.9205,
+        "stage2_cvar95_usd": 94043.5315,
+        "full_objectives_usd": {
+          "0.00": 50886.9205,
+          "0.50": 72645.226,
+          "0.85": 87876.0399
+        }
+      }
+    ],
+    "standby_adjacent_deltas": [
+      {
+        "from_standby": 0,
+        "to_standby": 1,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -1069.315,
+        "delta_cvar95_stage2_usd": -1164.3372,
+        "delta_full_objectives_usd": {
+          "0.00": -1061.315,
+          "0.50": -1108.8261,
+          "0.85": -1142.0839
+        }
+      },
+      {
+        "from_standby": 1,
+        "to_standby": 2,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -1056.7529,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -1048.7529,
+          "0.50": -1102.2889,
+          "0.85": -1139.7641
+        }
+      },
+      {
+        "from_standby": 2,
+        "to_standby": 3,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -1051.0525,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -1043.0525,
+          "0.50": -1099.4387,
+          "0.85": -1138.909
+        }
+      },
+      {
+        "from_standby": 3,
+        "to_standby": 4,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -1040.6182,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -1032.6182,
+          "0.50": -1094.2216,
+          "0.85": -1137.3439
+        }
+      },
+      {
+        "from_standby": 4,
+        "to_standby": 5,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -989.079,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -981.079,
+          "0.50": -1068.4519,
+          "0.85": -1129.613
+        }
+      },
+      {
+        "from_standby": 5,
+        "to_standby": 6,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -948.0335,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -940.0335,
+          "0.50": -1047.9292,
+          "0.85": -1123.4562
+        }
+      },
+      {
+        "from_standby": 6,
+        "to_standby": 7,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -935.6162,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -927.6162,
+          "0.50": -1041.7206,
+          "0.85": -1121.5936
+        }
+      },
+      {
+        "from_standby": 7,
+        "to_standby": 8,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -882.9369,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -874.9369,
+          "0.50": -1015.3809,
+          "0.85": -1113.6917
+        }
+      },
+      {
+        "from_standby": 8,
+        "to_standby": 9,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -804.1594,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -796.1594,
+          "0.50": -975.9921,
+          "0.85": -1101.8751
+        }
+      },
+      {
+        "from_standby": 9,
+        "to_standby": 10,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -762.0723,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -754.0723,
+          "0.50": -954.9486,
+          "0.85": -1095.562
+        }
+      },
+      {
+        "from_standby": 10,
+        "to_standby": 11,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -735.207,
+        "delta_cvar95_stage2_usd": -1163.825,
+        "delta_full_objectives_usd": {
+          "0.00": -727.207,
+          "0.50": -941.516,
+          "0.85": -1091.5322
+        }
+      },
+      {
+        "from_standby": 11,
+        "to_standby": 12,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -615.6097,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -607.6097,
+          "0.50": -881.7173,
+          "0.85": -1073.5926
+        }
+      },
+      {
+        "from_standby": 12,
+        "to_standby": 13,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -522.9496,
+        "delta_cvar95_stage2_usd": -1163.8249,
+        "delta_full_objectives_usd": {
+          "0.00": -514.9496,
+          "0.50": -835.3872,
+          "0.85": -1059.6936
+        }
+      },
+      {
+        "from_standby": 13,
+        "to_standby": 14,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -471.9678,
+        "delta_cvar95_stage2_usd": -1140.3183,
+        "delta_full_objectives_usd": {
+          "0.00": -463.9678,
+          "0.50": -798.1431,
+          "0.85": -1032.0658
+        }
+      },
+      {
+        "from_standby": 14,
+        "to_standby": 15,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -415.7293,
+        "delta_cvar95_stage2_usd": -1138.1023,
+        "delta_full_objectives_usd": {
+          "0.00": -407.7293,
+          "0.50": -768.9158,
+          "0.85": -1021.7464
+        }
+      },
+      {
+        "from_standby": 15,
+        "to_standby": 16,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -326.4995,
+        "delta_cvar95_stage2_usd": -1138.1023,
+        "delta_full_objectives_usd": {
+          "0.00": -318.4995,
+          "0.50": -724.3009,
+          "0.85": -1008.3619
+        }
+      },
+      {
+        "from_standby": 16,
+        "to_standby": 17,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -271.6631,
+        "delta_cvar95_stage2_usd": -1091.8364,
+        "delta_full_objectives_usd": {
+          "0.00": -263.6631,
+          "0.50": -673.7498,
+          "0.85": -960.8104
+        }
+      },
+      {
+        "from_standby": 17,
+        "to_standby": 18,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -148.6287,
+        "delta_cvar95_stage2_usd": -957.6792,
+        "delta_full_objectives_usd": {
+          "0.00": -140.6287,
+          "0.50": -545.1539,
+          "0.85": -828.3216
+        }
+      },
+      {
+        "from_standby": 18,
+        "to_standby": 19,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -135.9874,
+        "delta_cvar95_stage2_usd": -956.06,
+        "delta_full_objectives_usd": {
+          "0.00": -127.9874,
+          "0.50": -538.0237,
+          "0.85": -825.0491
+        }
+      },
+      {
+        "from_standby": 19,
+        "to_standby": 20,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -105.8292,
+        "delta_cvar95_stage2_usd": -950.7949,
+        "delta_full_objectives_usd": {
+          "0.00": -97.8292,
+          "0.50": -520.3121,
+          "0.85": -816.0501
+        }
+      },
+      {
+        "from_standby": 20,
+        "to_standby": 21,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -86.2916,
+        "delta_cvar95_stage2_usd": -950.795,
+        "delta_full_objectives_usd": {
+          "0.00": -78.2916,
+          "0.50": -510.5433,
+          "0.85": -813.1194
+        }
+      },
+      {
+        "from_standby": 21,
+        "to_standby": 22,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -78.594,
+        "delta_cvar95_stage2_usd": -933.0111,
+        "delta_full_objectives_usd": {
+          "0.00": -70.594,
+          "0.50": -497.8025,
+          "0.85": -796.8485
+        }
+      },
+      {
+        "from_standby": 22,
+        "to_standby": 23,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -69.5596,
+        "delta_cvar95_stage2_usd": -753.2771,
+        "delta_full_objectives_usd": {
+          "0.00": -61.5596,
+          "0.50": -403.4184,
+          "0.85": -642.7196
+        }
+      },
+      {
+        "from_standby": 23,
+        "to_standby": 24,
+        "feasible_under_default_ub": true,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -63.3784,
+        "delta_cvar95_stage2_usd": -523.9674,
+        "delta_full_objectives_usd": {
+          "0.00": -55.3784,
+          "0.50": -285.6729,
+          "0.85": -446.879
+        }
+      },
+      {
+        "from_standby": 24,
+        "to_standby": 25,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -40.6536,
+        "delta_cvar95_stage2_usd": -448.585,
+        "delta_full_objectives_usd": {
+          "0.00": -32.6536,
+          "0.50": -236.6192,
+          "0.85": -379.3953
+        }
+      },
+      {
+        "from_standby": 25,
+        "to_standby": 26,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -31.2806,
+        "delta_cvar95_stage2_usd": -411.8254,
+        "delta_full_objectives_usd": {
+          "0.00": -23.2806,
+          "0.50": -213.553,
+          "0.85": -346.7436
+        }
+      },
+      {
+        "from_standby": 26,
+        "to_standby": 27,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -27.1135,
+        "delta_cvar95_stage2_usd": -361.7561,
+        "delta_full_objectives_usd": {
+          "0.00": -19.1135,
+          "0.50": -186.4349,
+          "0.85": -303.5598
+        }
+      },
+      {
+        "from_standby": 27,
+        "to_standby": 28,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -20.2364,
+        "delta_cvar95_stage2_usd": -282.1345,
+        "delta_full_objectives_usd": {
+          "0.00": -12.2364,
+          "0.50": -143.1854,
+          "0.85": -234.8498
+        }
+      },
+      {
+        "from_standby": 28,
+        "to_standby": 29,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -14.3487,
+        "delta_cvar95_stage2_usd": -195.4375,
+        "delta_full_objectives_usd": {
+          "0.00": -6.3487,
+          "0.50": -96.8931,
+          "0.85": -160.2741
+        }
+      },
+      {
+        "from_standby": 29,
+        "to_standby": 30,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -13.21,
+        "delta_cvar95_stage2_usd": -190.7074,
+        "delta_full_objectives_usd": {
+          "0.00": -5.21,
+          "0.50": -93.9587,
+          "0.85": -156.0828
+        }
+      },
+      {
+        "from_standby": 30,
+        "to_standby": 31,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -11.5778,
+        "delta_cvar95_stage2_usd": -187.2212,
+        "delta_full_objectives_usd": {
+          "0.00": -3.5778,
+          "0.50": -91.3995,
+          "0.85": -152.8747
+        }
+      },
+      {
+        "from_standby": 31,
+        "to_standby": 32,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -10.568,
+        "delta_cvar95_stage2_usd": -181.9309,
+        "delta_full_objectives_usd": {
+          "0.00": -2.568,
+          "0.50": -88.2495,
+          "0.85": -148.2265
+        }
+      },
+      {
+        "from_standby": 32,
+        "to_standby": 33,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.2402,
+        "delta_cvar95_stage2_usd": -178.7584,
+        "delta_full_objectives_usd": {
+          "0.00": -1.2402,
+          "0.50": -85.9993,
+          "0.85": -145.3306
+        }
+      },
+      {
+        "from_standby": 33,
+        "to_standby": 34,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.2403,
+        "delta_cvar95_stage2_usd": -178.7583,
+        "delta_full_objectives_usd": {
+          "0.00": -1.2403,
+          "0.50": -85.9992,
+          "0.85": -145.3306
+        }
+      },
+      {
+        "from_standby": 34,
+        "to_standby": 35,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.2024,
+        "delta_cvar95_stage2_usd": -178.6073,
+        "delta_full_objectives_usd": {
+          "0.00": -1.2024,
+          "0.50": -85.9049,
+          "0.85": -145.1966
+        }
+      },
+      {
+        "from_standby": 35,
+        "to_standby": 36,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.0856,
+        "delta_cvar95_stage2_usd": -178.1396,
+        "delta_full_objectives_usd": {
+          "0.00": -1.0856,
+          "0.50": -85.6126,
+          "0.85": -144.7815
+        }
+      },
+      {
+        "from_standby": 36,
+        "to_standby": 37,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.0855,
+        "delta_cvar95_stage2_usd": -178.1397,
+        "delta_full_objectives_usd": {
+          "0.00": -1.0855,
+          "0.50": -85.6126,
+          "0.85": -144.7815
+        }
+      },
+      {
+        "from_standby": 37,
+        "to_standby": 38,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -9.0855,
+        "delta_cvar95_stage2_usd": -178.1396,
+        "delta_full_objectives_usd": {
+          "0.00": -1.0855,
+          "0.50": -85.6126,
+          "0.85": -144.7816
+        }
+      },
+      {
+        "from_standby": 38,
+        "to_standby": 39,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -8.8624,
+        "delta_cvar95_stage2_usd": -177.2469,
+        "delta_full_objectives_usd": {
+          "0.00": -0.8624,
+          "0.50": -85.0546,
+          "0.85": -143.9891
+        }
+      },
+      {
+        "from_standby": 39,
+        "to_standby": 40,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -8.8623,
+        "delta_cvar95_stage2_usd": -177.2468,
+        "delta_full_objectives_usd": {
+          "0.00": -0.8623,
+          "0.50": -85.0546,
+          "0.85": -143.9892
+        }
+      },
+      {
+        "from_standby": 40,
+        "to_standby": 41,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -8.8624,
+        "delta_cvar95_stage2_usd": -177.2468,
+        "delta_full_objectives_usd": {
+          "0.00": -0.8624,
+          "0.50": -85.0545,
+          "0.85": -143.9892
+        }
+      },
+      {
+        "from_standby": 41,
+        "to_standby": 42,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -8.8623,
+        "delta_cvar95_stage2_usd": -177.2469,
+        "delta_full_objectives_usd": {
+          "0.00": -0.8623,
+          "0.50": -85.0546,
+          "0.85": -143.9891
+        }
+      },
+      {
+        "from_standby": 42,
+        "to_standby": 43,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": -0.6691,
+        "delta_cvar95_stage2_usd": -13.3824,
+        "delta_full_objectives_usd": {
+          "0.00": 7.3309,
+          "0.50": 0.9742,
+          "0.85": -3.4754
+        }
+      },
+      {
+        "from_standby": 43,
+        "to_standby": 44,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 8.0,
+          "0.50": 8.0,
+          "0.85": 8.0
+        }
+      },
+      {
+        "from_standby": 44,
+        "to_standby": 45,
+        "feasible_under_default_ub": false,
+        "delta_fee_usd": 8.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 8.0,
+          "0.50": 8.0,
+          "0.85": 8.0
+        }
+      }
+    ],
+    "corner_x24_detail": {
+      "buffers": {
+        "standby": 24,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      },
+      "upfront_reservation_cost_usd": 192.0,
+      "expected_stage2_cost_usd": 50786.9671,
+      "stage2_cvar95_usd": 98096.0422,
+      "full_objectives_usd": {
+        "0.00": 50978.9671,
+        "0.50": 74633.5046,
+        "0.85": 91191.6809
+      },
+      "milp_objectives_usd": {
+        "0.00": 28439.2311,
+        "0.50": 63363.6366,
+        "0.85": 87810.7205
+      },
+      "top_scenarios": [
+        {
+          "scenario_idx": 63,
+          "day": "2017-03-07",
+          "regime": "demand_surge_tail",
+          "n_small": 9,
+          "n_large": 100,
+          "base_buying_usd": 11265.4,
+          "recourse_cost_usd": 156540.5588523782,
+          "stage2_loss_usd": 167805.9588523782,
+          "used_actions": {
+            "yAl": 27.0,
+            "yBl": 0.228,
+            "yDs": 2.228,
+            "yDl": 7.772,
+            "us": 6.772,
+            "ul": 65.0
+          },
+          "duals": {
+            "cap_A": -1170.9989,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -674.9273,
+            "cap_D": -144.8398,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -0.8362,
+            "sup": -949.3742,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 0.0,
+            "cap_B": 3.772,
+            "cap_Cu": 3.0,
+            "cap_Cr": 0.0,
+            "cap_D": 0.0,
+            "cap_Fu_slots": 2.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 1750.0,
+            "budget": 0.0,
+            "sup": 0.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.58,
+            "cbm_l": 3.874,
+            "cw_l": 1030.4,
+            "buy_s": 119.1,
+            "buy_l": 657.5,
+            "unf_s": 338.875,
+            "unf_l": 1951.545,
+            "slad_s": 22.64,
+            "slaa_s": 15.09,
+            "slab_s": 0.0,
+            "slad_l": 111.245,
+            "slaa_l": 74.1625,
+            "slab_l": 0.0,
+            "cAs": 16.74,
+            "cAl": 26.622,
+            "cBs": 49.36,
+            "cBl": 187.708,
+            "cCs_r": 80.24,
+            "cCl_r": 337.172,
+            "cCs_u": 200.6,
+            "cCl_u": 842.93,
+            "cDs": 28.48,
+            "cDl": 48.244,
+            "cF_r": 1610.365,
+            "cF_u": 3040.045
+          }
+        },
+        {
+          "scenario_idx": 59,
+          "day": "2017-01-18",
+          "regime": "nominal",
+          "n_small": 4,
+          "n_large": 33,
+          "base_buying_usd": 25588.35,
+          "recourse_cost_usd": 44294.62997722066,
+          "stage2_loss_usd": 69882.97997722066,
+          "used_actions": {
+            "yAl": 30.0,
+            "yDs": 2.0853,
+            "yDl": 3.0,
+            "us": 1.9147
+          },
+          "duals": {
+            "cap_A": -174.7888,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -0.0,
+            "cap_D": -0.0,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -3.893,
+            "sup": -0.0,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 0.0,
+            "cap_B": 8.0,
+            "cap_Cu": 6.0,
+            "cap_Cr": 0.0,
+            "cap_D": 14.9147,
+            "cap_Fu_slots": 4.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 3500.0,
+            "budget": 0.0,
+            "sup": 5.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.5635,
+            "cbm_l": 5.702,
+            "cw_l": 1397.06,
+            "buy_s": 176.1525,
+            "buy_l": 1160.68,
+            "unf_s": 349.1439,
+            "unf_l": 2278.1288,
+            "slad_s": 34.124,
+            "slaa_s": 22.747,
+            "slab_s": 0.0,
+            "slad_l": 150.0,
+            "slaa_l": 107.84,
+            "slab_l": 0.0,
+            "cAs": 16.6905,
+            "cAl": 32.106,
+            "cBs": 48.667,
+            "cBl": 264.484,
+            "cCs_r": 78.953,
+            "cCl_r": 479.756,
+            "cCs_u": 78.953,
+            "cCl_u": 479.756,
+            "cDs": 28.381,
+            "cDl": 59.212,
+            "cF_r": 2062.255,
+            "cF_u": 2062.255
+          }
+        },
+        {
+          "scenario_idx": 41,
+          "day": "2016-08-20",
+          "regime": "nominal",
+          "n_small": 1,
+          "n_large": 31,
+          "base_buying_usd": 26123.05,
+          "recourse_cost_usd": 37679.24,
+          "stage2_loss_usd": 63802.28999999999,
+          "used_actions": {
+            "yAl": 30.0,
+            "yBs": 1.0,
+            "yDl": 1.0
+          },
+          "duals": {
+            "cap_A": -55.84,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -0.0,
+            "cap_D": -0.0,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -0.0,
+            "sup": -0.0,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 0.0,
+            "cap_B": 7.0,
+            "cap_Cu": 6.0,
+            "cap_Cr": 0.0,
+            "cap_D": 19.0,
+            "cap_Fu_slots": 4.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 3500.0,
+            "budget": 168.76,
+            "sup": 6.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.58,
+            "cbm_l": 5.28,
+            "cw_l": 1355.2,
+            "buy_s": 146.5,
+            "buy_l": 1056.5,
+            "unf_s": 229.75,
+            "unf_l": 2379.74,
+            "slad_s": 27.57,
+            "slaa_s": 18.38,
+            "slab_s": 0.0,
+            "slad_l": 150.0,
+            "slaa_l": 120.0,
+            "slab_l": 0.0,
+            "cAs": 16.74,
+            "cAl": 30.84,
+            "cBs": 49.36,
+            "cBl": 246.76,
+            "cCs_r": 80.24,
+            "cCl_r": 446.84,
+            "cCs_u": 80.24,
+            "cCl_u": 446.84,
+            "cDs": 28.48,
+            "cDl": 56.68,
+            "cF_r": 2031.695,
+            "cF_u": 2031.695
+          }
+        },
+        {
+          "scenario_idx": 62,
+          "day": "2015-07-14",
+          "regime": "nominal",
+          "n_small": 6,
+          "n_large": 38,
+          "base_buying_usd": 24118.1,
+          "recourse_cost_usd": 37962.43046143007,
+          "stage2_loss_usd": 62080.53046143007,
+          "used_actions": {
+            "yAl": 30.0,
+            "yDs": 1.2128,
+            "yDl": 8.0,
+            "us": 4.7872
+          },
+          "duals": {
+            "cap_A": -169.2206,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -0.0,
+            "cap_D": -0.0,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -4.7542,
+            "sup": -0.0,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 0.0,
+            "cap_B": 8.0,
+            "cap_Cu": 6.0,
+            "cap_Cr": 0.0,
+            "cap_D": 10.7872,
+            "cap_Fu_slots": 4.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 3500.0,
+            "budget": 0.0,
+            "sup": 0.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.565,
+            "cbm_l": 3.736,
+            "cw_l": 1054.85,
+            "buy_s": 143.875,
+            "buy_l": 815.62,
+            "unf_s": 333.8625,
+            "unf_l": 2436.1436,
+            "slad_s": 26.625,
+            "slaa_s": 17.75,
+            "slab_s": 0.0,
+            "slad_l": 141.5625,
+            "slaa_l": 94.3775,
+            "slab_l": 0.0,
+            "cAs": 16.695,
+            "cAl": 26.208,
+            "cBs": 48.73,
+            "cBl": 181.912,
+            "cCs_r": 79.07,
+            "cCl_r": 326.408,
+            "cCs_u": 79.07,
+            "cCl_u": 326.408,
+            "cDs": 28.39,
+            "cDl": 47.416,
+            "cF_r": 1584.4435,
+            "cF_u": 1584.4435
+          }
+        },
+        {
+          "scenario_idx": 23,
+          "day": "2015-09-03",
+          "regime": "nominal",
+          "n_small": 4,
+          "n_large": 25,
+          "base_buying_usd": 26800.25,
+          "recourse_cost_usd": 32063.012000000002,
+          "stage2_loss_usd": 58863.262,
+          "used_actions": {
+            "yAs": 4.0,
+            "yAl": 25.0
+          },
+          "duals": {
+            "cap_A": -0.0,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -0.0,
+            "cap_D": -0.0,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -0.0,
+            "sup": -0.0,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 1.0,
+            "cap_B": 8.0,
+            "cap_Cu": 6.0,
+            "cap_Cr": 0.0,
+            "cap_D": 20.0,
+            "cap_Fu_slots": 4.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 3500.0,
+            "budget": 376.338,
+            "sup": 8.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.8635,
+            "cbm_l": 5.044,
+            "cw_l": 1225.44,
+            "buy_s": 250.635,
+            "buy_l": 1074.96,
+            "unf_s": 495.9338,
+            "unf_l": 2354.7056,
+            "slad_s": 47.649,
+            "slaa_s": 31.765,
+            "slab_s": 0.0,
+            "slad_l": 150.0,
+            "slaa_l": 129.43,
+            "slab_l": 0.0,
+            "cAs": 17.5905,
+            "cAl": 30.132,
+            "cBs": 61.267,
+            "cBl": 236.848,
+            "cCs_r": 102.353,
+            "cCl_r": 428.432,
+            "cCs_u": 102.353,
+            "cCl_u": 428.432,
+            "cDs": 30.181,
+            "cDl": 55.264,
+            "cF_r": 1783.332,
+            "cF_u": 1783.332
+          }
+        },
+        {
+          "scenario_idx": 40,
+          "day": "2016-04-12",
+          "regime": "nominal",
+          "n_small": 7,
+          "n_large": 25,
+          "base_buying_usd": 25623.3,
+          "recourse_cost_usd": 32591.195999999996,
+          "stage2_loss_usd": 58214.496,
+          "used_actions": {
+            "yAs": 5.0,
+            "yAl": 25.0,
+            "yBs": 2.0
+          },
+          "duals": {
+            "cap_A": -12.848,
+            "cap_B": -0.0,
+            "cap_Cu": -0.0,
+            "cap_Cr": -0.0,
+            "cap_D": -0.0,
+            "cap_Fu_slots": -0.0,
+            "cap_Fr_slots": -0.0,
+            "cap_Fr_kg": -0.0,
+            "cap_Fu_kg": -0.0,
+            "budget": -0.0,
+            "sup": -0.0,
+            "mgr": -0.0
+          },
+          "slacks": {
+            "cap_A": 0.0,
+            "cap_B": 6.0,
+            "cap_Cu": 6.0,
+            "cap_Cr": 0.0,
+            "cap_D": 20.0,
+            "cap_Fu_slots": 4.0,
+            "cap_Fr_slots": 0.0,
+            "cap_Fr_kg": 0.0,
+            "cap_Fu_kg": 3500.0,
+            "budget": 206.674,
+            "sup": 6.0,
+            "mgr": 4.0
+          },
+          "action_costs": {
+            "cbm_s": 0.574,
+            "cbm_l": 5.82,
+            "cw_l": 1364.56,
+            "buy_s": 160.99,
+            "buy_l": 1096.38,
+            "unf_s": 313.7519,
+            "unf_l": 2567.8883,
+            "slad_s": 29.31,
+            "slaa_s": 19.538,
+            "slab_s": 0.0,
+            "slad_l": 150.0,
+            "slaa_l": 118.55,
+            "slab_l": 0.0,
+            "cAs": 16.722,
+            "cAl": 32.46,
+            "cBs": 49.108,
+            "cBl": 269.44,
+            "cCs_r": 79.772,
+            "cCl_r": 488.96,
+            "cCs_u": 79.772,
+            "cCl_u": 488.96,
+            "cDs": 28.444,
+            "cDl": 59.92,
+            "cF_r": 2031.065,
+            "cF_u": 2031.065
+          }
+        }
+      ],
+      "cap_B_nonzero_dual_scenarios": 0,
+      "cap_Cr_nonzero_dual_scenarios": 1,
+      "cap_Fr_slots_nonzero_dual_scenarios": 0,
+      "cap_A_binding_scenarios": 37,
+      "budget_binding_scenarios": 8
+    },
+    "non_standby_perturbations_from_x24": [
+      {
+        "label": "alt=1",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 1,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 18.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 18.0,
+          "0.50": 18.0,
+          "0.85": 18.0
+        }
+      },
+      {
+        "label": "alt=4",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 4,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 72.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 72.0,
+          "0.50": 72.0,
+          "0.85": 72.0
+        }
+      },
+      {
+        "label": "alt=8",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 8,
+          "spot": 0,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 144.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 144.0,
+          "0.50": 144.0,
+          "0.85": 144.0
+        }
+      },
+      {
+        "label": "spot=0.113574 (LP fractional optimum)",
+        "integer_feasible": false,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0.113574,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 3.6344,
+        "delta_expected_stage2_usd": -1.1978,
+        "delta_cvar95_stage2_usd": -23.9545,
+        "delta_full_objectives_usd": {
+          "0.00": 2.4366,
+          "0.50": -8.9417,
+          "0.85": -16.9066
+        }
+      },
+      {
+        "label": "spot=1",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 1,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 32.0,
+        "delta_expected_stage2_usd": -1.1978,
+        "delta_cvar95_stage2_usd": -23.9545,
+        "delta_full_objectives_usd": {
+          "0.00": 30.8022,
+          "0.50": 19.4239,
+          "0.85": 11.4591
+        }
+      },
+      {
+        "label": "spot=2",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 2,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 64.0,
+        "delta_expected_stage2_usd": -1.1978,
+        "delta_cvar95_stage2_usd": -23.9545,
+        "delta_full_objectives_usd": {
+          "0.00": 62.8022,
+          "0.50": 51.4239,
+          "0.85": 43.4591
+        }
+      },
+      {
+        "label": "spot=6",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 6,
+          "air_slots": 0,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 192.0,
+        "delta_expected_stage2_usd": -1.1978,
+        "delta_cvar95_stage2_usd": -23.9545,
+        "delta_full_objectives_usd": {
+          "0.00": 190.8022,
+          "0.50": 179.4239,
+          "0.85": 171.4591
+        }
+      },
+      {
+        "label": "air_slots=1, air_kg=0",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 1,
+          "air_kg": 0.0
+        },
+        "delta_fee_usd": 95.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 95.0,
+          "0.50": 95.0,
+          "0.85": 95.0
+        }
+      },
+      {
+        "label": "air_slots=1, air_kg=450",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 1,
+          "air_kg": 450.0
+        },
+        "delta_fee_usd": 252.5,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 252.5,
+          "0.50": 252.5,
+          "0.85": 252.5
+        }
+      },
+      {
+        "label": "air_slots=3, air_kg=1200",
+        "integer_feasible": true,
+        "buffers": {
+          "standby": 24,
+          "alt": 0,
+          "spot": 0,
+          "air_slots": 3,
+          "air_kg": 1200.0
+        },
+        "delta_fee_usd": 705.0,
+        "delta_expected_stage2_usd": 0.0,
+        "delta_cvar95_stage2_usd": 0.0,
+        "delta_full_objectives_usd": {
+          "0.00": 705.0,
+          "0.50": 705.0,
+          "0.85": 705.0
+        }
+      }
+    ]
+  },
+  "controlled_counterfactuals": {
+    "note": "Diagnostic Stage-1 MILP counterfactuals only; NOT used to retune model parameters or alter the locked isolated selection (alpha=0.0, standby=24).",
+    "cf1_relax_standby_ub_to_100": {
+      "analytical_alpha_threshold_42_to_43": 0.576632,
+      "rows": [
+        {
+          "alpha": 0.0,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 42,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 28323.8537,
+          "default_mip1e4_buffers": {
+            "standby": 42,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 28323.8537,
+          "default_mip_suboptimality_usd": 0.0
+        },
+        {
+          "alpha": 0.25,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 42,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 44841.1187,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 44845.2713,
+          "default_mip_suboptimality_usd": 4.1526
+        },
+        {
+          "alpha": 0.5,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 42,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 61358.3838,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 61359.358,
+          "default_mip_suboptimality_usd": 0.9742
+        },
+        {
+          "alpha": 0.57,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 42,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 65983.218,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 65983.3023,
+          "default_mip_suboptimality_usd": 0.0843
+        },
+        {
+          "alpha": 0.58,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 66643.8658,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 66643.8658,
+          "default_mip_suboptimality_usd": 0.0
+        },
+        {
+          "alpha": 0.85,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 84479.0795,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 84479.0795,
+          "default_mip_suboptimality_usd": 0.0
+        },
+        {
+          "alpha": 1.0,
+          "lp_standby": 42.075501,
+          "exact_mip0_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "exact_mip0_objective_usd": 94387.5315,
+          "default_mip1e4_buffers": {
+            "standby": 43,
+            "alt": 0,
+            "spot": 0,
+            "air_slots": 0,
+            "air_kg": 0.0
+          },
+          "default_mip1e4_objective_usd": 94387.5315,
+          "default_mip_suboptimality_usd": 0.0
+        }
+      ]
+    },
+    "cf2_standby_reservation_fee_sweep": {
+      "exact_c_standby_thresholds_to_leave_24_usd": {
+        "0.00": 63.3784,
+        "0.50": 293.6729,
+        "0.85": 454.879
+      },
+      "rows": [
+        {
+          "c_standby_usd": 8.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 63.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 64.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 23,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 100.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 20,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 200.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 17,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 300.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 16,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 23,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 400.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 15,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 23,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "c_standby_usd": 600.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 12,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 17,
+              "alt": 0,
+              "spot": 1,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 23,
+              "alt": 0,
+              "spot": 1,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "cf3_daily_remediation_budget_sweep": {
+      "rows": [
+        {
+          "daily_budget_usd": 1200.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 1250.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 1,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 1300.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 1,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 1,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 1600.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 2,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 2,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 2000.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 3,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 3,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 3000.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 4,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 4,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "daily_budget_usd": 5000.0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 3,
+              "spot": 4,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 3,
+              "spot": 4,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "cf4_sailing_cancellation_in_ensemble": {
+      "rows": [
+        {
+          "label": "baseline_0_cancelled",
+          "n_cancelled_scenarios": 0,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "label": "tail_1_cancelled (idx 63)",
+          "n_cancelled_scenarios": 1,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 2,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 3,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "label": "top_4_cancelled (idx 60..63)",
+          "n_cancelled_scenarios": 4,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 2,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 19,
+              "alt": 0,
+              "spot": 3,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        },
+        {
+          "label": "every_3rd_cancelled (22/64, stride=3)",
+          "n_cancelled_scenarios": 22,
+          "by_alpha": {
+            "0.00": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 0,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.50": {
+              "standby": 24,
+              "alt": 0,
+              "spot": 2,
+              "air_slots": 0,
+              "air_kg": 0.0
+            },
+            "0.85": {
+              "standby": 20,
+              "alt": 0,
+              "spot": 3,
+              "air_slots": 0,
+              "air_kg": 0.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "frozen_legacy_comparison": {
+    "frozen_path": "docs/audit/cvar_stress.json",
+    "frozen_sha256": "f8974e8e67068afeab3352dfebc88c1fe5b5281cdf0abf33521f2af8ab6591f3",
+    "matches_95a77d0_sha256": true,
+    "legacy_test_panel_bookings": {
+      "risk_neutral_expected": {
+        "standby": 23,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      },
+      "cvar95_balanced": {
+        "standby": 24,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      },
+      "cvar95_conservative": {
+        "standby": 24,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      }
+    },
+    "note": "Legacy 95a77d0 leaked test panel had lower median exceptions (~26 vs isolated train median 30.5), so alpha=0.0 stopped at standby=23 while alpha=0.50/0.85 hit standby=24; isolated train panel raises median exceptions above base_wait+24=30 and pushes alpha=0.0 into the same upper bound standby=24."
+  }
+}
