@@ -18,6 +18,7 @@ Key guardrails:
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import time
 from datetime import UTC, datetime
@@ -144,7 +145,9 @@ def _build_option_matrix(
     """
     predictor = get_predictor()
     schedule_map = load_scheduled_days_map(settings.artifacts_path)
-    tier_cost_map = {opt["shipping_mode"]: float(opt["base_upgrade_cost_usd"]) for opt in shipping_options}
+    tier_cost_map = {
+        opt["shipping_mode"]: float(opt["base_upgrade_cost_usd"]) for opt in shipping_options
+    }
 
     eval_records: list[dict[str, Any]] = []
     meta_index: list[tuple[int, str, float]] = []
@@ -161,11 +164,13 @@ def _build_option_matrix(
             if is_upgrade and cutoff_hours is not None and order_hour > cutoff_hours.get(mode, 23):
                 cutoff_blocked += 1
                 continue
-            upgrade_cost = 0.0 if not is_upgrade else max(1.0, round(tier_cost_map[mode] - cur_base_cost, 2))
+            upgrade_cost = round(tier_cost_map[mode] - cur_base_cost, 2)
+            if is_upgrade and (not math.isfinite(upgrade_cost) or upgrade_cost <= 0):
+                raise ValueError("Tier prices must strictly increase in cents")
             rec = dict(order)
             rec[PRIMARY_ACTIONABLE_FEATURE] = mode
             rec[DERIVED_ACTIONABLE_FEATURE] = (
-                int(order[DERIVED_ACTIONABLE_FEATURE]) if not is_upgrade else schedule_map[mode]
+                order[DERIVED_ACTIONABLE_FEATURE] if not is_upgrade else schedule_map[mode]
             )
             eval_records.append(rec)
             meta_index.append((i, mode, upgrade_cost))
@@ -206,7 +211,7 @@ def _summarize_plan(
     chosen_modes: list[str],
     baseline_total_loss: float,
 ) -> dict[str, Any]:
-    total_loss = 0.0
+    total_loss = 0
     total_upgrade_cost = 0.0
     upgraded_count = 0
     tier_usage = {m: 0 for m in SHIPPING_MODE_TIERS}
@@ -214,7 +219,7 @@ def _summarize_plan(
 
     for entry, mode in zip(per_order, chosen_modes, strict=True):
         opt = entry["options"][mode]
-        total_loss += opt["expected_loss_usd"]
+        total_loss += opt["expected_loss_cents"]
         total_upgrade_cost += opt["upgrade_cost_usd"]
         if opt["is_upgrade"]:
             upgraded_count += 1
@@ -222,9 +227,18 @@ def _summarize_plan(
             market_upgrade_usage[mkt] = market_upgrade_usage.get(mkt, 0) + 1
         tier_usage[mode] += 1
 
+    total_loss /= COST_SCALE
     savings = baseline_total_loss - total_loss
     return {
         "strategy": name,
+        "mean_late_probability": round(
+            sum(
+                e["options"][m]["calibrated_prob"]
+                for e, m in zip(per_order, chosen_modes, strict=True)
+            )
+            / len(per_order),
+            6,
+        ),
         "total_expected_loss_usd": round(total_loss, 2),
         "total_upgrade_cost_usd": round(total_upgrade_cost, 2),
         "expected_savings_usd": round(savings, 2),
@@ -235,11 +249,15 @@ def _summarize_plan(
     }
 
 
+def _limit(cap, market):
+    return cap[market] if isinstance(cap, dict) else cap
+
+
 def _solve_bang_for_buck_greedy(
     per_order: list[dict[str, Any]],
     capacities: dict[str, int],
     total_budget: float,
-    market_express_cap: int | None = None,
+    market_express_cap: int | dict[str, int] | None = None,
 ) -> list[str]:
     """Strong baseline: rank strictly positive-cost upgrades by delta_expected_penalty / upgrade_cost.
 
@@ -255,33 +273,32 @@ def _solve_bang_for_buck_greedy(
     candidates: list[tuple[float, float, int, str, float]] = []
     for i, entry in enumerate(per_order):
         base_opt = entry["options"][entry["current_mode"]]
-        base_loss = base_opt["expected_loss_usd"]
+        base_loss = base_opt["expected_loss_cents"]
         for mode, opt in entry["options"].items():
-            cost = opt["upgrade_cost_usd"]
+            cost = opt["upgrade_cost_cents"]
             if not opt["is_upgrade"] or cost <= 0.0:
                 continue
-            net_savings = base_loss - opt["expected_loss_usd"]
+            net_savings = base_loss - opt["expected_loss_cents"]
             if net_savings <= 0.0:
                 continue
-            gross_penalty_reduction = (
-                base_opt["calibrated_prob"] - opt["calibrated_prob"]
-            ) * entry["penalty_usd"]
-            ratio = gross_penalty_reduction / cost
+            ratio = 1 + net_savings / cost
             candidates.append((ratio, net_savings, i, mode, cost))
 
     candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
 
-    rem_budget = total_budget
+    rem_budget = round(total_budget * COST_SCALE)
     upgraded: set[int] = set()
     for _ratio, _net, idx, mode, cost in candidates:
         if idx in upgraded:
             continue
-        if cost > rem_budget + 1e-9:
+        if cost > rem_budget:
             continue
         if usage[mode] + 1 > capacities[mode]:
             continue
         mkt = per_order[idx]["market"]
-        if market_express_cap is not None and market_usage.get(mkt, 0) + 1 > market_express_cap:
+        if market_express_cap is not None and market_usage.get(mkt, 0) + 1 > _limit(
+            market_express_cap, mkt
+        ):
             continue
         old_mode = chosen[idx]
         usage[old_mode] -= 1
@@ -298,7 +315,7 @@ def _solve_risk_first_greedy(
     per_order: list[dict[str, Any]],
     capacities: dict[str, int],
     total_budget: float,
-    market_express_cap: int | None = None,
+    market_express_cap: int | dict[str, int] | None = None,
 ) -> list[str]:
     """Naive baseline: process highest baseline-risk orders first, taking best net-saving upgrade."""
     chosen = [e["current_mode"] for e in per_order]
@@ -313,24 +330,26 @@ def _solve_risk_first_greedy(
         reverse=True,
     )
 
-    rem_budget = total_budget
+    rem_budget = round(total_budget * COST_SCALE)
     for idx in order_indices:
         entry = per_order[idx]
         mkt = entry["market"]
-        if market_express_cap is not None and market_usage.get(mkt, 0) >= market_express_cap:
+        if market_express_cap is not None and market_usage.get(mkt, 0) >= _limit(
+            market_express_cap, mkt
+        ):
             continue
         cur_mode = entry["current_mode"]
-        base_loss = entry["options"][cur_mode]["expected_loss_usd"]
+        base_loss = entry["options"][cur_mode]["expected_loss_cents"]
         best_mode = None
         best_savings = 0.0
         best_cost = 0.0
         for mode, opt in entry["options"].items():
             if not opt["is_upgrade"]:
                 continue
-            cost = opt["upgrade_cost_usd"]
-            if cost > rem_budget + 1e-9 or usage[mode] + 1 > capacities[mode]:
+            cost = opt["upgrade_cost_cents"]
+            if cost > rem_budget or usage[mode] + 1 > capacities[mode]:
                 continue
-            savings = base_loss - opt["expected_loss_usd"]
+            savings = base_loss - opt["expected_loss_cents"]
             if savings > best_savings:
                 best_savings = savings
                 best_mode = mode
@@ -357,13 +376,19 @@ def solve_batch_optimization(
     market_express_cap: int = DEFAULT_MARKET_EXPRESS_CAP,
 ) -> dict[str, Any]:
     """Solve multi-order shared-capacity & total-budget batch optimization with CP-SAT vs baselines."""
-    t0 = time.perf_counter()
+    if not math.isfinite(total_budget) or total_budget < 0 or not 0 <= penalty_multiplier <= 1:
+        raise ValueError("Invalid budget or penalty")
+    total_budget = round(total_budget * COST_SCALE) / COST_SCALE
     options_catalog = load_shipping_options()
     capacities = {o["shipping_mode"]: int(o["daily_capacity"]) for o in options_catalog}
     if capacity_overrides:
         for k, v in capacity_overrides.items():
             if k in capacities:
-                capacities[k] = max(0, int(v))
+                if int(v) != v or v < 0:
+                    raise ValueError("Capacity must be a non-negative integer")
+                capacities[k] = int(v)
+            else:
+                raise ValueError("Unknown capacity tier")
 
     batch_orders = (
         orders
@@ -377,6 +402,11 @@ def solve_batch_optimization(
     )
     eff_market_cap = max(0, int(market_express_cap)) if enable_operational_constraints else None
 
+    if not batch_orders or len({r["order_id"] for r in batch_orders}) != len(batch_orders):
+        raise ValueError("A non-empty batch with unique order IDs is required")
+    for row in batch_orders:
+        if not 0 <= float(row["Sales"]) <= 1e10 or row["order_hour"] not in range(24):
+            raise ValueError("Invalid sales or hour")
     per_order, cutoff_blocked = _build_option_matrix(
         batch_orders,
         options_catalog,
@@ -384,10 +414,34 @@ def solve_batch_optimization(
         cutoff_hours=cutoff_hours,
     )
 
+    return solve_options(
+        per_order,
+        capacities,
+        total_budget,
+        eff_market_cap,
+        penalty_multiplier,
+        cutoff_hours,
+        cutoff_blocked,
+        selection_strategy,
+    )
+
+
+def solve_options(
+    per_order,
+    capacities,
+    total_budget,
+    eff_market_cap,
+    penalty_multiplier,
+    cutoff_hours,
+    cutoff_blocked,
+    selection_strategy,
+):
+    """Solve the same option matrix with global or residual per-market limits."""
+    enable_operational_constraints = cutoff_hours is not None
     # Baseline (keep all orders on their current Shipping Mode)
     baseline_modes = [e["current_mode"] for e in per_order]
-    baseline_total_loss = sum(
-        e["options"][e["current_mode"]]["expected_loss_usd"] for e in per_order
+    baseline_total_loss = (
+        sum(e["options"][e["current_mode"]]["expected_loss_cents"] for e in per_order) / COST_SCALE
     )
     baseline_summary = _summarize_plan(
         "Baseline (No Upgrade)", per_order, baseline_modes, baseline_total_loss
@@ -398,6 +452,44 @@ def solve_batch_optimization(
     for m in baseline_modes:
         baseline_counts[m] += 1
 
+    def check(summary):
+        errors = [
+            f"{k}: {v} > {capacities[k]}"
+            for k, v in summary["tier_usage"].items()
+            if v > capacities[k]
+        ]
+        if summary["total_upgrade_cost_usd"] > total_budget:
+            errors.append("Budget exceeded")
+        if eff_market_cap is not None and any(
+            v > _limit(eff_market_cap, k) for k, v in summary["market_upgrade_usage"].items()
+        ):
+            errors.append("Regional cap exceeded")
+        summary.update(feasible=not errors, violations=errors)
+
+    check(baseline_summary)
+
+    def heuristic(fn, name):
+        start = time.perf_counter()
+        modes = fn(per_order, capacities, total_budget, eff_market_cap)
+        ms = round((time.perf_counter() - start) * 1000, 4)
+        plan = _summarize_plan(name, per_order, modes, baseline_total_loss)
+        check(plan)
+        plan.update(runtime_ms=ms, status="FEASIBLE" if plan["feasible"] else "NO_FEASIBLE_PLAN")
+        return modes, plan
+
+    bfb_modes, bfb_summary = heuristic(_solve_bang_for_buck_greedy, "Bang-for-Buck")
+    rf_modes, rf_summary = heuristic(_solve_risk_first_greedy, "Risk-First")
+    constraints = {
+        "total_budget_usd": total_budget,
+        "penalty_multiplier": penalty_multiplier,
+        "shared_capacities": capacities,
+        "operational_constraints_enabled": enable_operational_constraints,
+        "cutoff_hours": cutoff_hours,
+        "cutoff_blocked_candidates": cutoff_blocked,
+        "market_express_cap": eff_market_cap,
+        "constraint_families_count": 4 if enable_operational_constraints else 2,
+    }
+    t0 = time.perf_counter()
     # Build CP-SAT model
     model = cp_model.CpModel()
     x: dict[tuple[int, str], cp_model.IntVar] = {}
@@ -418,10 +510,7 @@ def solve_batch_optimization(
     # Shared total upgrade budget constraint (exact cents)
     budget_cents = round(max(0.0, total_budget) * COST_SCALE)
     model.Add(
-        sum(
-            per_order[i]["options"][m]["upgrade_cost_cents"] * var
-            for (i, m), var in x.items()
-        )
+        sum(per_order[i]["options"][m]["upgrade_cost_cents"] * var for (i, m), var in x.items())
         <= budget_cents
     )
 
@@ -437,55 +526,57 @@ def solve_batch_optimization(
                 if opt["is_upgrade"]
             ]
             if mkt_upgrade_vars:
-                model.Add(sum(mkt_upgrade_vars) <= eff_market_cap)
+                model.Add(sum(mkt_upgrade_vars) <= _limit(eff_market_cap, mkt))
 
     # Minimize total expected loss (exact cents)
     model.Minimize(
-        sum(
-            per_order[i]["options"][m]["expected_loss_cents"] * var
-            for (i, m), var in x.items()
-        )
+        sum(per_order[i]["options"][m]["expected_loss_cents"] * var for (i, m), var in x.items())
     )
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = 5.0
+    solver.parameters.num_search_workers = 1
+    solver.parameters.random_seed = 42
     cp_status = solver.Solve(model)
-    solve_ms = round((time.perf_counter() - t0) * 1000, 2)
+    solve_ms = round((time.perf_counter() - t0) * 1000, 4)
 
     if cp_status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        # Diagnose exact conflicting constraints
-        conflicts = []
-        for mode in SHIPPING_MODE_TIERS:
-            if baseline_counts[mode] > capacities[mode]:
-                conflicts.append(
-                    f"Tier '{mode}' baseline demand ({baseline_counts[mode]} orders) exceeds "
-                    f"shared daily capacity ({capacities[mode]}), and downgrades are prohibited."
-                )
-        if not conflicts:
-            conflicts.append(
-                "Combined shared tier capacities and total budget cannot satisfy all orders simultaneously."
+        status = solver.StatusName(cp_status)
+        conflicts = [
+            f"{m}: {n} booked vs {capacities[m]} slots. "
+            + (
+                "No higher tier. Add slots or defer orders."
+                if m == SHIPPING_MODE_TIERS[-1]
+                else f"At least {n - capacities[m]} must move."
             )
+            for m, n in baseline_counts.items()
+            if n > capacities[m]
+        ]
+        if cp_status == cp_model.INFEASIBLE:
+            locked = sum(len(e["options"]) == 1 for e in per_order)
+            conflicts.append(
+                f"{locked} orders have no eligible upgrade. Check cut-offs, tier slots, market limits and budget together."
+            )
+        else:
+            conflicts = [f"{status}: no solution returned. Infeasibility has not been established."]
         return {
-            "status": "INFEASIBLE",
+            "status": status,
             "estimate_type": "associational_counterfactual",
             "confounding_caveat": ASSOCIATIONAL_CAVEAT,
             "batch_size": len(per_order),
-            "constraints": {
-                "total_budget_usd": total_budget,
-                "penalty_multiplier": penalty_multiplier,
-                "shared_capacities": capacities,
-            },
+            "constraints": constraints,
             "conflict_diagnosis": conflicts,
             "baseline": baseline_summary,
             "cp_sat": None,
-            "bang_for_buck_greedy": None,
-            "risk_first_greedy": None,
-            "combinatorial_gain_vs_strong_greedy_usd": 0.0,
+            "bang_for_buck_greedy": bfb_summary,
+            "risk_first_greedy": rf_summary,
+            "combinatorial_gain_vs_strong_greedy_usd": None,
+            "combinatorial_gain_vs_naive_greedy_usd": None,
             "allocations": [],
             "solver_metadata": {
                 "engine": "Google OR-Tools CP-SAT",
                 "cost_scale": COST_SCALE,
-                "cp_sat_status": "INFEASIBLE",
+                "cp_sat_status": status,
                 "solve_time_ms": solve_ms,
             },
         }
@@ -494,26 +585,29 @@ def solve_batch_optimization(
         next(m for m in entry["options"] if solver.Value(x[(i, m)]) == 1)
         for i, entry in enumerate(per_order)
     ]
-    cp_summary = _summarize_plan("CP-SAT (Exact Optimal)", per_order, cp_modes, baseline_total_loss)
-
-    bfb_modes = _solve_bang_for_buck_greedy(
-        per_order, capacities, total_budget, market_express_cap=eff_market_cap
-    )
-    bfb_summary = _summarize_plan(
-        "Bang-for-Buck Greedy (Strong Baseline)", per_order, bfb_modes, baseline_total_loss
-    )
-
-    rf_modes = _solve_risk_first_greedy(
-        per_order, capacities, total_budget, market_express_cap=eff_market_cap
-    )
-    rf_summary = _summarize_plan(
-        "Risk-First Greedy (Naive Baseline)", per_order, rf_modes, baseline_total_loss
+    cp_summary = _summarize_plan("CP-SAT", per_order, cp_modes, baseline_total_loss)
+    check(cp_summary)
+    if not cp_summary["feasible"] or round(cp_summary["total_expected_loss_usd"] * 100) != round(
+        solver.ObjectiveValue()
+    ):
+        raise RuntimeError(f"Independent plan check failed {cp_summary} {solver.ObjectiveValue()}")
+    cp_summary.update(
+        status=solver.StatusName(cp_status),
+        runtime_ms=solve_ms,
+        bound_cents=solver.BestObjectiveBound(),
     )
 
-    gain_vs_strong = round(
-        bfb_summary["total_expected_loss_usd"] - cp_summary["total_expected_loss_usd"], 2
-    )
+    def gain(plan):
+        return (
+            round(plan["total_expected_loss_usd"] - cp_summary["total_expected_loss_usd"], 2)
+            if plan["feasible"]
+            else None
+        )
 
+    encoder = get_predictor().preprocessor.named_transformers_["cat"]
+    known_categories = set(
+        encoder.categories_[list(encoder.feature_names_in_).index("Category Name")]
+    )
     allocations = []
     for i, entry in enumerate(per_order):
         order = entry["order"]
@@ -527,16 +621,22 @@ def solve_batch_optimization(
                 "market": order["Market"],
                 "order_region": order["Order Region"],
                 "category": order["Category Name"],
+                "unseen_category": order["Category Name"] not in known_categories,
                 "sales_usd": float(order["Sales"]),
                 "penalty_usd": entry["penalty_usd"],
                 "current_mode": cur,
                 "recommended_mode": sel,
+                "greedy_mode": bfb_modes[i],
+                "risk_first_mode": rf_modes[i],
+                "order_hour": order["order_hour"],
+                "options": entry["options"],
                 "upgraded": sel != cur,
                 "upgrade_cost_usd": sel_opt["upgrade_cost_usd"],
                 "baseline_calibrated_prob": base_opt["calibrated_prob"],
                 "new_calibrated_prob": sel_opt["calibrated_prob"],
                 "expected_loss_reduction_usd": round(
-                    base_opt["expected_loss_usd"] - sel_opt["expected_loss_usd"], 2
+                    (base_opt["expected_loss_cents"] - sel_opt["expected_loss_cents"]) / COST_SCALE,
+                    2,
                 ),
             }
         )
@@ -548,25 +648,15 @@ def solve_batch_optimization(
         "confounding_caveat": ASSOCIATIONAL_CAVEAT,
         "batch_size": len(per_order),
         "selection_strategy": selection_strategy,
-        "constraints": {
-            "total_budget_usd": total_budget,
-            "penalty_multiplier": penalty_multiplier,
-            "shared_capacities": capacities,
-            "operational_constraints_enabled": enable_operational_constraints,
-            "cutoff_hours": cutoff_hours,
-            "cutoff_blocked_candidates": cutoff_blocked,
-            "market_express_cap": eff_market_cap,
-            "constraint_families_count": 4 if enable_operational_constraints else 2,
-        },
+        "constraints": constraints,
+        "decision_differences": sum(a != b for a, b in zip(cp_modes, bfb_modes, strict=True)),
         "conflict_diagnosis": [],
         "baseline": baseline_summary,
         "cp_sat": cp_summary,
         "bang_for_buck_greedy": bfb_summary,
         "risk_first_greedy": rf_summary,
-        "combinatorial_gain_vs_strong_greedy_usd": gain_vs_strong,
-        "combinatorial_gain_vs_naive_greedy_usd": round(
-            rf_summary["total_expected_loss_usd"] - cp_summary["total_expected_loss_usd"], 2
-        ),
+        "combinatorial_gain_vs_strong_greedy_usd": gain(bfb_summary),
+        "combinatorial_gain_vs_naive_greedy_usd": gain(rf_summary),
         "allocations": allocations,
         "solver_metadata": {
             "engine": "Google OR-Tools CP-SAT",
@@ -612,25 +702,33 @@ def compute_penalty_sensitivity(
                 "penalty_multiplier": mult,
                 "status": res["status"],
                 "baseline_loss_usd": res["baseline"]["total_expected_loss_usd"],
-                "cp_sat_loss_usd": res["cp_sat"]["total_expected_loss_usd"] if res["cp_sat"] else None,
-                "cp_sat_savings_usd": res["cp_sat"]["expected_savings_usd"] if res["cp_sat"] else None,
-                "cp_sat_reroute_rate_pct": res["cp_sat"]["reroute_rate_pct"] if res["cp_sat"] else None,
+                "cp_sat_loss_usd": res["cp_sat"]["total_expected_loss_usd"]
+                if res["cp_sat"]
+                else None,
+                "cp_sat_savings_usd": res["cp_sat"]["expected_savings_usd"]
+                if res["cp_sat"]
+                else None,
+                "cp_sat_reroute_rate_pct": res["cp_sat"]["reroute_rate_pct"]
+                if res["cp_sat"]
+                else None,
                 "bang_for_buck_loss_usd": (
                     res["bang_for_buck_greedy"]["total_expected_loss_usd"]
-                    if res["bang_for_buck_greedy"]
+                    if res["bang_for_buck_greedy"]["feasible"]
                     else None
                 ),
                 "bang_for_buck_savings_usd": (
                     res["bang_for_buck_greedy"]["expected_savings_usd"]
-                    if res["bang_for_buck_greedy"]
+                    if res["bang_for_buck_greedy"]["feasible"]
                     else None
                 ),
                 "risk_first_savings_usd": (
                     res["risk_first_greedy"]["expected_savings_usd"]
-                    if res["risk_first_greedy"]
+                    if res["risk_first_greedy"]["feasible"]
                     else None
                 ),
-                "cp_sat_gain_over_strong_greedy_usd": res["combinatorial_gain_vs_strong_greedy_usd"],
+                "cp_sat_gain_over_strong_greedy_usd": res[
+                    "combinatorial_gain_vs_strong_greedy_usd"
+                ],
             }
         )
 
@@ -659,7 +757,11 @@ def run_penalty_sensitivity(
         selection_strategy=selection_strategy,
         capacity_overrides=capacity_overrides,
     )
-    out = output_path if output_path is not None else (settings.artifacts_path / "optimizer_sensitivity.json")
+    out = (
+        output_path
+        if output_path is not None
+        else (settings.artifacts_path / "optimizer_sensitivity.json")
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
@@ -668,12 +770,4 @@ def run_penalty_sensitivity(
 if __name__ == "__main__":
     rep = run_penalty_sensitivity()
     for s in rep["scenarios"]:
-        if s["status"] == "INFEASIBLE":
-            print(f"[penalty={s['penalty_multiplier']:.2f}] INFEASIBLE")
-        else:
-            print(
-                f"[penalty={s['penalty_multiplier']:.2f}] CP-SAT savings=${s['cp_sat_savings_usd']:.2f} "
-                f"(reroute {s['cp_sat_reroute_rate_pct']}%) | "
-                f"Bang-for-Buck=${s['bang_for_buck_savings_usd']:.2f} | "
-                f"CP-SAT gain=+${s['cp_sat_gain_over_strong_greedy_usd']:.2f}"
-            )
+        print(s)

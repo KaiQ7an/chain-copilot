@@ -243,7 +243,10 @@ def train_and_evaluate() -> dict[str, Any]:
     fitted: dict[str, Pipeline] = {}
 
     for name, est in candidates:
-        pipe = Pipeline([("preprocessor", build_preprocessor()), ("classifier", est)])
+        prep=build_preprocessor()
+        if isinstance(est,LogisticRegression):
+            prep.set_params(sparse_threshold=1.0,cat__sparse_output=True)
+        pipe = Pipeline([("preprocessor", prep), ("classifier", est)])
         pipe.fit(X_train, y_train)
         y_prob = pipe.predict_proba(X_test)[:, 1]
         metrics = _evaluate_probs(name, y_test, y_prob)

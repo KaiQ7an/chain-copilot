@@ -1,0 +1,1425 @@
+{
+  "generated_at": "2026-12-28T06:54:44.063815+00:00",
+  "test_orders_evaluated": 9863,
+  "propensity_model": "Multinomial LogisticRegression on CONTEXTUAL_FEATURES only",
+  "propensity_clip_bounds": [
+    0.02,
+    0.98
+  ],
+  "propensity_clip_fraction": 0.0,
+  "propensity_overlap_quantiles": {
+    "Standard Class": {
+      "n": 5888,
+      "ess": 5880.5,
+      "observed_fraction": 0.59698,
+      "predicted_fraction": 0.58852,
+      "max_weight": 2.126,
+      "p99_weight": 1.83,
+      "observed_clipped": 0,
+      "p05": 0.5555,
+      "p50": 0.5889,
+      "p95": 0.6236
+    },
+    "Second Class": {
+      "n": 1923,
+      "ess": 1885.5,
+      "observed_fraction": 0.19497,
+      "predicted_fraction": 0.19351,
+      "max_weight": 9.727,
+      "p99_weight": 8.345,
+      "observed_clipped": 0,
+      "p05": 0.1537,
+      "p50": 0.1954,
+      "p95": 0.2266
+    },
+    "First Class": {
+      "n": 1513,
+      "ess": 1491.5,
+      "observed_fraction": 0.1534,
+      "predicted_fraction": 0.15761,
+      "max_weight": 10.762,
+      "p99_weight": 8.668,
+      "observed_clipped": 0,
+      "p05": 0.1269,
+      "p50": 0.1585,
+      "p95": 0.1851
+    },
+    "Same Day": {
+      "n": 539,
+      "ess": 527.2,
+      "observed_fraction": 0.05465,
+      "predicted_fraction": 0.06035,
+      "max_weight": 27.84,
+      "p99_weight": 23.076,
+      "observed_clipped": 0,
+      "p05": 0.0466,
+      "p50": 0.0596,
+      "p95": 0.0771
+    }
+  },
+  "transitions": [
+    {
+      "from_mode": "Standard Class",
+      "pair_score_common_range": [
+        0.05336608579106214,
+        0.140644383291428
+      ],
+      "outside_common_range_fraction_all": 0.001723613505018757,
+      "worst_covariate_after": "Category Name_Baby ",
+      "smd_before_after": {
+        "Order Item Quantity": [
+          0.096,
+          0.0661
+        ],
+        "Sales": [
+          0.1964,
+          0.1424
+        ],
+        "Order Item Discount Rate": [
+          0.041,
+          0.0264
+        ],
+        "Order Item Product Price": [
+          0.1637,
+          0.1281
+        ],
+        "Latitude": [
+          0.0189,
+          0.0426
+        ],
+        "Longitude": [
+          0.0032,
+          0.0338
+        ],
+        "order_month": [
+          0.0153,
+          0.0145
+        ],
+        "order_dayofweek": [
+          0.0848,
+          0.0959
+        ],
+        "order_hour": [
+          0.0983,
+          0.159
+        ],
+        "item_count": [
+          0.071,
+          0.0309
+        ],
+        "Order Region_Eastern Asia": [
+          0.0165,
+          0.0204
+        ],
+        "Order Region_Northern Europe": [
+          0.062,
+          0.0864
+        ],
+        "Order Region_Oceania": [
+          0.1174,
+          0.0369
+        ],
+        "Order Region_South Asia": [
+          0.0287,
+          0.0426
+        ],
+        "Order Region_Southeast Asia": [
+          0.0959,
+          0.0661
+        ],
+        "Order Region_Southern Europe": [
+          0.0184,
+          0.0133
+        ],
+        "Order Region_Western Europe": [
+          0.0857,
+          0.0749
+        ],
+        "Market_Europe": [
+          0.0464,
+          0.0188
+        ],
+        "Market_Pacific Asia": [
+          0.0464,
+          0.0188
+        ],
+        "Category Name_As Seen on  TV!": [
+          0.0184,
+          0.0184
+        ],
+        "Category Name_Baby ": [
+          0.165,
+          0.1655
+        ],
+        "Category Name_Basketball": [
+          0.0978,
+          0.0985
+        ],
+        "Category Name_Books ": [
+          0.1678,
+          0.1464
+        ],
+        "Category Name_Boxing & MMA": [
+          0.0,
+          0.0
+        ],
+        "Category Name_CDs ": [
+          0.021,
+          0.0096
+        ],
+        "Category Name_Cameras ": [
+          0.0508,
+          0.0689
+        ],
+        "Category Name_Camping & Hiking": [
+          0.0556,
+          0.0697
+        ],
+        "Category Name_Cardio Equipment": [
+          0.0884,
+          0.0634
+        ],
+        "Category Name_Children's Clothing": [
+          0.0764,
+          0.0499
+        ],
+        "Category Name_Cleats": [
+          0.0249,
+          0.0044
+        ],
+        "Category Name_Computers": [
+          0.1083,
+          0.0838
+        ],
+        "Category Name_Consumer Electronics": [
+          0.0974,
+          0.0674
+        ],
+        "Category Name_Crafts": [
+          0.1187,
+          0.1076
+        ],
+        "Category Name_DVDs": [
+          0.1202,
+          0.1273
+        ],
+        "Category Name_Fishing": [
+          0.0275,
+          0.0715
+        ],
+        "Category Name_Fitness Accessories": [
+          0.0369,
+          0.0353
+        ],
+        "Category Name_Garden": [
+          0.0167,
+          0.0181
+        ],
+        "Category Name_Golf Gloves": [
+          0.0181,
+          0.0303
+        ],
+        "Category Name_Golf Shoes": [
+          0.0369,
+          0.036
+        ],
+        "Category Name_Health and Beauty": [
+          0.0606,
+          0.0814
+        ],
+        "Category Name_Hockey": [
+          0.0665,
+          0.0657
+        ],
+        "Category Name_Hunting & Shooting": [
+          0.053,
+          0.039
+        ],
+        "Category Name_Indoor/Outdoor Games": [
+          0.0276,
+          0.0204
+        ],
+        "Category Name_Kids' Golf Clubs": [
+          0.0094,
+          0.0122
+        ],
+        "Category Name_Lacrosse": [
+          0.0261,
+          0.028
+        ],
+        "Category Name_Men's Clothing": [
+          0.0182,
+          0.0336
+        ],
+        "Category Name_Men's Footwear": [
+          0.0362,
+          0.0371
+        ],
+        "Category Name_Men's Golf Clubs": [
+          0.0261,
+          0.0264
+        ],
+        "Category Name_Music": [
+          0.0132,
+          0.0237
+        ],
+        "Category Name_Pet Supplies": [
+          0.1366,
+          0.1048
+        ],
+        "Category Name_Shop By Sport": [
+          0.0551,
+          0.0488
+        ],
+        "Category Name_Soccer": [
+          0.0261,
+          0.0264
+        ],
+        "Category Name_Sporting Goods": [
+          0.0211,
+          0.0334
+        ],
+        "Category Name_Strength Training": [
+          0.0278,
+          0.0016
+        ],
+        "Category Name_Toys": [
+          0.0468,
+          0.0411
+        ],
+        "Category Name_Trade-In": [
+          0.0184,
+          0.0206
+        ],
+        "Category Name_Video Games": [
+          0.0039,
+          0.0393
+        ],
+        "Category Name_Water Sports": [
+          0.042,
+          0.0288
+        ],
+        "Category Name_Women's Apparel": [
+          0.1136,
+          0.1052
+        ],
+        "Category Name_Women's Clothing": [
+          0.0372,
+          0.0623
+        ],
+        "Category Name_Women's Golf Clubs": [
+          0.0261,
+          0.027
+        ],
+        "Department Name_Apparel": [
+          0.0055,
+          0.0512
+        ],
+        "Department Name_Book Shop": [
+          0.1678,
+          0.1464
+        ],
+        "Department Name_Discs Shop": [
+          0.0599,
+          0.1078
+        ],
+        "Department Name_Fan Shop": [
+          0.0042,
+          0.0372
+        ],
+        "Department Name_Fitness": [
+          0.0185,
+          0.0068
+        ],
+        "Department Name_Footwear": [
+          0.0956,
+          0.0599
+        ],
+        "Department Name_Golf": [
+          0.1244,
+          0.1139
+        ],
+        "Department Name_Health and Beauty ": [
+          0.0606,
+          0.0814
+        ],
+        "Department Name_Outdoors": [
+          0.0025,
+          0.0003
+        ],
+        "Department Name_Pet Shop": [
+          0.1366,
+          0.1048
+        ],
+        "Department Name_Technology": [
+          0.0308,
+          0.0474
+        ],
+        "Customer Segment_Consumer": [
+          0.0642,
+          0.0902
+        ],
+        "Customer Segment_Corporate": [
+          0.032,
+          0.0326
+        ],
+        "Customer Segment_Home Office": [
+          0.0441,
+          0.0757
+        ],
+        "Type_CASH": [
+          0.0034,
+          0.0249
+        ],
+        "Type_DEBIT": [
+          0.0646,
+          0.0482
+        ],
+        "Type_PAYMENT": [
+          0.0173,
+          0.0177
+        ],
+        "Type_TRANSFER": [
+          0.0505,
+          0.0522
+        ]
+      },
+      "to_mode": "Same Day",
+      "n_control": 5888,
+      "n_treated": 539,
+      "naive_unadjusted_ate": 0.122,
+      "xgb_associational_ate": 0.103,
+      "ipw_adjusted_ate": 0.1442,
+      "aipw_doubly_robust_ate": 0.0906,
+      "aipw_ci_95": [
+        0.0727,
+        0.1115
+      ],
+      "max_smd_before_ipw": 0.1964,
+      "max_smd_after_ipw": 0.1655
+    },
+    {
+      "from_mode": "Second Class",
+      "pair_score_common_range": [
+        0.15831719157823756,
+        0.3531892559992978
+      ],
+      "outside_common_range_fraction_all": 0.007604177228023928,
+      "worst_covariate_after": "Order Item Product Price",
+      "smd_before_after": {
+        "Order Item Quantity": [
+          0.0949,
+          0.0508
+        ],
+        "Sales": [
+          0.1689,
+          0.2077
+        ],
+        "Order Item Discount Rate": [
+          0.0275,
+          0.0752
+        ],
+        "Order Item Product Price": [
+          0.133,
+          0.2169
+        ],
+        "Latitude": [
+          0.054,
+          0.0672
+        ],
+        "Longitude": [
+          0.0175,
+          0.0522
+        ],
+        "order_month": [
+          0.0293,
+          0.0093
+        ],
+        "order_dayofweek": [
+          0.126,
+          0.1374
+        ],
+        "order_hour": [
+          0.0419,
+          0.0974
+        ],
+        "item_count": [
+          0.0671,
+          0.014
+        ],
+        "Order Region_Eastern Asia": [
+          0.0314,
+          0.0304
+        ],
+        "Order Region_Northern Europe": [
+          0.0724,
+          0.0806
+        ],
+        "Order Region_Oceania": [
+          0.0973,
+          0.052
+        ],
+        "Order Region_South Asia": [
+          0.0127,
+          0.0586
+        ],
+        "Order Region_Southeast Asia": [
+          0.1064,
+          0.0798
+        ],
+        "Order Region_Southern Europe": [
+          0.0532,
+          0.0986
+        ],
+        "Order Region_Western Europe": [
+          0.043,
+          0.0314
+        ],
+        "Market_Europe": [
+          0.0238,
+          0.0357
+        ],
+        "Market_Pacific Asia": [
+          0.0238,
+          0.0357
+        ],
+        "Category Name_As Seen on  TV!": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Baby ": [
+          0.1982,
+          0.2016
+        ],
+        "Category Name_Basketball": [
+          0.0791,
+          0.0737
+        ],
+        "Category Name_Books ": [
+          0.2089,
+          0.2168
+        ],
+        "Category Name_Boxing & MMA": [
+          0.0456,
+          0.0373
+        ],
+        "Category Name_CDs ": [
+          0.1036,
+          0.096
+        ],
+        "Category Name_Cameras ": [
+          0.0869,
+          0.1175
+        ],
+        "Category Name_Camping & Hiking": [
+          0.0491,
+          0.0573
+        ],
+        "Category Name_Cardio Equipment": [
+          0.0807,
+          0.0541
+        ],
+        "Category Name_Children's Clothing": [
+          0.1065,
+          0.1063
+        ],
+        "Category Name_Cleats": [
+          0.0262,
+          0.0024
+        ],
+        "Category Name_Computers": [
+          0.0403,
+          0.1259
+        ],
+        "Category Name_Consumer Electronics": [
+          0.0376,
+          0.0168
+        ],
+        "Category Name_Crafts": [
+          0.1348,
+          0.1584
+        ],
+        "Category Name_DVDs": [
+          0.0869,
+          0.074
+        ],
+        "Category Name_Fishing": [
+          0.0285,
+          0.0621
+        ],
+        "Category Name_Fitness Accessories": [
+          0.0456,
+          0.0429
+        ],
+        "Category Name_Garden": [
+          0.0395,
+          0.0365
+        ],
+        "Category Name_Golf Gloves": [
+          0.0495,
+          0.0526
+        ],
+        "Category Name_Golf Shoes": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Health and Beauty": [
+          0.0488,
+          0.0611
+        ],
+        "Category Name_Hockey": [
+          0.0323,
+          0.0303
+        ],
+        "Category Name_Hunting & Shooting": [
+          0.061,
+          0.0482
+        ],
+        "Category Name_Indoor/Outdoor Games": [
+          0.0387,
+          0.0334
+        ],
+        "Category Name_Kids' Golf Clubs": [
+          0.0153,
+          0.0005
+        ],
+        "Category Name_Lacrosse": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Men's Clothing": [
+          0.0529,
+          0.0658
+        ],
+        "Category Name_Men's Footwear": [
+          0.0801,
+          0.0804
+        ],
+        "Category Name_Men's Golf Clubs": [
+          0.0323,
+          0.0293
+        ],
+        "Category Name_Music": [
+          0.0117,
+          0.0091
+        ],
+        "Category Name_Pet Supplies": [
+          0.049,
+          0.0496
+        ],
+        "Category Name_Shop By Sport": [
+          0.0072,
+          0.0171
+        ],
+        "Category Name_Soccer": [
+          0.0323,
+          0.033
+        ],
+        "Category Name_Sporting Goods": [
+          0.0107,
+          0.0267
+        ],
+        "Category Name_Strength Training": [
+          0.0012,
+          0.0315
+        ],
+        "Category Name_Toys": [
+          0.0302,
+          0.0265
+        ],
+        "Category Name_Trade-In": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Video Games": [
+          0.0134,
+          0.0036
+        ],
+        "Category Name_Water Sports": [
+          0.0214,
+          0.0047
+        ],
+        "Category Name_Women's Apparel": [
+          0.1262,
+          0.1163
+        ],
+        "Category Name_Women's Clothing": [
+          0.0253,
+          0.0037
+        ],
+        "Category Name_Women's Golf Clubs": [
+          0.0,
+          0.0
+        ],
+        "Department Name_Apparel": [
+          0.0281,
+          0.0178
+        ],
+        "Department Name_Book Shop": [
+          0.2089,
+          0.2168
+        ],
+        "Department Name_Discs Shop": [
+          0.0165,
+          0.0014
+        ],
+        "Department Name_Fan Shop": [
+          0.009,
+          0.0411
+        ],
+        "Department Name_Fitness": [
+          0.0108,
+          0.0072
+        ],
+        "Department Name_Footwear": [
+          0.0842,
+          0.0426
+        ],
+        "Department Name_Golf": [
+          0.1103,
+          0.0967
+        ],
+        "Department Name_Health and Beauty ": [
+          0.0488,
+          0.0611
+        ],
+        "Department Name_Outdoors": [
+          0.017,
+          0.0198
+        ],
+        "Department Name_Pet Shop": [
+          0.049,
+          0.0496
+        ],
+        "Department Name_Technology": [
+          0.0504,
+          0.1345
+        ],
+        "Customer Segment_Consumer": [
+          0.07,
+          0.1066
+        ],
+        "Customer Segment_Corporate": [
+          0.0185,
+          0.0285
+        ],
+        "Customer Segment_Home Office": [
+          0.068,
+          0.1022
+        ],
+        "Type_CASH": [
+          0.0152,
+          0.0456
+        ],
+        "Type_DEBIT": [
+          0.0563,
+          0.0424
+        ],
+        "Type_PAYMENT": [
+          0.0174,
+          0.0352
+        ],
+        "Type_TRANSFER": [
+          0.0546,
+          0.0444
+        ]
+      },
+      "to_mode": "Same Day",
+      "n_control": 1923,
+      "n_treated": 539,
+      "naive_unadjusted_ate": -0.2663,
+      "xgb_associational_ate": -0.2732,
+      "ipw_adjusted_ate": -0.2448,
+      "aipw_doubly_robust_ate": -0.3005,
+      "aipw_ci_95": [
+        -0.3272,
+        -0.2775
+      ],
+      "max_smd_before_ipw": 0.2089,
+      "max_smd_after_ipw": 0.2169
+    },
+    {
+      "from_mode": "First Class",
+      "pair_score_common_range": [
+        0.18309987799784586,
+        0.4244984615401533
+      ],
+      "outside_common_range_fraction_all": 0.003345837980330528,
+      "worst_covariate_after": "Category Name_Cameras ",
+      "smd_before_after": {
+        "Order Item Quantity": [
+          0.085,
+          0.0641
+        ],
+        "Sales": [
+          0.202,
+          0.1391
+        ],
+        "Order Item Discount Rate": [
+          0.0522,
+          0.0546
+        ],
+        "Order Item Product Price": [
+          0.1713,
+          0.1149
+        ],
+        "Latitude": [
+          0.0481,
+          0.0806
+        ],
+        "Longitude": [
+          0.0249,
+          0.0615
+        ],
+        "order_month": [
+          0.0052,
+          0.0636
+        ],
+        "order_dayofweek": [
+          0.0961,
+          0.1207
+        ],
+        "order_hour": [
+          0.1161,
+          0.219
+        ],
+        "item_count": [
+          0.0771,
+          0.047
+        ],
+        "Order Region_Eastern Asia": [
+          0.0048,
+          0.0222
+        ],
+        "Order Region_Northern Europe": [
+          0.0747,
+          0.1168
+        ],
+        "Order Region_Oceania": [
+          0.1232,
+          0.0262
+        ],
+        "Order Region_South Asia": [
+          0.0173,
+          0.0667
+        ],
+        "Order Region_Southeast Asia": [
+          0.0691,
+          0.0131
+        ],
+        "Order Region_Southern Europe": [
+          0.0016,
+          0.0059
+        ],
+        "Order Region_Western Europe": [
+          0.1153,
+          0.0765
+        ],
+        "Market_Europe": [
+          0.0557,
+          0.0013
+        ],
+        "Market_Pacific Asia": [
+          0.0557,
+          0.0013
+        ],
+        "Category Name_As Seen on  TV!": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Baby ": [
+          0.1481,
+          0.1514
+        ],
+        "Category Name_Basketball": [
+          0.1154,
+          0.1205
+        ],
+        "Category Name_Books ": [
+          0.1998,
+          0.1939
+        ],
+        "Category Name_Boxing & MMA": [
+          0.0515,
+          0.0571
+        ],
+        "Category Name_CDs ": [
+          0.0209,
+          0.0017
+        ],
+        "Category Name_Cameras ": [
+          0.2344,
+          0.224
+        ],
+        "Category Name_Camping & Hiking": [
+          0.0507,
+          0.0579
+        ],
+        "Category Name_Cardio Equipment": [
+          0.0517,
+          0.0244
+        ],
+        "Category Name_Children's Clothing": [
+          0.0066,
+          0.0265
+        ],
+        "Category Name_Cleats": [
+          0.016,
+          0.0344
+        ],
+        "Category Name_Computers": [
+          0.0373,
+          0.0042
+        ],
+        "Category Name_Consumer Electronics": [
+          0.092,
+          0.0816
+        ],
+        "Category Name_Crafts": [
+          0.1526,
+          0.1291
+        ],
+        "Category Name_DVDs": [
+          0.0612,
+          0.0589
+        ],
+        "Category Name_Fishing": [
+          0.0264,
+          0.0723
+        ],
+        "Category Name_Fitness Accessories": [
+          0.063,
+          0.078
+        ],
+        "Category Name_Garden": [
+          0.0252,
+          0.0055
+        ],
+        "Category Name_Golf Gloves": [
+          0.0166,
+          0.0261
+        ],
+        "Category Name_Golf Shoes": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Health and Beauty": [
+          0.0996,
+          0.1134
+        ],
+        "Category Name_Hockey": [
+          0.0728,
+          0.0834
+        ],
+        "Category Name_Hunting & Shooting": [
+          0.061,
+          0.0482
+        ],
+        "Category Name_Indoor/Outdoor Games": [
+          0.0038,
+          0.0077
+        ],
+        "Category Name_Kids' Golf Clubs": [
+          0.0232,
+          0.017
+        ],
+        "Category Name_Lacrosse": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Men's Clothing": [
+          0.0022,
+          0.0109
+        ],
+        "Category Name_Men's Footwear": [
+          0.0257,
+          0.0281
+        ],
+        "Category Name_Men's Golf Clubs": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Music": [
+          0.036,
+          0.0443
+        ],
+        "Category Name_Pet Supplies": [
+          0.076,
+          0.0397
+        ],
+        "Category Name_Shop By Sport": [
+          0.0166,
+          0.013
+        ],
+        "Category Name_Soccer": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Sporting Goods": [
+          0.0002,
+          0.0035
+        ],
+        "Category Name_Strength Training": [
+          0.019,
+          0.0317
+        ],
+        "Category Name_Toys": [
+          0.0533,
+          0.082
+        ],
+        "Category Name_Trade-In": [
+          0.0,
+          0.0
+        ],
+        "Category Name_Video Games": [
+          0.0901,
+          0.0437
+        ],
+        "Category Name_Water Sports": [
+          0.043,
+          0.0345
+        ],
+        "Category Name_Women's Apparel": [
+          0.1317,
+          0.1247
+        ],
+        "Category Name_Women's Clothing": [
+          0.0575,
+          0.07
+        ],
+        "Category Name_Women's Golf Clubs": [
+          0.0,
+          0.0
+        ],
+        "Department Name_Apparel": [
+          0.033,
+          0.0819
+        ],
+        "Department Name_Book Shop": [
+          0.1998,
+          0.1939
+        ],
+        "Department Name_Discs Shop": [
+          0.0223,
+          0.0226
+        ],
+        "Department Name_Fan Shop": [
+          0.0037,
+          0.0101
+        ],
+        "Department Name_Fitness": [
+          0.0455,
+          0.054
+        ],
+        "Department Name_Footwear": [
+          0.0611,
+          0.0391
+        ],
+        "Department Name_Golf": [
+          0.1237,
+          0.1152
+        ],
+        "Department Name_Health and Beauty ": [
+          0.0996,
+          0.1134
+        ],
+        "Department Name_Outdoors": [
+          0.0272,
+          0.0053
+        ],
+        "Department Name_Pet Shop": [
+          0.076,
+          0.0397
+        ],
+        "Department Name_Technology": [
+          0.1276,
+          0.1058
+        ],
+        "Customer Segment_Consumer": [
+          0.0285,
+          0.0498
+        ],
+        "Customer Segment_Corporate": [
+          0.0361,
+          0.032
+        ],
+        "Customer Segment_Home Office": [
+          0.006,
+          0.0249
+        ],
+        "Type_CASH": [
+          0.0099,
+          0.024
+        ],
+        "Type_DEBIT": [
+          0.1006,
+          0.0957
+        ],
+        "Type_PAYMENT": [
+          0.078,
+          0.0734
+        ],
+        "Type_TRANSFER": [
+          0.0429,
+          0.0517
+        ]
+      },
+      "to_mode": "Same Day",
+      "n_control": 1513,
+      "n_treated": 539,
+      "naive_unadjusted_ate": -0.4476,
+      "xgb_associational_ate": -0.4697,
+      "ipw_adjusted_ate": -0.4268,
+      "aipw_doubly_robust_ate": -0.48,
+      "aipw_ci_95": [
+        -0.4988,
+        -0.4624
+      ],
+      "max_smd_before_ipw": 0.2344,
+      "max_smd_after_ipw": 0.224
+    },
+    {
+      "from_mode": "Standard Class",
+      "pair_score_common_range": [
+        0.13571025776138,
+        0.26247797453230687
+      ],
+      "outside_common_range_fraction_all": 0.0008111122376558856,
+      "worst_covariate_after": "Category Name_Cameras ",
+      "smd_before_after": {
+        "Order Item Quantity": [
+          0.0108,
+          0.0019
+        ],
+        "Sales": [
+          0.0034,
+          0.0091
+        ],
+        "Order Item Discount Rate": [
+          0.011,
+          0.0279
+        ],
+        "Order Item Product Price": [
+          0.0034,
+          0.0219
+        ],
+        "Latitude": [
+          0.0291,
+          0.038
+        ],
+        "Longitude": [
+          0.0279,
+          0.028
+        ],
+        "order_month": [
+          0.0207,
+          0.0786
+        ],
+        "order_dayofweek": [
+          0.0105,
+          0.0236
+        ],
+        "order_hour": [
+          0.0185,
+          0.0611
+        ],
+        "item_count": [
+          0.0066,
+          0.0165
+        ],
+        "Order Region_Eastern Asia": [
+          0.0116,
+          0.0426
+        ],
+        "Order Region_Northern Europe": [
+          0.0127,
+          0.0305
+        ],
+        "Order Region_Oceania": [
+          0.0058,
+          0.063
+        ],
+        "Order Region_South Asia": [
+          0.0113,
+          0.0242
+        ],
+        "Order Region_Southeast Asia": [
+          0.0268,
+          0.053
+        ],
+        "Order Region_Southern Europe": [
+          0.0168,
+          0.0074
+        ],
+        "Order Region_Western Europe": [
+          0.0296,
+          0.0015
+        ],
+        "Market_Europe": [
+          0.0093,
+          0.0201
+        ],
+        "Market_Pacific Asia": [
+          0.0093,
+          0.0201
+        ],
+        "Category Name_As Seen on  TV!": [
+          0.0184,
+          0.0184
+        ],
+        "Category Name_Baby ": [
+          0.0181,
+          0.0151
+        ],
+        "Category Name_Basketball": [
+          0.0247,
+          0.0308
+        ],
+        "Category Name_Books ": [
+          0.0334,
+          0.0493
+        ],
+        "Category Name_Boxing & MMA": [
+          0.0515,
+          0.0571
+        ],
+        "Category Name_CDs ": [
+          0.0001,
+          0.0079
+        ],
+        "Category Name_Cameras ": [
+          0.1858,
+          0.1577
+        ],
+        "Category Name_Camping & Hiking": [
+          0.005,
+          0.0119
+        ],
+        "Category Name_Cardio Equipment": [
+          0.038,
+          0.0394
+        ],
+        "Category Name_Children's Clothing": [
+          0.0698,
+          0.0763
+        ],
+        "Category Name_Cleats": [
+          0.0408,
+          0.0388
+        ],
+        "Category Name_Computers": [
+          0.0715,
+          0.088
+        ],
+        "Category Name_Consumer Electronics": [
+          0.0054,
+          0.0143
+        ],
+        "Category Name_Crafts": [
+          0.0349,
+          0.022
+        ],
+        "Category Name_DVDs": [
+          0.0598,
+          0.0693
+        ],
+        "Category Name_Fishing": [
+          0.0011,
+          0.0008
+        ],
+        "Category Name_Fitness Accessories": [
+          0.0358,
+          0.0564
+        ],
+        "Category Name_Garden": [
+          0.0086,
+          0.0125
+        ],
+        "Category Name_Golf Gloves": [
+          0.0014,
+          0.0043
+        ],
+        "Category Name_Golf Shoes": [
+          0.0369,
+          0.036
+        ],
+        "Category Name_Health and Beauty": [
+          0.0395,
+          0.0327
+        ],
+        "Category Name_Hockey": [
+          0.0089,
+          0.0247
+        ],
+        "Category Name_Hunting & Shooting": [
+          0.0184,
+          0.0179
+        ],
+        "Category Name_Indoor/Outdoor Games": [
+          0.0313,
+          0.028
+        ],
+        "Category Name_Kids' Golf Clubs": [
+          0.0325,
+          0.029
+        ],
+        "Category Name_Lacrosse": [
+          0.0261,
+          0.028
+        ],
+        "Category Name_Men's Clothing": [
+          0.0204,
+          0.0227
+        ],
+        "Category Name_Men's Footwear": [
+          0.0106,
+          0.0091
+        ],
+        "Category Name_Men's Golf Clubs": [
+          0.0261,
+          0.0264
+        ],
+        "Category Name_Music": [
+          0.0228,
+          0.0206
+        ],
+        "Category Name_Pet Supplies": [
+          0.0614,
+          0.0654
+        ],
+        "Category Name_Shop By Sport": [
+          0.0395,
+          0.0365
+        ],
+        "Category Name_Soccer": [
+          0.0261,
+          0.0264
+        ],
+        "Category Name_Sporting Goods": [
+          0.0212,
+          0.0369
+        ],
+        "Category Name_Strength Training": [
+          0.0462,
+          0.0333
+        ],
+        "Category Name_Toys": [
+          0.0065,
+          0.0411
+        ],
+        "Category Name_Trade-In": [
+          0.0184,
+          0.0206
+        ],
+        "Category Name_Video Games": [
+          0.094,
+          0.0829
+        ],
+        "Category Name_Water Sports": [
+          0.0011,
+          0.0058
+        ],
+        "Category Name_Women's Apparel": [
+          0.0215,
+          0.0226
+        ],
+        "Category Name_Women's Clothing": [
+          0.0203,
+          0.0078
+        ],
+        "Category Name_Women's Golf Clubs": [
+          0.0261,
+          0.027
+        ],
+        "Department Name_Apparel": [
+          0.0276,
+          0.0307
+        ],
+        "Department Name_Book Shop": [
+          0.0334,
+          0.0493
+        ],
+        "Department Name_Discs Shop": [
+          0.0822,
+          0.0851
+        ],
+        "Department Name_Fan Shop": [
+          0.0006,
+          0.0271
+        ],
+        "Department Name_Fitness": [
+          0.027,
+          0.0472
+        ],
+        "Department Name_Footwear": [
+          0.0355,
+          0.021
+        ],
+        "Department Name_Golf": [
+          0.0008,
+          0.0015
+        ],
+        "Department Name_Health and Beauty ": [
+          0.0395,
+          0.0327
+        ],
+        "Department Name_Outdoors": [
+          0.0248,
+          0.005
+        ],
+        "Department Name_Pet Shop": [
+          0.0614,
+          0.0654
+        ],
+        "Department Name_Technology": [
+          0.0968,
+          0.0584
+        ],
+        "Customer Segment_Consumer": [
+          0.0357,
+          0.0403
+        ],
+        "Customer Segment_Corporate": [
+          0.0041,
+          0.0005
+        ],
+        "Customer Segment_Home Office": [
+          0.0501,
+          0.0508
+        ],
+        "Type_CASH": [
+          0.0133,
+          0.0009
+        ],
+        "Type_DEBIT": [
+          0.0359,
+          0.0474
+        ],
+        "Type_PAYMENT": [
+          0.0607,
+          0.0557
+        ],
+        "Type_TRANSFER": [
+          0.0075,
+          0.0005
+        ]
+      },
+      "to_mode": "First Class",
+      "n_control": 5888,
+      "n_treated": 1513,
+      "naive_unadjusted_ate": 0.5697,
+      "xgb_associational_ate": 0.5727,
+      "ipw_adjusted_ate": 0.5711,
+      "aipw_doubly_robust_ate": 0.5706,
+      "aipw_ci_95": [
+        0.5556,
+        0.5859
+      ],
+      "max_smd_before_ipw": 0.1858,
+      "max_smd_after_ipw": 0.1577
+    }
+  ],
+  "bootstrap_replicates": 200,
+  "seed": 42,
+  "methodology_caveat": "Observational contrasts only. Mode changes the SLA. Unobserved urgency, lane capacity, cancellation and drift can bias estimates. Order bootstrap holds models fixed and ignores time dependence. SHAP describes the raw model only."
+}

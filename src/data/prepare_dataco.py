@@ -38,7 +38,7 @@ from src.data.leakage_audit import (
 )
 
 RAW_DATACO_PATH = settings.data_path / "raw" / "DataCoSupplyChainDataset.csv"
-PROCESSED_DIR = settings.data_path / "processed"
+PROCESSED_DIR = settings.processed_path
 
 # Shared daily fleet tier capacities & incremental upgrade costs (USD) for Batch CP-SAT
 SHIPPING_OPTIONS_CATALOG = [

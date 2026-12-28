@@ -1,0 +1,3052 @@
+{
+  "status": "OPTIMAL",
+  "estimate_type": "associational_counterfactual",
+  "confounding_caveat": "Associational counterfactual estimate: reflects historical late-delivery correlation with Shipping Mode and derived scheduled days in DataCo. Not a causal treatment effect \u2014 subject to selection/urgency confounding. The SLA changes too. Isotonic endpoints are not guarantees. SHAP explains raw model scores only.",
+  "batch_size": 61,
+  "selection_strategy": "top_risk",
+  "constraints": {
+    "total_budget_usd": 250.0,
+    "penalty_multiplier": 0.15,
+    "shared_capacities": {
+      "Standard Class": 60,
+      "Second Class": 35,
+      "First Class": 35,
+      "Same Day": 8
+    },
+    "operational_constraints_enabled": true,
+    "cutoff_hours": {
+      "Standard Class": 23,
+      "Second Class": 21,
+      "First Class": 18,
+      "Same Day": 14
+    },
+    "cutoff_blocked_candidates": 39,
+    "market_express_cap": 3,
+    "constraint_families_count": 4
+  },
+  "decision_differences": 2,
+  "conflict_diagnosis": [],
+  "baseline": {
+    "strategy": "Baseline (No Upgrade)",
+    "mean_late_probability": 0.501116,
+    "total_expected_loss_usd": 3330.78,
+    "total_upgrade_cost_usd": 0.0,
+    "expected_savings_usd": 0.0,
+    "upgraded_orders": 0,
+    "reroute_rate_pct": 0.0,
+    "tier_usage": {
+      "Standard Class": 44,
+      "Second Class": 12,
+      "First Class": 5,
+      "Same Day": 0
+    },
+    "market_upgrade_usage": {},
+    "feasible": true,
+    "violations": []
+  },
+  "cp_sat": {
+    "strategy": "CP-SAT",
+    "mean_late_probability": 0.459633,
+    "total_expected_loss_usd": 2924.31,
+    "total_upgrade_cost_usd": 100.0,
+    "expected_savings_usd": 406.47,
+    "upgraded_orders": 3,
+    "reroute_rate_pct": 4.9,
+    "tier_usage": {
+      "Standard Class": 44,
+      "Second Class": 10,
+      "First Class": 4,
+      "Same Day": 3
+    },
+    "market_upgrade_usage": {
+      "Europe": 3
+    },
+    "feasible": true,
+    "violations": [],
+    "status": "OPTIMAL",
+    "runtime_ms": 2.1533,
+    "bound_cents": 292431.0
+  },
+  "bang_for_buck_greedy": {
+    "strategy": "Bang-for-Buck",
+    "mean_late_probability": 0.455534,
+    "total_expected_loss_usd": 2972.17,
+    "total_upgrade_cost_usd": 86.0,
+    "expected_savings_usd": 358.61,
+    "upgraded_orders": 3,
+    "reroute_rate_pct": 4.9,
+    "tier_usage": {
+      "Standard Class": 44,
+      "Second Class": 11,
+      "First Class": 3,
+      "Same Day": 3
+    },
+    "market_upgrade_usage": {
+      "Europe": 3
+    },
+    "feasible": true,
+    "violations": [],
+    "runtime_ms": 0.0202,
+    "status": "FEASIBLE"
+  },
+  "risk_first_greedy": {
+    "strategy": "Risk-First",
+    "mean_late_probability": 0.451936,
+    "total_expected_loss_usd": 3098.29,
+    "total_upgrade_cost_usd": 72.0,
+    "expected_savings_usd": 232.49,
+    "upgraded_orders": 3,
+    "reroute_rate_pct": 4.9,
+    "tier_usage": {
+      "Standard Class": 44,
+      "Second Class": 12,
+      "First Class": 2,
+      "Same Day": 3
+    },
+    "market_upgrade_usage": {
+      "Europe": 3
+    },
+    "feasible": true,
+    "violations": [],
+    "runtime_ms": 0.0129,
+    "status": "FEASIBLE"
+  },
+  "combinatorial_gain_vs_strong_greedy_usd": 47.86,
+  "combinatorial_gain_vs_naive_greedy_usd": 173.98,
+  "allocations": [
+    {
+      "order_id": "ORD-67442",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1529.92,
+      "penalty_usd": 229.49,
+      "current_mode": "Second Class",
+      "recommended_mode": "Same Day",
+      "greedy_mode": "Same Day",
+      "risk_first_mode": "Second Class",
+      "order_hour": 11,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 179.1169,
+          "expected_loss_cents": 17912,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 243.49,
+          "expected_loss_cents": 24349,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": true,
+      "upgrade_cost_usd": 38.0,
+      "baseline_calibrated_prob": 0.7805,
+      "new_calibrated_prob": 0.0,
+      "expected_loss_reduction_usd": 141.12
+    },
+    {
+      "order_id": "ORD-67443",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Cardio Equipment",
+      "unseen_category": false,
+      "sales_usd": 1549.87,
+      "penalty_usd": 232.48,
+      "current_mode": "Second Class",
+      "recommended_mode": "Same Day",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 11,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.75,
+          "expected_loss_usd": 174.36,
+          "expected_loss_cents": 17436,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 246.48,
+          "expected_loss_cents": 24648,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": true,
+      "upgrade_cost_usd": 38.0,
+      "baseline_calibrated_prob": 0.75,
+      "new_calibrated_prob": 0.0,
+      "expected_loss_reduction_usd": 136.36
+    },
+    {
+      "order_id": "ORD-67410",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1019.94,
+      "penalty_usd": 152.99,
+      "current_mode": "First Class",
+      "recommended_mode": "Same Day",
+      "greedy_mode": "Same Day",
+      "risk_first_mode": "Same Day",
+      "order_hour": 0,
+      "options": {
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 152.99,
+          "expected_loss_cents": 15299,
+          "upgrade_cost_cents": 0
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 24.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 24.0,
+          "expected_loss_cents": 2400,
+          "upgrade_cost_cents": 2400
+        }
+      },
+      "upgraded": true,
+      "upgrade_cost_usd": 24.0,
+      "baseline_calibrated_prob": 1.0,
+      "new_calibrated_prob": 0.0,
+      "expected_loss_reduction_usd": 128.99
+    },
+    {
+      "order_id": "ORD-67409",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Camping & Hiking",
+      "unseen_category": false,
+      "sales_usd": 749.97,
+      "penalty_usd": 112.5,
+      "current_mode": "First Class",
+      "recommended_mode": "First Class",
+      "greedy_mode": "Same Day",
+      "risk_first_mode": "Same Day",
+      "order_hour": 0,
+      "options": {
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 112.5,
+          "expected_loss_cents": 11250,
+          "upgrade_cost_cents": 0
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 24.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 24.0,
+          "expected_loss_cents": 2400,
+          "upgrade_cost_cents": 2400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 1.0,
+      "new_calibrated_prob": 1.0,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67411",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 399.98,
+      "penalty_usd": 60.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 0,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3927,
+          "expected_loss_usd": 23.562,
+          "expected_loss_cents": 2356,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 60.83,
+          "expected_loss_cents": 6083,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 88.0,
+          "expected_loss_cents": 8800,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3927,
+      "new_calibrated_prob": 0.3927,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67412",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 649.89,
+      "penalty_usd": 97.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 1,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 36.5745,
+          "expected_loss_cents": 3657,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7817,
+          "expected_loss_usd": 90.2001,
+          "expected_loss_cents": 9020,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 125.48,
+          "expected_loss_cents": 12548,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67413",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1329.89,
+      "penalty_usd": 199.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 1,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 74.8449,
+          "expected_loss_cents": 7484,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 169.6941,
+          "expected_loss_cents": 16969,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 227.48,
+          "expected_loss_cents": 22748,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67414",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Men's Golf Clubs",
+      "unseen_category": true,
+      "sales_usd": 279.96,
+      "penalty_usd": 41.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 1,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 15.7546,
+          "expected_loss_cents": 1575,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 46.7732,
+          "expected_loss_cents": 4677,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 69.99,
+          "expected_loss_cents": 6999,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67415",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Cardio Equipment",
+      "unseen_category": false,
+      "sales_usd": 1359.81,
+      "penalty_usd": 203.97,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 2,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 76.5295,
+          "expected_loss_cents": 7653,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 173.1986,
+          "expected_loss_cents": 17320,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 231.97,
+          "expected_loss_cents": 23197,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67416",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 759.96,
+      "penalty_usd": 113.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 2,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 46.3825,
+          "expected_loss_cents": 4638,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 109.8314,
+          "expected_loss_cents": 10983,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 141.99,
+          "expected_loss_cents": 14199,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67418",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 779.94,
+      "penalty_usd": 116.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 3,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 43.8946,
+          "expected_loss_cents": 4389,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 105.3107,
+          "expected_loss_cents": 10531,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 144.99,
+          "expected_loss_cents": 14499,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67419",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Shop By Sport",
+      "unseen_category": false,
+      "sales_usd": 79.98,
+      "penalty_usd": 12.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 3,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3496,
+          "expected_loss_usd": 4.1952,
+          "expected_loss_cents": 420,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 21.884,
+          "expected_loss_cents": 2188,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 40.0,
+          "expected_loss_cents": 4000,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3496,
+      "new_calibrated_prob": 0.3496,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67420",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 199.99,
+      "penalty_usd": 30.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 3,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 12.207,
+          "expected_loss_cents": 1221,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 39.221,
+          "expected_loss_cents": 3922,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 58.0,
+          "expected_loss_cents": 5800,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67421",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 429.94,
+      "penalty_usd": 64.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 4,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 24.1966,
+          "expected_loss_cents": 2420,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 64.3344,
+          "expected_loss_cents": 6433,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 92.49,
+          "expected_loss_cents": 9249,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67422",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1109.92,
+      "penalty_usd": 166.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 4,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3571,
+          "expected_loss_usd": 59.4536,
+          "expected_loss_cents": 5945,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 123.3839,
+          "expected_loss_cents": 12338,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 157.9454,
+          "expected_loss_cents": 15795,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3571,
+      "new_calibrated_prob": 0.3571,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67424",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Strength Training",
+      "unseen_category": true,
+      "sales_usd": 399.99,
+      "penalty_usd": 60.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 5,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 24.414,
+          "expected_loss_cents": 2441,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 60.83,
+          "expected_loss_cents": 6083,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 88.0,
+          "expected_loss_cents": 8800,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67425",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Men's Footwear",
+      "unseen_category": false,
+      "sales_usd": 249.96,
+      "penalty_usd": 37.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 5,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 14.0662,
+          "expected_loss_cents": 1407,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 43.2609,
+          "expected_loss_cents": 4326,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 65.49,
+          "expected_loss_cents": 6549,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67426",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Shop By Sport",
+      "unseen_category": false,
+      "sales_usd": 159.96,
+      "penalty_usd": 23.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 5,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3585,
+          "expected_loss_usd": 8.6004,
+          "expected_loss_cents": 860,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 29.7614,
+          "expected_loss_cents": 2976,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 46.7242,
+          "expected_loss_cents": 4672,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3585,
+      "new_calibrated_prob": 0.3585,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67427",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Indoor/Outdoor Games",
+      "unseen_category": false,
+      "sales_usd": 99.96,
+      "penalty_usd": 14.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 6,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3731,
+          "expected_loss_usd": 5.5928,
+          "expected_loss_cents": 559,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.75,
+          "expected_loss_usd": 25.2425,
+          "expected_loss_cents": 2524,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 42.99,
+          "expected_loss_cents": 4299,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3731,
+      "new_calibrated_prob": 0.3731,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67428",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 749.9,
+      "penalty_usd": 112.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 6,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3731,
+          "expected_loss_usd": 41.9663,
+          "expected_loss_cents": 4197,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 101.7906,
+          "expected_loss_cents": 10179,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 140.48,
+          "expected_loss_cents": 14048,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3731,
+      "new_calibrated_prob": 0.3731,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67429",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Men's Footwear",
+      "unseen_category": false,
+      "sales_usd": 129.99,
+      "penalty_usd": 19.5,
+      "current_mode": "First Class",
+      "recommended_mode": "First Class",
+      "greedy_mode": "First Class",
+      "risk_first_mode": "First Class",
+      "order_hour": 7,
+      "options": {
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 19.5,
+          "expected_loss_cents": 1950,
+          "upgrade_cost_cents": 0
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 24.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 24.0,
+          "expected_loss_cents": 2400,
+          "upgrade_cost_cents": 2400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 1.0,
+      "new_calibrated_prob": 1.0,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67430",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Men's Footwear",
+      "unseen_category": false,
+      "sales_usd": 259.98,
+      "penalty_usd": 39.0,
+      "current_mode": "First Class",
+      "recommended_mode": "First Class",
+      "greedy_mode": "First Class",
+      "risk_first_mode": "Same Day",
+      "order_hour": 7,
+      "options": {
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 39.0,
+          "expected_loss_cents": 3900,
+          "upgrade_cost_cents": 0
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 24.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 24.0,
+          "expected_loss_cents": 2400,
+          "upgrade_cost_cents": 2400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 1.0,
+      "new_calibrated_prob": 1.0,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67431",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 569.93,
+      "penalty_usd": 85.49,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 7,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 66.7249,
+          "expected_loss_cents": 6672,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 99.49,
+          "expected_loss_cents": 9949,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.7805,
+      "new_calibrated_prob": 0.7805,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67432",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 859.9,
+      "penalty_usd": 128.98,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 8,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 84.7399,
+          "expected_loss_cents": 8474,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7817,
+          "expected_loss_usd": 114.8237,
+          "expected_loss_cents": 11482,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.657,
+      "new_calibrated_prob": 0.657,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67433",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 199.99,
+      "penalty_usd": 30.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 8,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 11.256,
+          "expected_loss_cents": 1126,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 37.415,
+          "expected_loss_cents": 3742,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 58.0,
+          "expected_loss_cents": 5800,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67434",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 879.86,
+      "penalty_usd": 131.98,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 8,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 49.5189,
+          "expected_loss_cents": 4952,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 117.0104,
+          "expected_loss_cents": 11701,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 159.98,
+          "expected_loss_cents": 15998,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67435",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 839.93,
+      "penalty_usd": 125.99,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 9,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 82.7754,
+          "expected_loss_cents": 8278,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7333,
+          "expected_loss_usd": 106.3885,
+          "expected_loss_cents": 10639,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.657,
+      "new_calibrated_prob": 0.657,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67436",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 879.87,
+      "penalty_usd": 131.98,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 9,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 49.5189,
+          "expected_loss_cents": 4952,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 117.0104,
+          "expected_loss_cents": 11701,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 159.98,
+          "expected_loss_cents": 15998,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 52.0,
+          "expected_loss_cents": 5200,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67438",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Cardio Equipment",
+      "unseen_category": false,
+      "sales_usd": 389.93,
+      "penalty_usd": 58.49,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 10,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 38.4279,
+          "expected_loss_cents": 3843,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 59.6514,
+          "expected_loss_cents": 5965,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.657,
+      "new_calibrated_prob": 0.657,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67439",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Men's Footwear",
+      "unseen_category": false,
+      "sales_usd": 129.99,
+      "penalty_usd": 19.5,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 10,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 16.3937,
+          "expected_loss_cents": 1639,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 33.5,
+          "expected_loss_cents": 3350,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0063,
+          "expected_loss_usd": 38.1228,
+          "expected_loss_cents": 3812,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.8407,
+      "new_calibrated_prob": 0.8407,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67441",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 899.87,
+      "penalty_usd": 134.98,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 11,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 105.3519,
+          "expected_loss_cents": 10535,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 148.98,
+          "expected_loss_cents": 14898,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.0,
+          "expected_loss_usd": 38.0,
+          "expected_loss_cents": 3800,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.7805,
+      "new_calibrated_prob": 0.7805,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67444",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 679.88,
+      "penalty_usd": 101.98,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 12,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 67.0009,
+          "expected_loss_cents": 6700,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 93.5954,
+          "expected_loss_cents": 9360,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 123.7346,
+          "expected_loss_cents": 12373,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.657,
+      "new_calibrated_prob": 0.657,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67445",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1699.91,
+      "penalty_usd": 254.99,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 12,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 199.0197,
+          "expected_loss_cents": 19902,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 268.99,
+          "expected_loss_cents": 26899,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 292.99,
+          "expected_loss_cents": 29299,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.7805,
+      "new_calibrated_prob": 0.7805,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67446",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1249.91,
+      "penalty_usd": 187.49,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 12,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 157.6228,
+          "expected_loss_cents": 15762,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 201.49,
+          "expected_loss_cents": 20149,
+          "upgrade_cost_cents": 1400
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 38.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 225.49,
+          "expected_loss_cents": 22549,
+          "upgrade_cost_cents": 3800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.8407,
+      "new_calibrated_prob": 0.8407,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67447",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1449.91,
+      "penalty_usd": 217.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 13,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.375,
+          "expected_loss_usd": 81.5588,
+          "expected_loss_cents": 8156,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 183.7509,
+          "expected_loss_cents": 18375,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 245.49,
+          "expected_loss_cents": 24549,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 269.49,
+          "expected_loss_cents": 26949,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.375,
+      "new_calibrated_prob": 0.375,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67448",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 199.99,
+      "penalty_usd": 30.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 13,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3496,
+          "expected_loss_usd": 10.488,
+          "expected_loss_cents": 1049,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 33.71,
+          "expected_loss_cents": 3371,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 53.221,
+          "expected_loss_cents": 5322,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 77.221,
+          "expected_loss_cents": 7722,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3496,
+      "new_calibrated_prob": 0.3496,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67449",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Hockey",
+      "unseen_category": false,
+      "sales_usd": 1359.91,
+      "penalty_usd": 203.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 14,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 76.537,
+          "expected_loss_cents": 7654,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 173.2142,
+          "expected_loss_cents": 17321,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 231.99,
+          "expected_loss_cents": 23199,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 255.99,
+          "expected_loss_cents": 25599,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67451",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 549.92,
+      "penalty_usd": 82.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 14,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 30.9502,
+          "expected_loss_cents": 3095,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7817,
+          "expected_loss_usd": 78.4824,
+          "expected_loss_cents": 7848,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 110.49,
+          "expected_loss_cents": 11049,
+          "upgrade_cost_cents": 2800
+        },
+        "Same Day": {
+          "shipping_mode": "Same Day",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 52.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 134.49,
+          "expected_loss_cents": 13449,
+          "upgrade_cost_cents": 5200
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67452",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Kids' Golf Clubs",
+      "unseen_category": true,
+      "sales_usd": 1349.89,
+      "penalty_usd": 202.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 15,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 75.9705,
+          "expected_loss_cents": 7597,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 172.0356,
+          "expected_loss_cents": 17204,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 230.48,
+          "expected_loss_cents": 23048,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67453",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 379.99,
+      "penalty_usd": 57.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 15,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3571,
+          "expected_loss_usd": 20.3547,
+          "expected_loss_cents": 2035,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 51.449,
+          "expected_loss_cents": 5145,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 72.4885,
+          "expected_loss_cents": 7249,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3571,
+      "new_calibrated_prob": 0.3571,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67454",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 1119.94,
+      "penalty_usd": 167.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 15,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 63.0298,
+          "expected_loss_cents": 6303,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 145.1162,
+          "expected_loss_cents": 14512,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 195.99,
+          "expected_loss_cents": 19599,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67455",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Strength Training",
+      "unseen_category": true,
+      "sales_usd": 399.99,
+      "penalty_usd": 60.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 16,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3731,
+          "expected_loss_usd": 22.386,
+          "expected_loss_cents": 2239,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 53.42,
+          "expected_loss_cents": 5342,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 74.83,
+          "expected_loss_cents": 7483,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3731,
+      "new_calibrated_prob": 0.3731,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67456",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Strength Training",
+      "unseen_category": true,
+      "sales_usd": 879.95,
+      "penalty_usd": 131.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 16,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 49.5226,
+          "expected_loss_cents": 4952,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 117.0182,
+          "expected_loss_cents": 11702,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 159.99,
+          "expected_loss_cents": 15999,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67457",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 279.97,
+      "penalty_usd": 42.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 16,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4052,
+          "expected_loss_usd": 17.0184,
+          "expected_loss_cents": 1702,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7817,
+          "expected_loss_usd": 46.8314,
+          "expected_loss_cents": 4683,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 70.0,
+          "expected_loss_cents": 7000,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4052,
+      "new_calibrated_prob": 0.4052,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67458",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 379.99,
+      "penalty_usd": 57.0,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 17,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 21.3864,
+          "expected_loss_cents": 2139,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 58.4885,
+          "expected_loss_cents": 5849,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 85.0,
+          "expected_loss_cents": 8500,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67459",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Cleats",
+      "unseen_category": false,
+      "sales_usd": 359.93,
+      "penalty_usd": 53.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 17,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 20.257,
+          "expected_loss_cents": 2026,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 56.1392,
+          "expected_loss_cents": 5614,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 81.99,
+          "expected_loss_cents": 8199,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67460",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 489.94,
+      "penalty_usd": 73.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 17,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 29.9031,
+          "expected_loss_cents": 2990,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 75.783,
+          "expected_loss_cents": 7578,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 101.49,
+          "expected_loss_cents": 10149,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67461",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 449.98,
+      "penalty_usd": 67.5,
+      "current_mode": "First Class",
+      "recommended_mode": "First Class",
+      "greedy_mode": "First Class",
+      "risk_first_mode": "First Class",
+      "order_hour": 18,
+      "options": {
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 67.5,
+          "expected_loss_cents": 6750,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 1.0,
+      "new_calibrated_prob": 1.0,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67462",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Cardio Equipment",
+      "unseen_category": false,
+      "sales_usd": 869.93,
+      "penalty_usd": 130.49,
+      "current_mode": "Second Class",
+      "recommended_mode": "Second Class",
+      "greedy_mode": "Second Class",
+      "risk_first_mode": "Second Class",
+      "order_hour": 18,
+      "options": {
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 101.8474,
+          "expected_loss_cents": 10185,
+          "upgrade_cost_cents": 0
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 144.49,
+          "expected_loss_cents": 14449,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.7805,
+      "new_calibrated_prob": 0.7805,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67463",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Water Sports",
+      "unseen_category": false,
+      "sales_usd": 869.9,
+      "penalty_usd": 130.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 18,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 48.9561,
+          "expected_loss_cents": 4896,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 115.8396,
+          "expected_loss_cents": 11584,
+          "upgrade_cost_cents": 1400
+        },
+        "First Class": {
+          "shipping_mode": "First Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 28.0,
+          "calibrated_prob": 1.0,
+          "expected_loss_usd": 158.48,
+          "expected_loss_cents": 15848,
+          "upgrade_cost_cents": 2800
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67465",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Women's Apparel",
+      "unseen_category": false,
+      "sales_usd": 699.94,
+      "penalty_usd": 104.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 19,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3496,
+          "expected_loss_usd": 36.7045,
+          "expected_loss_cents": 3670,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 82.9784,
+          "expected_loss_cents": 8298,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3496,
+      "new_calibrated_prob": 0.3496,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67466",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 779.87,
+      "penalty_usd": 116.98,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 19,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 43.8909,
+          "expected_loss_cents": 4389,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 105.3029,
+          "expected_loss_cents": 10530,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67467",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Kids' Golf Clubs",
+      "unseen_category": true,
+      "sales_usd": 1049.87,
+      "penalty_usd": 157.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 20,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 59.0865,
+          "expected_loss_cents": 5909,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.7805,
+          "expected_loss_usd": 136.9131,
+          "expected_loss_cents": 13691,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67468",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 869.93,
+      "penalty_usd": 130.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 20,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 53.0964,
+          "expected_loss_cents": 5310,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 123.7029,
+          "expected_loss_cents": 12370,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67470",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Cardio Equipment",
+      "unseen_category": false,
+      "sales_usd": 699.94,
+      "penalty_usd": 104.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 21,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 42.7204,
+          "expected_loss_cents": 4272,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.8407,
+          "expected_loss_usd": 102.2651,
+          "expected_loss_cents": 10227,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67471",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 929.95,
+      "penalty_usd": 139.49,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 21,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3496,
+          "expected_loss_usd": 48.7657,
+          "expected_loss_cents": 4877,
+          "upgrade_cost_cents": 0
+        },
+        "Second Class": {
+          "shipping_mode": "Second Class",
+          "is_upgrade": true,
+          "upgrade_cost_usd": 14.0,
+          "calibrated_prob": 0.657,
+          "expected_loss_usd": 105.6449,
+          "expected_loss_cents": 10564,
+          "upgrade_cost_cents": 1400
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3496,
+      "new_calibrated_prob": 0.3496,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67472",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Basketball",
+      "unseen_category": true,
+      "sales_usd": 549.89,
+      "penalty_usd": 82.48,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 22,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.4069,
+          "expected_loss_usd": 33.5611,
+          "expected_loss_cents": 3356,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.4069,
+      "new_calibrated_prob": 0.4069,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67473",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Strength Training",
+      "unseen_category": true,
+      "sales_usd": 749.97,
+      "penalty_usd": 112.5,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 22,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3731,
+          "expected_loss_usd": 41.9737,
+          "expected_loss_cents": 4197,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3731,
+      "new_calibrated_prob": 0.3731,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67474",
+      "market": "Europe",
+      "order_region": "Western Europe",
+      "category": "Fishing",
+      "unseen_category": false,
+      "sales_usd": 849.97,
+      "penalty_usd": 127.5,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 22,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3927,
+          "expected_loss_usd": 50.0692,
+          "expected_loss_cents": 5007,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3927,
+      "new_calibrated_prob": 0.3927,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67476",
+      "market": "Europe",
+      "order_region": "Northern Europe",
+      "category": "Basketball",
+      "unseen_category": true,
+      "sales_usd": 999.96,
+      "penalty_usd": 149.99,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 23,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3752,
+          "expected_loss_usd": 56.2762,
+          "expected_loss_cents": 5628,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3752,
+      "new_calibrated_prob": 0.3752,
+      "expected_loss_reduction_usd": 0.0
+    },
+    {
+      "order_id": "ORD-67477",
+      "market": "Europe",
+      "order_region": "Southern Europe",
+      "category": "Men's Footwear",
+      "unseen_category": false,
+      "sales_usd": 169.98,
+      "penalty_usd": 25.5,
+      "current_mode": "Standard Class",
+      "recommended_mode": "Standard Class",
+      "greedy_mode": "Standard Class",
+      "risk_first_mode": "Standard Class",
+      "order_hour": 23,
+      "options": {
+        "Standard Class": {
+          "shipping_mode": "Standard Class",
+          "is_upgrade": false,
+          "upgrade_cost_usd": 0.0,
+          "calibrated_prob": 0.3496,
+          "expected_loss_usd": 8.9148,
+          "expected_loss_cents": 891,
+          "upgrade_cost_cents": 0
+        }
+      },
+      "upgraded": false,
+      "upgrade_cost_usd": 0.0,
+      "baseline_calibrated_prob": 0.3496,
+      "new_calibrated_prob": 0.3496,
+      "expected_loss_reduction_usd": 0.0
+    }
+  ],
+  "solver_metadata": {
+    "engine": "Google OR-Tools CP-SAT",
+    "cost_scale": 100,
+    "cp_sat_status": "OPTIMAL",
+    "solve_time_ms": 2.1533
+  }
+}

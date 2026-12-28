@@ -224,16 +224,18 @@ class DeterministicOfflineProvider:
 
         # 2. Multi-Order Batch CP-SAT Optimizer
         if opt:
-            if opt.get("status") == "INFEASIBLE":
+            if not opt.get("cp_sat"):
                 conflicts = "\n".join(f"  - {c}" for c in opt.get("conflict_diagnosis", []))
                 sections.append(
-                    f"### 2. {'CP-SAT 优化无解诊断' if zh else 'CP-SAT Optimization Infeasible'}\n"
-                    f"- **Status**: `INFEASIBLE`\n{conflicts}"
+                    f"### 2. {'CP-SAT 诊断' if zh else 'CP-SAT diagnostics'}\n"
+                    f"- **Status**: `{opt['status']}`\n{conflicts}"
                 )
             else:
                 cp = opt["cp_sat"]
                 bfb = opt["bang_for_buck_greedy"]
                 gain = opt["combinatorial_gain_vs_strong_greedy_usd"]
+                comparison = f"Greedy USD {bfb['expected_savings_usd']:.2f} · Δ USD {gain:.2f}" if gain is not None else "Greedy N/A"
+                sections.append(f"{opt['status']} · Model scenario only · Manual review")
                 budget = opt["constraints"]["total_budget_usd"]
                 allocs = opt.get("allocations", [])
                 focus = (
@@ -254,7 +256,7 @@ class DeterministicOfflineProvider:
                         f"### 2. 多订单共享运力 CP-SAT 优化（预算 ≤ ${budget:.2f}，N={opt['batch_size']}）\n"
                         f"{focus_line}"
                         f"- **CP-SAT 期望节省**：**`${cp['expected_savings_usd']:.2f}`**（升级 `{cp['upgraded_orders']}` 单，花费 `${cp['total_upgrade_cost_usd']:.2f}`）\n"
-                        f"- **强基线 Bang-for-Buck Greedy**：`${bfb['expected_savings_usd']:.2f}`（CP-SAT 组合增益 **`+${gain:.2f}`**）"
+                        f"{comparison}"
                     )
                 else:
                     focus_line = ""
@@ -270,8 +272,7 @@ class DeterministicOfflineProvider:
                         f"{focus_line}"
                         f"- **CP-SAT Expected Savings**: **`${cp['expected_savings_usd']:.2f}`** "
                         f"({cp['upgraded_orders']} upgraded, spend `${cp['total_upgrade_cost_usd']:.2f}`)\n"
-                        f"- **Bang-for-Buck Greedy (Strong Baseline)**: `${bfb['expected_savings_usd']:.2f}` "
-                        f"(CP-SAT gain **`+${gain:.2f}`**)"
+                        f"{comparison}"
                     )
 
         # 3. Hybrid RAG + Raw-Score Abstention Gate

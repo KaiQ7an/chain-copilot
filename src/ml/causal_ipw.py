@@ -63,11 +63,12 @@ def _build_propensity_pipeline() -> Pipeline:
         transformers=[
             (
                 "cat",
-                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                OneHotEncoder(handle_unknown="ignore", sparse_output=True),
                 CONTEXTUAL_CATEGORICAL_FEATURES,
             ),
             ("num", StandardScaler(), CONTEXTUAL_NUMERICAL_FEATURES),
         ],
+        sparse_threshold=1.0,
         remainder="drop",
     )
     return Pipeline(
@@ -92,6 +93,8 @@ def _weighted_smd(
     v1 = float(np.sum(w1 * (x1 - m1) ** 2))
     v0 = float(np.sum(w0 * (x0 - m0) ** 2))
     pooled_sd = float(np.sqrt(0.5 * (v1 + v0)))
+    if pooled_sd < 1e-9 and abs(m1 - m0) > 1e-9:
+        raise ValueError("Complete separation in balance audit")
     if pooled_sd < 1e-9:
         return 0.0
     return round(abs(m1 - m0) / pooled_sd, 4)
@@ -116,6 +119,8 @@ def run_causal_ipw_audit(
     raw_prop_matrix = prop_pipe.predict_proba(te[CONTEXTUAL_FEATURES])
     class_idx = {c: idx for idx, c in enumerate(classes)}
 
+    if not np.isfinite(raw_prop_matrix).all() or not np.allclose(raw_prop_matrix.sum(axis=1), 1):
+        raise ValueError("Invalid propensity scores")
     # Positivity / overlap diagnostics
     clipped_prop_matrix = np.clip(raw_prop_matrix, PROPENSITY_CLIP_LOW, PROPENSITY_CLIP_HIGH)
     clip_fraction = float(
@@ -126,7 +131,20 @@ def run_causal_ipw_audit(
     for mode in SHIPPING_MODE_TIERS:
         if mode in class_idx:
             col = raw_prop_matrix[:, class_idx[mode]]
+            observed = te[PRIMARY_ACTIONABLE_FEATURE].to_numpy() == mode
+            weights = 1 / clipped_prop_matrix[observed, class_idx[mode]]
+            if not weights.size:
+                continue
             overlap_stats[mode] = {
+                "n": len(weights),
+                "ess": round(float(weights.sum() ** 2 / (weights**2).sum()), 1),
+                "observed_fraction": round(float(observed.mean()), 5),
+                "predicted_fraction": round(float(col.mean()), 5),
+                "max_weight": round(float(weights.max()), 3),
+                "p99_weight": round(float(np.quantile(weights, 0.99)), 3),
+                "observed_clipped": int(
+                    (col[observed] != clipped_prop_matrix[observed, class_idx[mode]]).sum()
+                ),
                 "p05": round(float(np.quantile(col, 0.05)), 4),
                 "p50": round(float(np.quantile(col, 0.50)), 4),
                 "p95": round(float(np.quantile(col, 0.95)), 4),
@@ -152,7 +170,11 @@ def run_causal_ipw_audit(
     t_col = te[PRIMARY_ACTIONABLE_FEATURE].astype(str).to_numpy()
     rng = np.random.default_rng(42)
 
-    balance_cols = ["Sales", "Order Item Quantity", "order_hour", "order_month"]
+    # Include test-only levels in diagnostics, never in model fitting.
+    balance = pd.get_dummies(
+        te[CONTEXTUAL_FEATURES], columns=CONTEXTUAL_CATEGORICAL_FEATURES, dtype=float
+    )
+    balance_cols = balance.columns
     transitions_report: list[dict[str, Any]] = []
 
     for t0, t1 in UPGRADE_TRANSITIONS:
@@ -190,22 +212,38 @@ def run_causal_ipw_audit(
         n = len(aipw_diff)
         boot_idx = rng.integers(0, n, size=(n_bootstrap, n))
         boot_means = aipw_diff[boot_idx].mean(axis=1)
-        ci_low, ci_high = float(np.quantile(boot_means, 0.025)), float(np.quantile(boot_means, 0.975))
+        ci_low, ci_high = (
+            float(np.quantile(boot_means, 0.025)),
+            float(np.quantile(boot_means, 0.975)),
+        )
 
         # 5. Covariate balance (SMD before vs after IPW)
         smd_before = []
         smd_after = []
         for col in balance_cols:
-            if col in te.columns:
-                vals = te[col].to_numpy(dtype=float)
+            if col in balance.columns:
+                vals = balance[col].to_numpy(dtype=float)
                 smd_before.append(
                     _weighted_smd(vals, m1, m0, np.ones(int(m1.sum())), np.ones(int(m0.sum())))
                 )
                 smd_after.append(_weighted_smd(vals, m1, m0, (1.0 / e1)[m1], (1.0 / e0)[m0]))
 
+        pair = raw_prop_matrix[:, class_idx[t1]] / (
+            raw_prop_matrix[:, class_idx[t0]] + raw_prop_matrix[:, class_idx[t1]]
+        )
+        lower = max(pair[m0].min(), pair[m1].min())
+        upper = min(pair[m0].max(), pair[m1].max())
         transitions_report.append(
             {
                 "from_mode": t0,
+                "pair_score_common_range": [float(lower), float(upper)],
+                "outside_common_range_fraction_all": float(
+                    ((pair < lower) | (pair > upper)).mean()
+                ),
+                "worst_covariate_after": balance_cols[np.argmax(smd_after)],
+                "smd_before_after": dict(
+                    zip(balance_cols, zip(smd_before, smd_after, strict=True), strict=True)
+                ),
                 "to_mode": t1,
                 "n_control": int(m0.sum()),
                 "n_treated": int(m1.sum()),
@@ -227,15 +265,16 @@ def run_causal_ipw_audit(
         "propensity_clip_fraction": round(clip_fraction, 4),
         "propensity_overlap_quantiles": overlap_stats,
         "transitions": transitions_report,
-        "methodology_caveat": (
-            "IPW and Doubly-Robust AIPW adjust for measured contextual confounders "
-            "(Market, Region, Category, Segment, Payment, Sales, Order Time) under conditional "
-            "ignorability. Unmeasured confounders (e.g., unobserved customer urgency) still require "
-            "online randomized A/B experiments."
-        ),
+        "bootstrap_replicates": n_bootstrap,
+        "seed": 42,
+        "methodology_caveat": "Observational contrasts only. Mode changes the SLA. Unobserved urgency, lane capacity, cancellation and drift can bias estimates. Order bootstrap holds models fixed and ignores time dependence. SHAP describes the raw model only.",
     }
 
-    out = output_path if output_path is not None else (settings.artifacts_path / "causal_ipw_report.json")
+    out = (
+        output_path
+        if output_path is not None
+        else (settings.artifacts_path / "causal_ipw_report.json")
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

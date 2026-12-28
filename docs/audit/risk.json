@@ -1,0 +1,233 @@
+{
+  "raw_sha256": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6",
+  "raw_rows": 180519,
+  "unique_orders": 65752,
+  "splits": [
+    46026,
+    9863,
+    9863
+  ],
+  "features": [
+    "Shipping Mode",
+    "Order Region",
+    "Market",
+    "Category Name",
+    "Department Name",
+    "Customer Segment",
+    "Type",
+    "Days for shipment (scheduled)",
+    "Order Item Quantity",
+    "Sales",
+    "Order Item Discount Rate",
+    "Order Item Product Price",
+    "Latitude",
+    "Longitude",
+    "order_month",
+    "order_dayofweek",
+    "order_hour",
+    "item_count"
+  ],
+  "schedule": {
+    "Same Day": 0,
+    "First Class": 1,
+    "Second Class": 2,
+    "Standard Class": 4
+  },
+  "schedule_label_disagreements": {
+    "Shipping canceled": 1650
+  },
+  "cancelled": 2855,
+  "max_shipping_days": 6,
+  "unseen_categories": 8479,
+  "raw": {
+    "n": 9863,
+    "observed": 0.5505424313089323,
+    "predicted": 0.5541415810585022,
+    "auc": 0.7732010340992698,
+    "brier": 0.1829894632101059,
+    "ece": 0.0228,
+    "endpoints": {
+      "0": {
+        "n": 0,
+        "late": 0
+      },
+      "1": {
+        "n": 0,
+        "late": 0
+      }
+    }
+  },
+  "calibrated": {
+    "n": 9863,
+    "observed": 0.5505424313089323,
+    "predicted": 0.546277565883404,
+    "auc": 0.772876621388473,
+    "brier": 0.18271095657500197,
+    "ece": 0.0161,
+    "endpoints": {
+      "0": {
+        "n": 239,
+        "late": 0
+      },
+      "1": {
+        "n": 1310,
+        "late": 1309
+      }
+    }
+  },
+  "by_mode": {
+    "First Class": {
+      "n": 1513,
+      "observed": 0.9504296100462657,
+      "predicted": 0.9503773745920039,
+      "auc": 0.8769911914696338,
+      "brier": 0.041201449144261604,
+      "ece": 0.0154,
+      "endpoints": {
+        "0": {
+          "n": 0,
+          "late": 0
+        },
+        "1": {
+          "n": 1096,
+          "late": 1096
+        }
+      }
+    },
+    "Same Day": {
+      "n": 539,
+      "observed": 0.5027829313543599,
+      "predicted": 0.5113683125170048,
+      "auc": 0.9917524921517872,
+      "brier": 0.024379103855375485,
+      "ece": 0.0102,
+      "endpoints": {
+        "0": {
+          "n": 239,
+          "late": 0
+        },
+        "1": {
+          "n": 214,
+          "late": 213
+        }
+      }
+    },
+    "Second Class": {
+      "n": 1923,
+      "observed": 0.7691107644305772,
+      "predicted": 0.7540129564636645,
+      "auc": 0.547939927757372,
+      "brier": 0.17717960770576785,
+      "ece": 0.0404,
+      "endpoints": {
+        "0": {
+          "n": 0,
+          "late": 0
+        },
+        "1": {
+          "n": 0,
+          "late": 0
+        }
+      }
+    },
+    "Standard Class": {
+      "n": 5888,
+      "observed": 0.38077445652173914,
+      "predicted": 0.377788761688862,
+      "auc": 0.5339220990779431,
+      "brier": 0.23537426113242835,
+      "ece": 0.0089,
+      "endpoints": {
+        "0": {
+          "n": 0,
+          "late": 0
+        },
+        "1": {
+          "n": 0,
+          "late": 0
+        }
+      }
+    }
+  },
+  "shipping_at_or_after_boundary": [
+    206,
+    205
+  ],
+  "seven_day_gap": {
+    "train": 45626,
+    "val": 9456,
+    "test_metrics": {
+      "n": 9863,
+      "observed": 0.5505424313089323,
+      "predicted": 0.5467373483136876,
+      "auc": 0.7706730120114544,
+      "brier": 0.18294097714600355,
+      "ece": 0.0104,
+      "endpoints": {
+        "0": {
+          "n": 245,
+          "late": 0
+        },
+        "1": {
+          "n": 1304,
+          "late": 1304
+        }
+      }
+    }
+  },
+  "first_to_same": {
+    "n": 1513,
+    "one_to_zero": 540,
+    "mean_change": -0.4834974809974553
+  },
+  "same_day_clock": {
+    "before_noon": {
+      "n": 252,
+      "late": 0
+    },
+    "from_noon": {
+      "n": 287,
+      "late": 271
+    }
+  },
+  "constant_hour": {
+    "overall": {
+      "n": 9863,
+      "observed": 0.5505424313089323,
+      "predicted": 0.5492006624987156,
+      "auc": 0.7384553900326489,
+      "brier": 0.1958565760853427,
+      "ece": 0.009,
+      "endpoints": {
+        "0": {
+          "n": 4,
+          "late": 2
+        },
+        "1": {
+          "n": 1097,
+          "late": 1097
+        }
+      }
+    },
+    "same_day": {
+      "n": 539,
+      "observed": 0.5027829313543599,
+      "predicted": 0.43467076965961915,
+      "auc": 0.4884961722751556,
+      "brier": 0.26029618627938644,
+      "ece": 0.0994,
+      "endpoints": {
+        "0": {
+          "n": 0,
+          "late": 0
+        },
+        "1": {
+          "n": 0,
+          "late": 0
+        }
+      }
+    },
+    "one_to_zero": 0
+  },
+  "top30_unseen_category": 30
+}

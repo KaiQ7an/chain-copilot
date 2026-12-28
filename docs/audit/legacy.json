@@ -1,0 +1,2409 @@
+{
+  "generated_at": "2026-12-28T06:45:50.619107+00:00",
+  "batch_size": 30,
+  "selection_strategy": "top_risk",
+  "total_budget_usd": 250.0,
+  "scenarios": [
+    {
+      "penalty_multiplier": 0.05,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 323.7,
+      "cp_sat_loss_usd": 323.7,
+      "cp_sat_savings_usd": 0.0,
+      "cp_sat_reroute_rate_pct": 0.0,
+      "bang_for_buck_loss_usd": 323.7,
+      "bang_for_buck_savings_usd": 0.0,
+      "risk_first_savings_usd": 0.0,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0,
+      "constraints": {
+        "total_budget_usd": 250.0,
+        "penalty_multiplier": 0.05,
+        "shared_capacities": {
+          "Standard Class": 60,
+          "Second Class": 35,
+          "First Class": 35,
+          "Same Day": 8
+        },
+        "operational_constraints_enabled": true,
+        "cutoff_hours": {
+          "Standard Class": 23,
+          "Second Class": 21,
+          "First Class": 18,
+          "Same Day": 14
+        },
+        "cutoff_blocked_candidates": 8,
+        "market_express_cap": 3,
+        "constraint_families_count": 4
+      },
+      "plan": {
+        "strategy": "CP-SAT (Exact Optimal)",
+        "total_expected_loss_usd": 323.7,
+        "total_upgrade_cost_usd": 0.0,
+        "expected_savings_usd": 0.0,
+        "upgraded_orders": 0,
+        "reroute_rate_pct": 0.0,
+        "tier_usage": {
+          "Standard Class": 0,
+          "Second Class": 0,
+          "First Class": 28,
+          "Same Day": 2
+        },
+        "market_upgrade_usage": {}
+      },
+      "decisions": [
+        {
+          "id": "ORD-76826",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76854",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76856",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76895",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76896",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76898",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76900",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76901",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76902",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76903",
+          "market": "Pacific Asia",
+          "hour": 14,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76908",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76909",
+          "market": "Pacific Asia",
+          "hour": 16,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76931",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76932",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76940",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76941",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76942",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76943",
+          "market": "Pacific Asia",
+          "hour": 4,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76947",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76948",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76985",
+          "market": "Pacific Asia",
+          "hour": 18,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76987",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76988",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77007",
+          "market": "Pacific Asia",
+          "hour": 2,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77033",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77034",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 34.79,
+              "expected_loss_cents": 3479,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77043",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77044",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77049",
+          "market": "Pacific Asia",
+          "hour": 17,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77079",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 10.79,
+              "expected_loss_cents": 1079,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        }
+      ]
+    },
+    {
+      "penalty_multiplier": 0.15,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 971.1,
+      "cp_sat_loss_usd": 945.99,
+      "cp_sat_savings_usd": 25.11,
+      "cp_sat_reroute_rate_pct": 10.0,
+      "bang_for_buck_loss_usd": 945.99,
+      "bang_for_buck_savings_usd": 25.11,
+      "risk_first_savings_usd": 25.11,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0,
+      "constraints": {
+        "total_budget_usd": 250.0,
+        "penalty_multiplier": 0.15,
+        "shared_capacities": {
+          "Standard Class": 60,
+          "Second Class": 35,
+          "First Class": 35,
+          "Same Day": 8
+        },
+        "operational_constraints_enabled": true,
+        "cutoff_hours": {
+          "Standard Class": 23,
+          "Second Class": 21,
+          "First Class": 18,
+          "Same Day": 14
+        },
+        "cutoff_blocked_candidates": 8,
+        "market_express_cap": 3,
+        "constraint_families_count": 4
+      },
+      "plan": {
+        "strategy": "CP-SAT (Exact Optimal)",
+        "total_expected_loss_usd": 945.99,
+        "total_upgrade_cost_usd": 72.0,
+        "expected_savings_usd": 25.11,
+        "upgraded_orders": 3,
+        "reroute_rate_pct": 10.0,
+        "tier_usage": {
+          "Standard Class": 0,
+          "Second Class": 0,
+          "First Class": 25,
+          "Same Day": 5
+        },
+        "market_upgrade_usage": {
+          "Pacific Asia": 3
+        }
+      },
+      "decisions": [
+        {
+          "id": "ORD-76826",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76854",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76856",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76895",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76896",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76898",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76900",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76901",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76902",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76903",
+          "market": "Pacific Asia",
+          "hour": 14,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76908",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76909",
+          "market": "Pacific Asia",
+          "hour": 16,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76931",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76932",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76940",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76941",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76942",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76943",
+          "market": "Pacific Asia",
+          "hour": 4,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76947",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76948",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76985",
+          "market": "Pacific Asia",
+          "hour": 18,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76987",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76988",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77007",
+          "market": "Pacific Asia",
+          "hour": 2,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77033",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77034",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 56.37,
+              "expected_loss_cents": 5637,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77043",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77044",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77049",
+          "market": "Pacific Asia",
+          "hour": 17,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77079",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 32.37,
+              "expected_loss_cents": 3237,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        }
+      ]
+    },
+    {
+      "penalty_multiplier": 0.3,
+      "status": "OPTIMAL",
+      "baseline_loss_usd": 1942.5,
+      "cp_sat_loss_usd": 1820.25,
+      "cp_sat_savings_usd": 122.25,
+      "cp_sat_reroute_rate_pct": 10.0,
+      "bang_for_buck_loss_usd": 1820.25,
+      "bang_for_buck_savings_usd": 122.25,
+      "risk_first_savings_usd": 122.25,
+      "cp_sat_gain_over_strong_greedy_usd": 0.0,
+      "constraints": {
+        "total_budget_usd": 250.0,
+        "penalty_multiplier": 0.3,
+        "shared_capacities": {
+          "Standard Class": 60,
+          "Second Class": 35,
+          "First Class": 35,
+          "Same Day": 8
+        },
+        "operational_constraints_enabled": true,
+        "cutoff_hours": {
+          "Standard Class": 23,
+          "Second Class": 21,
+          "First Class": 18,
+          "Same Day": 14
+        },
+        "cutoff_blocked_candidates": 8,
+        "market_express_cap": 3,
+        "constraint_families_count": 4
+      },
+      "plan": {
+        "strategy": "CP-SAT (Exact Optimal)",
+        "total_expected_loss_usd": 1820.25,
+        "total_upgrade_cost_usd": 72.0,
+        "expected_savings_usd": 122.25,
+        "upgraded_orders": 3,
+        "reroute_rate_pct": 10.0,
+        "tier_usage": {
+          "Standard Class": 0,
+          "Second Class": 0,
+          "First Class": 25,
+          "Same Day": 5
+        },
+        "market_upgrade_usage": {
+          "Pacific Asia": 3
+        }
+      },
+      "decisions": [
+        {
+          "id": "ORD-76826",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76854",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76856",
+          "market": "Pacific Asia",
+          "hour": 21,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76895",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76896",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76898",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76900",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76901",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76902",
+          "market": "Pacific Asia",
+          "hour": 13,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76903",
+          "market": "Pacific Asia",
+          "hour": 14,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76908",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76909",
+          "market": "Pacific Asia",
+          "hour": 16,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76931",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76932",
+          "market": "Pacific Asia",
+          "hour": 0,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76940",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76941",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76942",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76943",
+          "market": "Pacific Asia",
+          "hour": 4,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76947",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76948",
+          "market": "Pacific Asia",
+          "hour": 5,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76985",
+          "market": "Pacific Asia",
+          "hour": 18,
+          "current": "Same Day",
+          "options": {
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "Same Day"
+        },
+        {
+          "id": "ORD-76987",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-76988",
+          "market": "Pacific Asia",
+          "hour": 19,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77007",
+          "market": "Pacific Asia",
+          "hour": 2,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77033",
+          "market": "Pacific Asia",
+          "hour": 11,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77034",
+          "market": "Pacific Asia",
+          "hour": 12,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 88.75,
+              "expected_loss_cents": 8875,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77043",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77044",
+          "market": "Pacific Asia",
+          "hour": 15,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77049",
+          "market": "Pacific Asia",
+          "hour": 17,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            }
+          },
+          "cp": "First Class",
+          "greedy": "First Class"
+        },
+        {
+          "id": "ORD-77079",
+          "market": "Pacific Asia",
+          "hour": 3,
+          "current": "First Class",
+          "options": {
+            "First Class": {
+              "shipping_mode": "First Class",
+              "is_upgrade": false,
+              "upgrade_cost_usd": 0.0,
+              "calibrated_prob": 1.0,
+              "expected_loss_usd": 64.75,
+              "expected_loss_cents": 6475,
+              "upgrade_cost_cents": 0
+            },
+            "Same Day": {
+              "shipping_mode": "Same Day",
+              "is_upgrade": true,
+              "upgrade_cost_usd": 24.0,
+              "calibrated_prob": 0.0,
+              "expected_loss_usd": 24.0,
+              "expected_loss_cents": 2400,
+              "upgrade_cost_cents": 2400
+            }
+          },
+          "cp": "Same Day",
+          "greedy": "First Class"
+        }
+      ]
+    }
+  ]
+}

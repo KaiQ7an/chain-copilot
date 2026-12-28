@@ -54,6 +54,7 @@ export const api = {
     enable_operational_constraints?: boolean;
     same_day_cutoff_hour?: number;
     market_express_cap?: number;
+    replay_day?: string;
     custom_orders?: OrderRecord[];
     include_sensitivity?: boolean;
   }) =>

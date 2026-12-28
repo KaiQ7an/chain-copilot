@@ -26,6 +26,8 @@ from src.config import settings
 from src.data.leakage_audit import (
     ALL_MODEL_FEATURES,
     DERIVED_ACTIONABLE_FEATURE,
+    MODEL_CATEGORICAL_FEATURES,
+    MODEL_NUMERICAL_FEATURES,
     PRIMARY_ACTIONABLE_FEATURE,
     SHIPPING_MODE_RANK,
     SHIPPING_MODE_TIERS,
@@ -58,7 +60,32 @@ app.add_middleware(
 )
 
 
+def validate_orders(rows):
+    if not rows:
+        raise HTTPException(422, "Empty batch")
+    df = pd.DataFrame(rows)
+    required = ["order_id", *ALL_MODEL_FEATURES]
+    if (
+        set(required) - set(df)
+        or df[required].isna().any().any()
+        or df.order_id.astype(str).duplicated().any()
+    ):
+        raise HTTPException(422, "Provide complete model features and unique order IDs")
+    for col in ["order_id", *MODEL_CATEGORICAL_FEATURES]:
+        if not all(isinstance(v, str) and v.strip() for v in df[col]):
+            raise HTTPException(422, f"Expected nonempty text in {col}")
+    schedule = load_scheduled_days_map(settings.artifacts_path)
+    if not df[PRIMARY_ACTIONABLE_FEATURE].map(schedule).eq(df[DERIVED_ACTIONABLE_FEATURE]).all():
+        raise HTTPException(422, "Unknown tier or schedule mismatch")
+    for c in MODEL_NUMERICAL_FEATURES:
+        if not pd.api.types.is_numeric_dtype(df[c]) or not df[c].between(-1e10, 1e10).all():
+            raise HTTPException(422, f"Invalid numeric input: {c}")
+    if not df.order_hour.isin(range(24)).all() or df.Sales.lt(0).any():
+        raise HTTPException(422, "Invalid hour or sales")
+
+
 class BatchOptimizeRequest(BaseModel):
+    replay_day: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     batch_size: int = Field(default=30, ge=1, le=100)
     total_budget: float = Field(default=250.0, ge=0.0, le=5000.0)
     penalty_multiplier: float = Field(default=0.15, ge=0.01, le=1.0)
@@ -134,7 +161,9 @@ def health() -> dict[str, Any]:
     rag_meta = _read_json(settings.artifacts_path / "rag_index_meta.json") or {}
     prep = _read_json(settings.artifacts_path / "data_prep_report.json") or {}
     key_present = has_valid_openai_key()
-    llm_mode = settings.llm_provider if (settings.llm_provider == "openai" and key_present) else "offline"
+    llm_mode = (
+        settings.llm_provider if (settings.llm_provider == "openai" and key_present) else "offline"
+    )
 
     return {
         "status": "ok",
@@ -144,8 +173,12 @@ def health() -> dict[str, Any]:
         "llm_effective_mode": llm_mode,
         "openai_key_present": key_present,
         "llm_timeout_seconds": settings.llm_timeout_seconds,
-        "embedding_backend": rag_meta.get("embedding_backend", "uninitialized") if isinstance(rag_meta, dict) else "uninitialized",
-        "embedding_mode": rag_meta.get("embedding_mode", "uninitialized") if isinstance(rag_meta, dict) else "uninitialized",
+        "embedding_backend": rag_meta.get("embedding_backend", "uninitialized")
+        if isinstance(rag_meta, dict)
+        else "uninitialized",
+        "embedding_mode": rag_meta.get("embedding_mode", "uninitialized")
+        if isinstance(rag_meta, dict)
+        else "uninitialized",
         "rag_thresholds": {
             "vector_min_sim_online": settings.rag_vector_min_sim_online,
             "vector_min_sim_offline": settings.rag_vector_min_sim_offline,
@@ -265,6 +298,7 @@ def inspect_custom_order(order: dict[str, Any]) -> dict[str, Any]:
             status_code=400,
             detail=f"Order payload must include '{PRIMARY_ACTIONABLE_FEATURE}'.",
         )
+    validate_orders([order])
     return _inspect_order_record(order)
 
 
@@ -319,7 +353,7 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
         "order_month": 6,
         "order_dayofweek": 2,
         "order_hour": 11,
-        "Late_delivery_risk": 0,
+        "item_count": 1,
     }
     for col, val in defaults.items():
         if col not in df.columns:
@@ -327,14 +361,12 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
             if col != "Late_delivery_risk":
                 warnings.append(f"Column '{col}' not in CSV; filled default '{val}'.")
 
-    # Normalize unknown shipping modes safely
-    df[PRIMARY_ACTIONABLE_FEATURE] = df[PRIMARY_ACTIONABLE_FEATURE].astype(str).apply(
-        lambda m: m if m in SHIPPING_MODE_RANK else "Standard Class"
-    )
     if DERIVED_ACTIONABLE_FEATURE not in df.columns:
-        df[DERIVED_ACTIONABLE_FEATURE] = df[PRIMARY_ACTIONABLE_FEATURE].map(schedule_map).astype(int)
+        df[DERIVED_ACTIONABLE_FEATURE] = df[PRIMARY_ACTIONABLE_FEATURE].map(schedule_map)
 
-    rows = df.to_dict(orient="records")
+    df["order_id"] = df["order_id"].astype("string")
+    rows = df[["order_id", *ALL_MODEL_FEATURES]].to_dict(orient="records")
+    validate_orders(rows)
     probs = get_predictor().predict_batch_calibrated(rows)
     for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
         row["raw_late_prob"] = raw_p
@@ -352,7 +384,22 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
 
 @app.post("/api/optimize/batch")
 def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
+    if req.custom_orders is not None:
+        validate_orders(req.custom_orders)
+    if any(k not in SHIPPING_MODE_RANK or v < 0 for k, v in (req.capacity_overrides or {}).items()):
+        raise HTTPException(422, "Invalid capacity tier or slot count")
     custom_batch = req.custom_orders[: req.batch_size] if req.custom_orders else None
+    if req.replay_day:
+        prep = _read_json(settings.artifacts_path / "data_prep_report.json") or {}
+        if custom_batch or prep.get("data_source") != "kaggle_dataco_real_csv":
+            raise HTTPException(422, "Replay requires the public DataCo test split only")
+        test = pd.read_csv(settings.processed_path / "test.csv")
+        day = test.loc[
+            test.order_date.str[:10] == req.replay_day, ["order_id", *ALL_MODEL_FEATURES]
+        ]
+        if day.empty:
+            raise HTTPException(422, "No test orders for this day")
+        custom_batch = day.to_dict("records")
     result = solve_batch_optimization(
         batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
         total_budget=req.total_budget,
@@ -364,7 +411,11 @@ def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
         same_day_cutoff_hour=req.same_day_cutoff_hour,
         market_express_cap=req.market_express_cap,
     )
-    if req.include_sensitivity and result["status"] != "INFEASIBLE":
+    result["replay_day"] = req.replay_day
+    if req.replay_day:
+        result["selection_strategy"] = "all_day"
+        result["waves"] = [int(sum(day.order_hour // 8 == i)) for i in range(3)]
+    if req.include_sensitivity and result["cp_sat"] is not None:
         result["sensitivity"] = compute_penalty_sensitivity(
             batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
             total_budget=req.total_budget,
@@ -389,3 +440,77 @@ def copilot_chat(req: CopilotChatRequest) -> dict[str, Any]:
         provider_override=req.provider,
         language=req.language,
     )
+
+
+@app.get("/api/dispatch/{day}")
+def review_dispatch(
+    day: str, budget: int = Query(250, ge=0, le=5000), slots: int = Query(8, ge=0, le=100)
+):
+    """Separate public replay, without CSV uploads or remote provider calls."""
+    from src.reasoning.dispatch import compare, policy
+
+    config = policy()
+    config.budget_cents = budget * 100
+    config.tiers["Same Day"].slots = slots
+    try:
+        return compare(day, config)
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "Local DataCo CSV and processed splits required") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/stochastic/summary")
+def stochastic_summary() -> dict[str, Any]:
+    """Return precomputed 147-day probabilistic demand, SAA CP-SAT & Pareto frontier audit."""
+    from src.config import ROOT_DIR
+
+    path = ROOT_DIR / "docs/audit/stochastic.json"
+    if not path.exists():
+        raise HTTPException(
+            503, "Stochastic audit report missing. Run `python -m eval.stochastic` first."
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/validation/summary")
+def validation_summary() -> dict[str, Any]:
+    """Return precomputed ChainCopilot V2.3 Stochastic Decision Validation audit."""
+    from src.config import ROOT_DIR
+
+    path = ROOT_DIR / "docs/audit/validation.json"
+    if not path.exists():
+        raise HTTPException(
+            503, "Validation audit report missing. Run `python -m eval.validation` first."
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/stochastic/{day}")
+def review_stochastic_day(
+    day: str,
+    budget: int = Query(250, ge=0, le=5000),
+    slots: int = Query(8, ge=0, le=100),
+    shortage_penalty: float = Query(600.0, ge=0.0, le=10000.0),
+    scenarios: int = Query(128, ge=16, le=512),
+    seed: int = Query(42, ge=0, le=999999),
+) -> dict[str, Any]:
+    """Live single-day probabilistic forecast, Monte Carlo simulation & Two-Stage SAA replay."""
+    from src.reasoning.dispatch import policy
+    from src.reasoning.stochastic import compare_day_stochastic
+
+    config = policy()
+    config.budget_cents = budget * 100
+    config.tiers["Same Day"].slots = slots
+    try:
+        return compare_day_stochastic(
+            day,
+            config,
+            shortage_penalty_usd=shortage_penalty,
+            n_scenarios=scenarios,
+            seed=seed,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "Local DataCo CSV and processed splits required") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

@@ -1,0 +1,14 @@
+{
+  "source": "illustrative",
+  "currency": "USD",
+  "clock": "recorded_hour",
+  "budget_cents": 25000,
+  "penalty_bps": 1500,
+  "market_limit": 3,
+  "tiers": {
+    "Standard Class": {"price_cents": 0, "slots": 60, "cutoff": 23},
+    "Second Class": {"price_cents": 1400, "slots": 35, "cutoff": 21},
+    "First Class": {"price_cents": 2800, "slots": 35, "cutoff": 18},
+    "Same Day": {"price_cents": 5200, "slots": 8, "cutoff": 14}
+  }
+}

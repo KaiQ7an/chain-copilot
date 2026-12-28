@@ -1,4 +1,8 @@
-import { Fragment, useEffect, useId, useMemo, useState } from "react";
+import { Dispatch } from "../components/Dispatch";
+import { StochasticPanel } from "../components/StochasticPanel";
+import { ValidationPanel } from "../components/ValidationPanel";
+import { Review, usd } from "../components/Review";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -61,7 +65,8 @@ export function RiskBatchPage({
   onSelectOrder,
   onOpenCopilot,
 }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const zh = lang.startsWith("zh");
   const tableCaptionId = useId();
   const searchId = useId();
   const riskFilterId = useId();
@@ -79,6 +84,8 @@ export function RiskBatchPage({
   const [inspectLoading, setInspectLoading] = useState(false);
 
   // Batch CP-SAT simulator state
+  const requestId = useRef(0);
+  const [replayDay,setReplayDay] = useState("");
   const [batchSize, setBatchSize] = useState(30);
   const [totalBudget, setTotalBudget] = useState(250);
   const [penaltyMult, setPenaltyMult] = useState(0.15);
@@ -154,8 +161,11 @@ export function RiskBatchPage({
     nextStrategy = selectionStrategy,
     nextCutoff = sameDayCutoff,
     nextMarketCap = marketExpressCap,
-    nextCustomOrders = customOrders
+    nextCustomOrders = customOrders,
+    day = replayDay
   ) => {
+    const token = ++requestId.current;
+    setOptResult(null);
     setOptLoading(true);
     setOptError(null);
     try {
@@ -168,14 +178,15 @@ export function RiskBatchPage({
         enable_operational_constraints: true,
         same_day_cutoff_hour: nextCutoff,
         market_express_cap: nextMarketCap,
+        replay_day: nextCustomOrders ? undefined : day || undefined,
         custom_orders: nextCustomOrders ?? undefined,
         include_sensitivity: true,
       });
-      setOptResult(res);
+      if(token === requestId.current) setOptResult(res);
     } catch (err) {
-      setOptError(err instanceof Error ? err.message : String(err));
+      if(token === requestId.current) setOptError(err instanceof Error ? err.message : String(err));
     } finally {
-      setOptLoading(false);
+      if(token === requestId.current) setOptLoading(false);
     }
   };
 
@@ -205,6 +216,8 @@ export function RiskBatchPage({
     try {
       const csvText = await file.text();
       const res = await api.uploadOrdersCsv({ filename: file.name, csv_text: csvText });
+      setReplayDay("");
+      setInspectCache({});
       setCustomOrders(res.items);
       setCustomFilename(res.filename);
       setUploadWarnings(res.warnings);
@@ -247,7 +260,7 @@ export function RiskBatchPage({
       "order_region",
       "sales_usd",
       "current_mode",
-      "recommended_mode",
+      "recommended_mode", "greedy_mode", "scenario_only",
       "upgraded",
       "upgrade_cost_usd",
       "baseline_calibrated_prob",
@@ -264,7 +277,7 @@ export function RiskBatchPage({
           a.sales_usd,
           `"${a.current_mode}"`,
           `"${a.recommended_mode}"`,
-          a.upgraded,
+          a.greedy_mode, true, a.upgraded,
           a.upgrade_cost_usd,
           a.baseline_calibrated_prob,
           a.new_calibrated_prob,
@@ -281,18 +294,20 @@ export function RiskBatchPage({
     const md = [
       `# ChainCopilot Executive Fulfillment Decision Brief`,
       `- **Generated**: ${new Date().toISOString()}`,
-      `- **Dataset**: ${customFilename ? `Custom CSV (${customFilename}, ${customOrders?.length ?? 0} orders)` : "Real Kaggle DataCo Held-Out Test Split"}`,
-      `- **Constraints Enforced**: ${optResult.constraints.constraint_families_count ?? 4} families (Shared Tier Cap · Global Budget $${optResult.constraints.total_budget_usd} · Same-Day Cut-Off ${sameDayCutoff}:00 · Regional Hub Cap ${marketExpressCap}/Market)`,
+      `- **Dataset**: ${customFilename ? `Custom CSV (${customFilename}, ${customOrders?.length ?? 0} orders)` : metrics.data_prep_report?.data_source}`,
+      `- **Batch**: ${optResult.replay_day ?? "Selected cohort"} · ${optResult.batch_size} orders`,
+      `- **Constraints Enforced**: ${optResult.constraints.constraint_families_count ?? 4} families (Shared Tier Cap · Global Budget $${optResult.constraints.total_budget_usd} · Same-Day Cut-Off hour ≤ ${optResult.constraints.cutoff_hours?.["Same Day"]} · Regional Hub Cap ${optResult.constraints.market_express_cap}/Market)`,
       `- **Cut-Off Blocked Candidates**: ${optResult.constraints.cutoff_blocked_candidates ?? 0}`,
       ``,
+      `Scenario only. No savings verified. Baseline feasible: ${optResult.baseline.feasible}. Penalty = sales × ${optResult.constraints.penalty_multiplier}.`,
       `## Optimization Summary (CP-SAT vs Baselines)`,
-      `| Strategy | Upgraded Orders | Upgrade Spend | Expected Net Savings |`,
+      `| Strategy | Upgraded Orders | Upgrade Spend | Modeled difference vs keep |`,
       `| :--- | :---: | :---: | :---: |`,
-      `| **CP-SAT Exact Optimal** | ${optResult.cp_sat.upgraded_orders} (${optResult.cp_sat.reroute_rate_pct}%) | $${optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)} | **$${optResult.cp_sat.expected_savings_usd.toFixed(2)}** |`,
-      `| Bang-for-Buck Greedy | ${optResult.bang_for_buck_greedy?.upgraded_orders ?? 0} | $${optResult.bang_for_buck_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
-      `| Risk-First Greedy | ${optResult.risk_first_greedy?.upgraded_orders ?? 0} | $${optResult.risk_first_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.risk_first_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
+      `| **CP-SAT ${optResult.status}** | ${optResult.cp_sat.upgraded_orders} (${optResult.cp_sat.reroute_rate_pct}%) | $${optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)} | **$${optResult.cp_sat.expected_savings_usd.toFixed(2)}** |`,
+      !optResult.bang_for_buck_greedy?.feasible ? "| bang_for_buck_greedy | Invalid | — | — |" : `| Bang-for-Buck Greedy | ${optResult.bang_for_buck_greedy?.upgraded_orders ?? 0} | $${optResult.bang_for_buck_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
+      !optResult.risk_first_greedy?.feasible ? "| risk_first_greedy | Invalid | — | — |" : `| Risk-First Greedy | ${optResult.risk_first_greedy?.upgraded_orders ?? 0} | $${optResult.risk_first_greedy?.total_upgrade_cost_usd.toFixed(2) ?? "0.00"} | $${optResult.risk_first_greedy?.expected_savings_usd.toFixed(2) ?? "0.00"} |`,
       ``,
-      `## Approved Carrier Rerouting Manifest (${upgradedRows.length} Orders)`,
+      `## Proposed changes for manual review (${upgradedRows.length} Orders)`,
       `| Order ID | Market | Transition | Cost | Calibrated Prob Shift | Net Savings |`,
       `| :--- | :--- | :--- | :---: | :---: | :---: |`,
       ...upgradedRows.map(
@@ -310,10 +325,6 @@ export function RiskBatchPage({
   );
   const rawXgb = metrics.model_metrics?.models.find((m) => m.model === "XGBoost (Raw)");
   const isFallbackData = metrics.data_prep_report?.data_source !== "kaggle_dataco_real_csv";
-
-  const baseScenario = metrics.optimizer_sensitivity?.scenarios.find(
-    (s) => Math.abs(s.penalty_multiplier - 0.15) < 0.001
-  );
 
   // Merge calibration curve points for Recharts comparison
   const calibrationPlotData = useMemo(() => {
@@ -340,7 +351,7 @@ export function RiskBatchPage({
     if (!optResult || optResult.status === "INFEASIBLE" || !optResult.cp_sat) return [];
     return [
       {
-        strategy: "CP-SAT Optimal",
+        strategy: "CP-SAT",
         savings: optResult.cp_sat.expected_savings_usd,
         cost: optResult.cp_sat.total_upgrade_cost_usd,
       },
@@ -354,7 +365,7 @@ export function RiskBatchPage({
         savings: optResult.risk_first_greedy?.expected_savings_usd ?? 0,
         cost: optResult.risk_first_greedy?.total_upgrade_cost_usd ?? 0,
       },
-    ];
+    ].filter((_,i)=>[true,optResult.bang_for_buck_greedy?.feasible,optResult.risk_first_greedy?.feasible][i]);
   }, [optResult]);
 
   const toggleExpand = (orderId: string) => {
@@ -454,18 +465,8 @@ export function RiskBatchPage({
         />
         <KpiCard
           label={t.kpiCpsatGainLabel}
-          value={
-            optResult && optResult.cp_sat
-              ? `+$${optResult.combinatorial_gain_vs_strong_greedy_usd.toFixed(2)}`
-              : baseScenario
-                ? `+$${baseScenario.cp_sat_gain_over_strong_greedy_usd.toFixed(2)}`
-                : "—"
-          }
-          subtext={
-            optResult && optResult.cp_sat
-              ? `Net savings $${optResult.cp_sat.expected_savings_usd.toFixed(0)} vs $${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(0)}`
-              : "Sensitivity baseline (penalty=0.15, $250)"
-          }
+          value={usd(optResult?.combinatorial_gain_vs_strong_greedy_usd)}
+          subtext={zh ? "情景模型差额，未验证实际收益" : "Modeled difference · scenario only"}
           icon={<TrendingUp className="h-4 w-4" />}
           tone="emerald"
         />
@@ -516,6 +517,7 @@ export function RiskBatchPage({
               type="button"
               onClick={() => {
                 setCustomOrders(null);
+                setInspectCache({});
                 setCustomFilename(null);
                 setUploadWarnings([]);
                 void runBatchOptimization(batchSize, totalBudget, penaltyMult, capOverrides, selectionStrategy, sameDayCutoff, marketExpressCap, null);
@@ -848,6 +850,9 @@ export function RiskBatchPage({
         </div>
       </Panel>
 
+      {!customOrders && !isFallbackData && <Dispatch zh={zh} />}
+      {!customOrders && !isFallbackData && <StochasticPanel zh={zh} />}
+      {!customOrders && !isFallbackData && <ValidationPanel zh={zh} />}
       {/* Batch CP-SAT Simulator */}
       <Panel
         title={t.batchTitle}
@@ -864,6 +869,16 @@ export function RiskBatchPage({
           </button>
         }
       >
+        <p className="mb-4 text-xs leading-relaxed text-slate-300">
+          <b className="text-sky-300">{customOrders ? "CSV" : isFallbackData ? "Fixture" : "Public DataCo"} · {zh ? "货代情景演示" : "Freight forwarding scenario"}</b> — {zh ? "按一单一舱位模拟。示例费用和运力与 DSV 内部数据无关。目标为升级费加预测延误概率乘销售额与罚金系数。调参后重新求解。订舱前复核承运人报价、截单时区、可用舱位和客户承诺。" : "One slot per order. Illustrative fees and capacity, no DSV data. Minimize fee + predicted late risk × sales × penalty rate. Re-run after editing. Verify carrier quote, cut-off time zone, space and customer promise before booking."}
+        </p>
+        {!customOrders && !isFallbackData && <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
+          {["","2017-09-11","2017-09-26"].map((day,i)=><button key={day} data-testid={"day-"+i} disabled={optLoading}
+            className={"rounded-lg border px-3 py-2 "+(replayDay===day?"border-sky-400 bg-sky-400/10 text-sky-200":"border-slate-700 text-slate-300")}
+            onClick={()=>{setReplayDay(day);void runBatchOptimization(batchSize,totalBudget,penaltyMult,capOverrides,selectionStrategy,sameDayCutoff,marketExpressCap,null,day)}}>
+            {day || (zh?"自选批次":"Selected cohort")}</button>)}
+          <span className="text-slate-400">{zh?"按日回放合并三个班次，共享预算与舱位。上方订单列表保持不变。":"Daily replay pools three shifts. The order list above stays unchanged."}</span>
+        </div>}
         {/* Controls */}
         <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-4 md:grid-cols-3">
           <div>
@@ -871,7 +886,7 @@ export function RiskBatchPage({
               <label htmlFor={batchSizeId} className="font-medium text-slate-300">
                 {t.batchSizeLabel}
               </label>
-              <span className="font-mono text-sky-300">{batchSize}</span>
+              <span className="font-mono text-sky-300">{replayDay ? (optResult?.batch_size ?? "…") : batchSize}</span>
             </div>
             <input
               id={batchSizeId}
@@ -881,6 +896,7 @@ export function RiskBatchPage({
               step={5}
               value={batchSize}
               style={sliderStyle(batchSize, 10, 50)}
+              disabled={!!replayDay}
               onChange={(e) => setBatchSize(Number(e.target.value))}
               className="cc-slider mt-1"
             />
@@ -924,7 +940,7 @@ export function RiskBatchPage({
             </select>
           </div>
 
-          <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-[11px]">
+          <div style={{display:replayDay || customOrders ? "none":undefined}} className="md:col-span-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-[11px]">
             <span className="text-slate-400">
               {t.regimeBoundaryLabel}
             </span>
@@ -1043,11 +1059,12 @@ export function RiskBatchPage({
           </div>
         )}
 
-        {optResult?.status === "INFEASIBLE" ? (
+        {optResult && <Review r={optResult} zh={zh} />}
+        {optResult && !optResult.cp_sat ? (
           <div className="rounded-xl border border-rose-500/45 bg-rose-500/10 p-4 text-xs text-rose-100">
             <div className="mb-1 flex items-center gap-2 font-semibold text-rose-300">
               <AlertTriangle className="h-4 w-4" />
-              CP-SAT Status: INFEASIBLE ({optResult.solver_metadata.solve_time_ms} ms)
+              CP-SAT Status: {optResult.status} ({optResult.solver_metadata.solve_time_ms} ms)
             </div>
             <ul className="list-disc space-y-1 pl-5 text-rose-200/90">
               {optResult.conflict_diagnosis.map((c, i) => (
@@ -1063,7 +1080,7 @@ export function RiskBatchPage({
                 <div className="flex items-center justify-between font-semibold text-emerald-200">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    {t.cpsatCardTitle}
+                    CP-SAT {optResult.status}
                   </span>
                   <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-emerald-300">
                     {optResult.solver_metadata.solve_time_ms} ms
@@ -1086,12 +1103,12 @@ export function RiskBatchPage({
                   {t.bfbCardTitle}
                 </div>
                 <div className="mt-2 font-mono text-xl font-bold text-sky-300">
-                  ${optResult.bang_for_buck_greedy?.expected_savings_usd.toFixed(2)}
+                  {usd(optResult.bang_for_buck_greedy?.feasible ? optResult.bang_for_buck_greedy.expected_savings_usd : null)}
                 </div>
                 <div className="mt-1 text-slate-400">
                   {t.cpsatGainLabel}{" "}
                   <strong className="text-emerald-300">
-                    +${optResult.combinatorial_gain_vs_strong_greedy_usd.toFixed(2)}
+                    {usd(optResult.combinatorial_gain_vs_strong_greedy_usd)}
                   </strong>
                 </div>
               </div>
@@ -1101,12 +1118,12 @@ export function RiskBatchPage({
                   {t.rfCardTitle}
                 </div>
                 <div className="mt-2 font-mono text-xl font-bold text-slate-300">
-                  ${optResult.risk_first_greedy?.expected_savings_usd.toFixed(2)}
+                  {usd(optResult.risk_first_greedy?.feasible ? optResult.risk_first_greedy.expected_savings_usd : null)}
                 </div>
                 <div className="mt-1 text-slate-400">
                   {t.cpsatGainNaiveLabel}{" "}
                   <strong className="text-emerald-300">
-                    +${(optResult.combinatorial_gain_vs_naive_greedy_usd ?? 0).toFixed(2)}
+                    {usd(optResult.combinatorial_gain_vs_naive_greedy_usd)}
                   </strong>
                 </div>
               </div>
@@ -1164,7 +1181,7 @@ export function RiskBatchPage({
                           <td className="py-2 pr-2 text-slate-200">{s.penalty_multiplier.toFixed(2)}×</td>
                           <td className="py-2 pr-2 text-emerald-300">${s.cp_sat_savings_usd?.toFixed(2) ?? "—"}</td>
                           <td className="py-2 pr-2 text-sky-300">${s.bang_for_buck_savings_usd?.toFixed(2) ?? "—"}</td>
-                          <td className="py-2 pr-2 text-emerald-200">+${s.cp_sat_gain_over_strong_greedy_usd.toFixed(2)}</td>
+                          <td className="py-2 pr-2 text-emerald-200">{usd(s.cp_sat_gain_over_strong_greedy_usd)}</td>
                           <td className="py-2 text-slate-300">{s.cp_sat_reroute_rate_pct ?? 0}%</td>
                         </tr>
                       ))}
@@ -1207,7 +1224,7 @@ export function RiskBatchPage({
                             <td className="py-1.5 pr-3 text-slate-300">
                               {(a.baseline_calibrated_prob * 100).toFixed(1)}% → {(a.new_calibrated_prob * 100).toFixed(1)}%
                             </td>
-                            <td className="py-1.5 text-emerald-300">+${a.expected_loss_reduction_usd.toFixed(2)}</td>
+                            <td className="py-1.5 text-emerald-300">${a.expected_loss_reduction_usd.toFixed(2)}</td>
                           </tr>
                         ))}
                     </tbody>
@@ -1353,10 +1370,10 @@ export function RiskBatchPage({
                   <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                     <tr>
                       <th scope="col" className="py-1.5 pr-2">Transition</th>
-                      <th scope="col" className="py-1.5 pr-2">Naive ATE</th>
+                      <th scope="col" className="py-1.5 pr-2">Observed Δ</th>
                       <th scope="col" className="py-1.5 pr-2">XGB Assoc.</th>
                       <th scope="col" className="py-1.5 pr-2">IPW Adjusted</th>
-                      <th scope="col" className="py-1.5 pr-2">AIPW (95% CI)</th>
+                      <th scope="col" className="py-1.5 pr-2">AIPW (conditional 95% CI)</th>
                       <th scope="col" className="py-1.5">max SMD (Pre→Post)</th>
                     </tr>
                   </thead>

@@ -1,0 +1,110 @@
+[
+  {
+    "source": "DataCo",
+    "budget": 110,
+    "days": 147,
+    "orders": 9766,
+    "cp_status": {
+      "OPTIMAL": 133,
+      "INFEASIBLE": 14
+    },
+    "greedy_invalid": 14,
+    "pairs": 133,
+    "wins": 6,
+    "different_days": 45,
+    "gain": 118.97,
+    "cp": {
+      "spend": 6976.0,
+      "loss": 250362.74,
+      "risk": 0.5150597722940776,
+      "median_ms": 1.8917
+    },
+    "greedy": {
+      "spend": 6892.0,
+      "loss": 250481.71,
+      "risk": 0.5149068894939868,
+      "median_ms": 0.021
+    }
+  },
+  {
+    "source": "DataCo",
+    "budget": 250,
+    "days": 147,
+    "orders": 9766,
+    "cp_status": {
+      "OPTIMAL": 133,
+      "INFEASIBLE": 14
+    },
+    "greedy_invalid": 14,
+    "pairs": 133,
+    "wins": 7,
+    "different_days": 45,
+    "gain": 124.16,
+    "cp": {
+      "spend": 7118.0,
+      "loss": 250115.53,
+      "risk": 0.5148790094168367,
+      "median_ms": 1.885
+    },
+    "greedy": {
+      "spend": 7020.0,
+      "loss": 250239.69,
+      "risk": 0.5146733172226005,
+      "median_ms": 0.0207
+    }
+  },
+  {
+    "source": "synthetic",
+    "budget": 110,
+    "days": 147,
+    "orders": 9766,
+    "cp_status": {
+      "OPTIMAL": 133,
+      "INFEASIBLE": 14
+    },
+    "greedy_invalid": 14,
+    "pairs": 133,
+    "wins": 22,
+    "different_days": 22,
+    "gain": 526.91,
+    "cp": {
+      "spend": 12234.0,
+      "loss": 399303.41,
+      "risk": 0.5113981864233909,
+      "median_ms": 2.2438
+    },
+    "greedy": {
+      "spend": 11936.0,
+      "loss": 399830.32,
+      "risk": 0.510708644152312,
+      "median_ms": 0.0233
+    }
+  },
+  {
+    "source": "synthetic",
+    "budget": 250,
+    "days": 147,
+    "orders": 9766,
+    "cp_status": {
+      "OPTIMAL": 133,
+      "INFEASIBLE": 14
+    },
+    "greedy_invalid": 14,
+    "pairs": 133,
+    "wins": 34,
+    "different_days": 34,
+    "gain": 654.41,
+    "cp": {
+      "spend": 23196.0,
+      "loss": 383501.0,
+      "risk": 0.49106208658204903,
+      "median_ms": 2.3332
+    },
+    "greedy": {
+      "spend": 22458.0,
+      "loss": 384155.41,
+      "risk": 0.48969841829102445,
+      "median_ms": 0.0233
+    }
+  }
+]

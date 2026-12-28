@@ -124,7 +124,7 @@ export interface SensitivityScenario {
   bang_for_buck_loss_usd: number | null;
   bang_for_buck_savings_usd: number | null;
   risk_first_savings_usd: number | null;
-  cp_sat_gain_over_strong_greedy_usd: number;
+  cp_sat_gain_over_strong_greedy_usd: number | null;
 }
 
 export interface RagSubsetMetrics {
@@ -224,6 +224,11 @@ export interface MetricsResponse {
 }
 
 export interface PlanSummary {
+  feasible: boolean;
+  status?: string;
+  runtime_ms?: number;
+  mean_late_probability: number;
+  market_upgrade_usage: Record<string,number>;
   strategy: string;
   total_expected_loss_usd: number;
   total_upgrade_cost_usd: number;
@@ -234,6 +239,10 @@ export interface PlanSummary {
 }
 
 export interface BatchAllocationRow {
+  greedy_mode:string;
+  order_hour:number;
+  unseen_category:boolean;
+  options:Record<string,{upgrade_cost_usd:number;calibrated_prob:number;expected_loss_cents:number}>;
   order_id: string;
   market: string;
   order_region: string;
@@ -250,7 +259,10 @@ export interface BatchAllocationRow {
 }
 
 export interface BatchOptimizeResponse {
-  status: "OPTIMAL" | "FEASIBLE" | "INFEASIBLE";
+  status: string;
+  replay_day?:string;
+  waves?:number[];
+  decision_differences?:number;
   estimate_type: string;
   confounding_caveat: string;
   batch_size: number;
@@ -269,8 +281,8 @@ export interface BatchOptimizeResponse {
   cp_sat: PlanSummary | null;
   bang_for_buck_greedy: PlanSummary | null;
   risk_first_greedy: PlanSummary | null;
-  combinatorial_gain_vs_strong_greedy_usd: number;
-  combinatorial_gain_vs_naive_greedy_usd?: number;
+  combinatorial_gain_vs_strong_greedy_usd: number | null;
+  combinatorial_gain_vs_naive_greedy_usd?: number | null;
   allocations: BatchAllocationRow[];
   sensitivity?: {
     batch_size: number;

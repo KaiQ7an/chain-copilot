@@ -1,189 +1,108 @@
-# ChainCopilot V2.2 (Hardened Engineering Edition)
+# ChainCopilot V2.2 | Freight decision review
 
-An end-to-end **supply-chain fulfillment delay risk prediction, multi-order combinatorial optimization, and grounded SOP exception copilot** designed around methodological honesty, explicit leakage controls, deterministic execution boundaries, and verifiable offline resilience.
+A local decision-support study using public DataCo order histories and illustrative freight constraints. Compare a joint CP-SAT plan with greedy allocation, inspect the evidence behind an upgrade and flag a dispatch that cannot fit. This is an independent portfolio project. No DSV data, carrier connection, approved dispatch or realized savings are represented.
 
----
+[Technical report](docs/Technical-Report.md) · [Experiment summary](docs/audit/summary.json) · [Daily ledger](docs/audit/rolling.json) · [Risk diagnostics](docs/audit/risk.json) · [Propensity audit](docs/audit/causal_ipw_report.json) · [Verification](docs/Verification.md)
 
-## Architecture Overview
+## Main result
+
+The [original top 30](docs/audit/legacy.json) and [replay](docs/audit/replay.json) tie at all three penalties. At the middle setting, both plans improve the modeled keep-all objective by USD 25.11, with six different decisions. At USD 250 per day the [public replay](docs/audit/summary.json) has 7 CP wins, 126 ties and 14 infeasible days. Total modeled loss differs by USD 124.16 on feasible days. CP spends more and has slightly higher mean predicted risk. Scores are highly sensitive to the order clock and changing service promises.
+
+## Shift replay with a fixed deadline
+
+Open **Shift planning** above the original batch optimizer. Choose 2017-10-24 and click **Replay shifts**. Compare Wave CP-SAT with Reserve CP-SAT. Expand each shift to see the original promise days, score, fee and training sample count. Try 2018-01-28 for a case where reserves still fail. The historical order table and original optimizer are separate. This experiment uses a shipping-duration proxy, not observed customer receipt.
+
+[Study and limitations](docs/Technical-Report.md#follow-up-study--can-a-coordinator-protect-later-shifts) · [Daily evidence](docs/audit/dispatch.json) · [Policy schema and engine](src/reasoning/dispatch.py)
 
 ```mermaid
-flowchart TB
-    UI["Lean 2-Page React Control Tower\n(Page 1: Risk Table + Inline SHAP + Batch CP-SAT | Page 2: Copilot)"]
-    API["FastAPI Backend (src/api/main.py)"]
-
-    subgraph DataML["1. Leakage-Audited Data & Calibrated ML"]
-        PREP["Order-Id Aggregation + Label-Conflict Drop\nStrict Chronological 70/15/15 Split\n(Target: Late_delivery_risk)"]
-        ML["XGBoost + Isotonic Calibration\n(Brier, ECE, 10-bin Reliability Curve)"]
-        SHAP["Separated Actionable vs Contextual SHAP\n+ Upgrade-Only Associational Counterfactual"]
-    end
-
-    subgraph Opt["2. Multi-Order Combinatorial Optimization"]
-        CPSAT["OR-Tools CP-SAT (Integerized ×100 cents)\nShared Tier Capacities + Global Budget\nvs Bang-for-Buck Greedy + Penalty Sensitivity"]
-    end
-
-    subgraph RAG["3. Hybrid RAG & Deterministic-First Copilot"]
-        RET["BM25 / Vector / Hybrid RRF\n(RRF = Ranking ONLY · Raw Scores = Abstention Gate)"]
-        AGENT["Bounded Pipeline + Single LLMProvider\n(OpenAI 20s Timeout -> Deterministic Offline Fallback)"]
-    end
-
-    DB[("SQLite + ChromaDB\n(Docker Named Persistent Volumes)")]
-
-    UI --> API
-    API --> ML
-    API --> CPSAT
-    API --> AGENT
-    PREP --> ML --> SHAP
-    SHAP -->|"Associational Δp (Mode -> Derived Days)"| CPSAT
-    AGENT --> DB
-    AGENT --> SHAP
-    AGENT --> CPSAT
-    AGENT --> RET
+flowchart LR
+    Train[Training orders with seven-day gap] --> Rates[Failure rates by original promise]
+    Train --> Hold[Remaining demand quantiles]
+    Arrivals[Current shift only] --> Options[Eligible quotes at shift close]
+    Rates --> Options
+    Hold --> Slots[Available capacity]
+    Slots --> Solve[CP-SAT or greedy]
+    Options --> Solve
+    Solve --> Check[Reconcile fees and capacity]
+    Check -->|Commit| Ledger[Remaining budget and slots]
+    Ledger -->|Next shift| Slots
+    Check -->|Failure| Review[Manual review]
 ```
 
----
+With the isolated environment active, run `python -m eval.dispatch` to regenerate `$ARTIFACTS_DIR/dispatch.json`. The local demo uses [example values](docs/example-policy.json). For an authorized, aggregated scenario copy that JSON to `.audit/rates.json`, set source to `local_unverified`, and run `python -m eval.dispatch --policy .audit/rates.json`. Only include USD cent prices, order slots, cutoff hours on the recorded clock, market counts, budget cents and penalty basis points. Keep names, IDs, shipment details and credentials out. The CLI checks shape, units, ranges and increasing tier prices. It cannot verify quote validity or map real lanes to the four proxy tiers. Local runs write to a separate ignored dispatch_local.json and never update the public example. No external quote is required.
 
-## Core Engineering & Methodological Guarantees
+## Local demo
 
-### 1. Explicit Leakage Controls & Chronological Splits (`src/data/leakage_audit.py`, `src/data/prepare_dataco.py`)
-- **Explicit target**: `TARGET_COLUMN = "Late_delivery_risk"`; `assert_no_leakage()` fails fast if the target or any post-outcome / settlement column (`Days for shipping (real)`, `Delivery Status`, `Order Status`, `shipping date (DateOrders)`, profit ratios) enters feature pipelines.
-- **Order-level aggregation & conflict drop**: Multi-line-item rows sharing an `Order Id` are checked for conflicting `Late_delivery_risk` labels (conflicting orders are dropped and counted rather than silently picking the first row) before chronological splitting.
-- **Zero cross-split order leakage**: Strict ascending **70% train / 15% validation (calibration) / 15% test** split with disjoint `Order Id` sets and non-decreasing timestamps.
-- **Derived schedule integrity**: `Days for shipment (scheduled)` is empirically calibrated from the training split mode per `Shipping Mode` (`Same Day: 0`, `First Class: 1`, `Second Class: 2`, `Standard Class: 4`) so counterfactual scoring never constructs impossible `(mode, scheduled_days)` combinations.
-
-### 2. Probability Calibration & Honest Reporting (`src/ml/train.py`, `src/ml/predict.py`)
-- Benchmarks 4 models on the held-out chronological test split: **Logistic Regression**, **Random Forest**, **XGBoost (Raw)**, and **XGBoost (Isotonic Calibrated)** fitted on the validation split.
-- Tracks **ROC-AUC, PR-AUC, F1, Brier Score, ECE**, and **10-bin reliability curves**.
-- **Monotonicity note**: Isotonic regression is a monotonic transformation; ranking (`ROC-AUC`) remains effectively unchanged aside from step-function ties, and calibration targets probability reliability needed for expected-cost optimization (subject to temporal adjacency between validation and test splits).
-- **Actionable vs Contextual SHAP**: Separates the intervenable lever (`Shipping Mode` + derived `Days for shipment (scheduled)`) from non-intervenable context (`Market`, `Order Region`, `Type`, `order_month`, price, etc.).
-
-### 3. Multi-Order Batch CP-SAT Optimizer (4 Operational Constraint Families) (`src/reasoning/optimizer.py`)
-- Jointly allocates `N` concurrent high-risk orders using **Google OR-Tools CP-SAT** (`COST_SCALE = 100` exact USD cents) across **4 real constraint families**:
-  1. **Shared Daily Tier Capacity** ($\sum_i x_{i,m} \le \text{Cap}_m$)
-  2. **Global Incremental Upgrade Budget** ($\sum_{i,m} \text{Cost}_{i,m} x_{i,m} \le B_{\max}$)
-  3. **Carrier Cut-Off Time Windows** (`order_hour <= cutoff_hour[mode]`, e.g., Same Day closes at `14:00`)
-  4. **Regional Hub Daily Express Handling Capacity** (`<= 3` upgraded express dispatches per `Market` hub)
-- **Keep-current (`UpgradeCost = $0`)** is always included so `$0` budgets remain feasible; **downgrades are strictly forbidden**.
-- Benchmarked against **two baselines** enforcing the exact same 4 constraint families:
-  - **Bang-for-Buck Greedy (Strong Baseline)**: ranks positive-cost upgrades (`cost > 0` to prevent division by zero) by `Δexpected_penalty / upgrade_cost`.
-  - **Risk-First Greedy (Naive Baseline)**: sorts by baseline delay risk descending.
-- Includes a **penalty multiplier sensitivity sweep** (`0.05×`, `0.15×`, `0.30×` of order sales) and explicit `INFEASIBLE` conflict diagnostics.
-
-### 4. Hybrid RAG with Raw-Score Abstention Gate (`src/rag/index.py`, `src/rag/retriever.py`)
-- Supports `bm25_only`, `vector_only`, and `hybrid_rrf`.
-- **RRF is used strictly for rank fusion ordering**, never for abstention thresholding.
-- **Abstention Gate** evaluates raw cosine similarity and raw BM25 scores against **fixed a priori thresholds** from `src/config.py` (`RAG_VECTOR_MIN_SIM_ONLINE=0.34`, `RAG_VECTOR_MIN_SIM_OFFLINE=0.28`, `RAG_BM25_MIN_SCORE=4.5`), **never tuned on the 50-query eval set**.
-- **Graceful degradation**: Vector backend failures fall back transparently to BM25 (`mode_effective = "bm25_only_fallback"`, `embedding_error` recorded).
-
-### 5. Single `LLMProvider` & Deterministic-First Copilot (`src/agent/providers.py`, `src/agent/copilot.py`)
-- Replaces unbounded tool-calling loops with a fixed bounded pipeline: `Order Lookup → Calibrated ML/SHAP → Batch CP-SAT → Hybrid RAG Raw-Score Gate → Synthesis`.
-- Single `LLMProvider` protocol with `OpenAIProvider` (`20s` timeout, `max_retries=0`) and `DeterministicOfflineProvider` (zero-network fallback).
-- Explicitly handles 4 failure modes: **LLM timeout**, **embedding outage**, **CP-SAT `INFEASIBLE`**, and **order not found**.
-
----
-
-## Verified Benchmark Results (Real Kaggle DataCo CSV & Offline English ONNX)
-
-> [!NOTE]
-> Trained and evaluated on the **real Kaggle DataCo Smart Supply Chain CSV** (`data/raw/DataCoSupplyChainDataset.csv`, `180,519` raw line items aggregated to `65,752` unique `Order Id` records; `0` conflicting-label orders dropped; strict chronological split `46,026 train / 9,863 val / 9,863 test`). RAG ablation ran under **offline English ONNX** (`chromadb:all-MiniLM-L6-v2`).
-
-### Model Benchmark (Real DataCo Chronological Test Split, `n = 9,863`)
-| Model | ROC-AUC | F1 | Brier | ECE |
-| :--- | :---: | :---: | :---: | :---: |
-| Logistic Regression (Baseline) | 0.7493 | 0.6738 | 0.1945 | 0.0204 |
-| Random Forest | 0.7701 | 0.6967 | 0.1847 | 0.0235 |
-| XGBoost (Raw) | 0.7732 | 0.6974 | 0.1830 | 0.0228 |
-| **XGBoost (Isotonic Calibrated)** | **0.7729** | **0.6969** | **0.1827** | **0.0161** |
-
-*Isotonic calibration leaves ranking (`ROC-AUC`) virtually unchanged (`0.7732 -> 0.7729`) while cutting Expected Calibration Error (`ECE`) by **29.4%** (`0.0228 -> 0.0161`) and lowering Brier Score (`0.1830 -> 0.1827`).*
-
-### Propensity Score (IPW) & Doubly-Robust (AIPW) Confounding Audit (`src/ml/causal_ipw.py`, `n = 9,863`)
-| Upgrade Transition | Naive ATE | XGB Associational | Stabilized IPW | Doubly-Robust AIPW (95% CI) | max SMD (Pre → Post) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `First Class → Same Day` | -44.8 pp | -47.0 pp | -42.7 pp | **-48.0 pp** `[-49.9, -46.2]` | `0.202 → 0.219` |
-| `Second Class → Same Day` | -26.6 pp | -27.3 pp | -24.5 pp | **-30.1 pp** `[-32.7, -27.8]` | `0.169 → 0.208` |
-| `Standard Class → Same Day` | +12.2 pp | +10.3 pp | +14.4 pp | **+9.1 pp** `[+7.3, +11.2]` | `0.196 → 0.159` |
-| `Standard Class → First Class` | +57.0 pp | +57.3 pp | +57.1 pp | **+57.1 pp** `[+55.6, +58.6]` | `0.021 → 0.079` |
-
-*Propensity clip fraction = `0.0000` (strong overlap on `[0.02, 0.98]`). Two domain & statistical nuances worth noting explicitly:*
-1. ***Why `Standard Class → First Class` shows `+57.1 pp` higher late risk (SLA-Definition Trap)***: *In DataCo, `Late_delivery_risk` is defined **relative to each tier's promised schedule** (`Days for shipping (real) > Days for shipment (scheduled)`), not absolute transit time. `First Class` tightens the SLA promise from 4 days to **1 day** (missing ~95% of the time in DataCo), whereas `Standard Class` promises 4 days (~38% late). Tightening the SLA clock faster than transit time improves causes the late-rate jump — which is also why our CP-SAT optimizer rationally avoids upgrading `Standard` orders into `First Class`.*
-2. ***Why linear IPW did not improve max SMD on every pair (`0.202 → 0.219`)***: *Standard multinomial logistic regression optimizes propensity log-loss rather than direct covariate balance across high-cardinality categorical features (`Order Region`, `Category Name`, `Market`). This motivates reporting **Doubly-Robust AIPW** alongside IPW (consistent if either the outcome model or propensity model is well-specified; production causal balance would use Entropy Balancing / CBPS or online A/B testing).*
-
-### Batch CP-SAT Sensitivity (Real DataCo Top-30, 4 Constraint Families, Budget = `$250`, Exact Cents ×100)
-| Penalty Multiplier | CP-SAT Savings | Bang-for-Buck Greedy | CP-SAT Gain | Reroute Rate |
-| :---: | :---: | :---: | :---: | :---: |
-| `0.05×` | $0.00 | $0.00 | +$0.00 | 0.0% (rationally no upgrade) |
-| `0.15×` | $25.11 | $25.11 | +$0.00 | 10.0% (bounded by 14:00 cut-off & hub cap) |
-| `0.30×` | $122.25 | $122.25 | +$0.00 | 10.0% (bounded by 14:00 cut-off & hub cap) |
-
-*In real DataCo, top-30 highest-risk orders are concentrated in `First Class` (historical late rate ~95%), so all feasible upgrades share identical incremental cost (`First Class -> Same Day`, `$24`), where Bang-for-Buck Greedy ties exact CP-SAT as expected. The UI also exposes a `mixed_tier_high_risk` cohort selector alongside `top_risk` to inspect the regime boundary (homogeneous vs heterogeneous multi-tier costs and tight shared-slot contention) where combinatorial gains emerge vs tie.*
-
-### 50-Query Segmented RAG Ablation (`offline_english_onnx`, Raw-Score Gate Un-Tuned)
-| Mode | EN Paraphrased (20) R@3 | ZH Cross-lingual (15) R@3 | Multi-SOP (5) R@3 | Abstention (10) Rate |
-| :--- | :---: | :---: | :---: | :---: |
-| `bm25_only` | 0.95 (MRR 0.950) | 0.07 (FalseAbstain 0.93) | 1.00 | 0.90 |
-| `vector_only` | 1.00 (MRR 0.975) | 0.07 (FalseAbstain 0.93) | 0.80 | 0.80 |
-| `hybrid_rrf` | **1.00 (MRR 0.975)** | 0.13 (FalseAbstain 0.87) | 0.80 | 0.70 |
-
-### 50-Query Segmented RAG Ablation (`online_openai_embedding`: `gemini-embedding-001`, Un-Tuned `0.34` Gate)
-| Mode | EN Paraphrased (20) R@3 | ZH Cross-lingual (15) R@3 | Multi-SOP (5) R@3 | Abstention (10) Rate |
-| :--- | :---: | :---: | :---: | :---: |
-| `bm25_only` | 0.95 (MRR 0.950) | 0.07 (FalseAbstain 0.93) | 1.00 | 0.90 |
-| `vector_only` | 1.00 (MRR 0.950) | **1.00 (MRR 0.956)** | 0.80 | 0.00 *(see note)* |
-| `hybrid_rrf` | **1.00 (MRR 0.942)** | 0.87 *(2/15 429-fallback)* | **1.00 (MRR 0.867)** | 0.00 *(see note)* |
-
-*Key empirical findings (reported honestly without test-set threshold tuning):*
-1. *Switching from offline English ONNX (`all-MiniLM-L6-v2`) to multilingual `gemini-embedding-001` raised Chinese→English SOP Recall@3 from **`0.13` → `1.00`** (`vector_only`, MRR `0.956`) and lifted `hybrid_rrf` Multi-SOP Recall@3 to **`1.00`** (beating `vector_only` `0.80`).*
-2. *During `hybrid_rrf`, 2 of 15 Chinese queries hit the Gemini Free Tier `100 RPM` quota and automatically degraded to BM25 fallback without crashing.*
-3. ***Encoder-specific abstention calibration**: The fixed a-priori `0.34` cosine threshold (sized for OpenAI `text-embedding-3-small`) yielded `0.00` abstention on `gemini-embedding-001` because `gemini-embedding-001` exhibits higher baseline cosine anisotropy on out-of-domain text. Per evaluation discipline, we did NOT tune the threshold on the 50-query test set; production deployments must calibrate the raw-score gate on an encoder-specific validation split.*
-
----
-
-## Limitations & Transparency Disclosures
-
-1. **Simulated Public Dataset**: Kaggle DataCo is a publicly released synthetic/simulated retail supply-chain dataset; metrics and dollar figures do **not** extrapolate directly to real production SLA contracts.
-2. **Associational Counterfactual Confounding**: Re-scoring predicted delay risk after modifying `Shipping Mode` yields an **associational counterfactual estimate**, not a causal treatment effect. Historical mode assignment is confounded by urgency, order value, and lane characteristics.
-3. **Calibration Monotonicity & Temporal Adjacency**: Isotonic calibration assumes temporal stationarity between validation and test splits and does not improve ranking metrics (`ROC-AUC`).
-4. **Self-Authored 50-Query RAG Benchmark**: `eval/rag_eval_50.json` is a **self-authored ablation benchmark** designed solely to compare `bm25_only` vs `vector_only` vs `hybrid_rrf` and audit raw-score abstention behavior. EN and ZH scores are never pooled under offline English ONNX embeddings; cross-lingual Chinese retrieval intentionally exposes the limitation of an English-only local encoder without glossary hacks (enable OpenAI multilingual `text-embedding-3-small` for production Chinese recall).
-
----
-
-## Quickstart
-
-### 1. Prepare Real DataCo CSV (Optional Fallback Included)
-Download Kaggle's [DataCo Smart Supply Chain dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) and place `DataCoSupplyChainDataset.csv` at `data/raw/DataCoSupplyChainDataset.csv`.
-
-> [!NOTE]
-> **Reproducing Exact README Numbers**: If `data/raw/DataCoSupplyChainDataset.csv` is omitted, `prepare_dataco` automatically falls back to a 12,000-order DataCo-schema fixture so the pipeline still runs end-to-end, **but its ML and optimizer metrics will differ from the real 65,752-order DataCo benchmarks above**. The exact real-DataCo JSON reports (`artifacts/model_metrics.json`, `artifacts/data_prep_report.json`, `artifacts/optimizer_sensitivity.json`, `artifacts/rag_eval_offline.json`) are tracked directly in this repository for inspection.
+Use Python 3.11 and the committed uv and npm locks. From an existing prepared checkout, run the backend and frontend in separate terminals at the repository root. The environment file selects isolated artifacts and disables online providers, even when a developer has a local key.
 
 ```bash
-cp .env.example .env  # Add OPENAI_API_KEY for online LLM & multilingual embeddings; omit for offline mode
-
-# Run full V2.1 pipeline (strict real CSV check: add --strict-real)
-.venv/bin/python -m src.data.prepare_dataco
-.venv/bin/python -m src.ml.train
-.venv/bin/python -m src.reasoning.optimizer
-.venv/bin/python -m src.rag.index          # Add --force-local to build offline ONNX index
-.venv/bin/python -m eval.eval_rag
+source .venv/bin/activate
+source scripts/audit-env.sh
+uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 2. Tests, Lint & Frontend Build
 ```bash
-uv run ruff check src eval tests
-uv run pytest -v
-cd frontend && npm ci && npm run build
+cd frontend
+npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
-### 3. Run Locally or via Docker Compose
+Open [the local dashboard](http://127.0.0.1:5173). Verify [health](http://127.0.0.1:8000/api/health) reports offline mode. Stop each process with Ctrl+C.
+
+1. Scroll to the batch optimizer. Keep the defaults and expand **Review all decisions and eligible quotes**. Follow one highlighted disagreement. Check the unseen-category and endpoint warnings.
+2. Select **2017-09-11** to pool the full day. Compare ORD-67443 and ORD-67409 against the [worked example](docs/audit/example.json). The day selector overrides sample size. The order table above remains the operational sample.
+3. Select **2017-09-26**. Existing Same Day bookings exceed the eight slots. Increase that capacity to 17 and solve again to explore the constraint. Restore the default before comparing to the published runs.
+4. Confirm the carrier quote, space, local cutoff, original SLA and approval authority manually. CSV and Markdown exports are proposals. Only use authorized, non-sensitive inputs. The SOP library is illustrative and independent of scoring.
+
+## Reproduce from scratch
+
+Use an authorized local copy at `data/raw/DataCoSupplyChainDataset.csv`. Match the SHA-256 in [risk.json](docs/audit/risk.json). No data download or synthetic fallback occurs in the strict rebuild. A fresh environment needs dependencies and a local Chroma all-MiniLM-L6-v2 cache for fully offline vector retrieval. Chroma may fetch public weights on first use if absent. No service key is needed.
+
 ```bash
-# Local dev (SQLite DB at data/db/chain_copilot.db; /api/orders cold 52.9ms -> mtime-cached 1.5ms)
-uv run uvicorn src.api.main:app --reload --port 8000
-cd frontend && npm run dev
-
-# Docker (mounts ONLY mutable sqlite_data:/app/data/db & chroma_data:/app/artifacts/chroma_db
-# so image updates to /app/data/sops/*.md are never masked by stale named-volume contents)
-docker compose up --build
+# Only when setting up a fresh checkout
+uv sync --frozen --python 3.11
+(cd frontend && npm ci)
+source .venv/bin/activate
+# Default output is .audit. For another run use a new path.
+export AUDIT_ROOT="$PWD/.audit/run-$(date +%Y%m%d-%H%M%S)"
+mkdir -p .audit
+bash scripts/rebuild-audit.sh
+source scripts/audit-env.sh
+pytest -q
+ruff check src eval tests
+(cd frontend && npm run build)
 ```
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs read-only verification (`ruff`, CI fixture smoke pipeline, `pytest`, and `frontend` `npm ci && npm run build`) on every push/PR without mutating or committing repository artifacts.
+Use the same AUDIT_ROOT in the backend shell to serve that run. The script refuses to replace an existing run. It rebuilds the SQLite sample, train-only schedule, models, sensitivity sweep, time-gap and hour ablations, IPW/AIPW, paired experiments, local index and retrieval evaluation. Inspect `$ARTIFACTS_DIR` for JSON. Re-run only the decision study with `python -m eval.decision_audit` inside a disposable audit run. This refreshes its generated reports. The frozen evidence in `docs/audit` and original `artifacts` stay separate. Model versions and seeds are fixed in [uv.lock](uv.lock), [training](src/ml/train.py) and [experiment code](eval/decision_audit.py). Wall times and tied identities may vary.
 
-For cloud deployment architecture and optional AWS Bedrock provider extensions, see [`docs/aws-deployment.md`](docs/aws-deployment.md).
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Public DataCo] --> B[Group by order and split by time]
+  B --> C[Train XGBoost]
+  C --> D[Validation isotonic calibration]
+  B --> E[(SQLite operational sample)]
+  B --> F[Held-out day replay]
+  E --> G[FastAPI]
+  F --> G
+  D --> H[Mode and schedule rescoring]
+  G --> H
+  H --> I[Eligible options and cent losses]
+  I --> J[CP-SAT]
+  I --> K[Greedy]
+  J --> L[Feasibility and objective checks]
+  K --> L
+  L --> M[React booking review]
+  C --> N[Raw SHAP attribution]
+  N --> M
+  D --> O[Calibration and propensity diagnostics]
+  O --> M
+  P[Example SOPs] --> Q[Local BM25 and Chroma]
+  Q --> R[Offline copilot]
+  L --> R
+  R --> M
+```
+
+## Existing engineering references
+
+The original [model metrics](artifacts/model_metrics.json), [optimizer sensitivity](artifacts/optimizer_sensitivity.json) and [historical causal diagnostics](artifacts/causal_ipw_report.json) remain available. The expanded audit covers categorical balance as well as numeric inputs. The [offline retrieval check](docs/audit/rag_eval_report.json) uses [self-authored cases](eval/rag_eval_50.json). Chinese retrieval remains weak. The [historical online report](artifacts/rag_eval_online.json) is outside the local replay. Docker and [deployment notes](docs/aws-deployment.md) are separate from the offline workflow.

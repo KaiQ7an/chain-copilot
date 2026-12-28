@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-25T07:35:01.754637+00:00",
+  "evaluated_at": "2026-12-25T07:53:41.250389+00:00",
   "benchmark_type": "self_authored_ablation_benchmark",
   "benchmark_note": "Self-authored 50-query ablation benchmark (20 EN paraphrased, 15 ZH cross-lingual, 5 Multi-SOP, 10 Abstention). Subsets are reported separately; offline English ONNX cross-lingual ZH metrics are shown honestly without glossary hacks or pooled averaging.",
   "embedding_mode": "offline_english_onnx",
@@ -19,7 +19,7 @@
         "all_expected_sops_in_top3": 1.0,
         "mrr": 0.95,
         "false_abstention_rate": 0.0,
-        "p50_latency_ms": 0.08,
+        "p50_latency_ms": 0.07,
         "p95_latency_ms": 0.1
       },
       "ZH_crosslingual": {
@@ -40,7 +40,7 @@
         "mrr": 1.0,
         "false_abstention_rate": 0.0,
         "p50_latency_ms": 0.09,
-        "p95_latency_ms": 0.09
+        "p95_latency_ms": 0.1
       },
       "Abstention": {
         "cases": 10,
@@ -58,8 +58,8 @@
         "all_expected_sops_in_top3": 1.0,
         "mrr": 0.975,
         "false_abstention_rate": 0.0,
-        "p50_latency_ms": 36.44,
-        "p95_latency_ms": 37.21
+        "p50_latency_ms": 35.61,
+        "p95_latency_ms": 37.74
       },
       "ZH_crosslingual": {
         "cases": 15,
@@ -68,8 +68,8 @@
         "all_expected_sops_in_top3": 0.0667,
         "mrr": 0.0667,
         "false_abstention_rate": 0.9333,
-        "p50_latency_ms": 36.52,
-        "p95_latency_ms": 37.25
+        "p50_latency_ms": 35.44,
+        "p95_latency_ms": 36.27
       },
       "Multi_SOP": {
         "cases": 5,
@@ -78,15 +78,15 @@
         "all_expected_sops_in_top3": 0.6,
         "mrr": 0.8,
         "false_abstention_rate": 0.0,
-        "p50_latency_ms": 36.09,
-        "p95_latency_ms": 36.2
+        "p50_latency_ms": 36.22,
+        "p95_latency_ms": 36.99
       },
       "Abstention": {
         "cases": 10,
         "abstention_rate": 0.8,
         "false_answer_rate": 0.2,
-        "p50_latency_ms": 36.61,
-        "p95_latency_ms": 37.03
+        "p50_latency_ms": 35.74,
+        "p95_latency_ms": 36.68
       }
     },
     "hybrid_rrf": {
@@ -97,8 +97,8 @@
         "all_expected_sops_in_top3": 1.0,
         "mrr": 0.975,
         "false_abstention_rate": 0.0,
-        "p50_latency_ms": 36.26,
-        "p95_latency_ms": 36.95
+        "p50_latency_ms": 35.98,
+        "p95_latency_ms": 36.94
       },
       "ZH_crosslingual": {
         "cases": 15,
@@ -107,8 +107,8 @@
         "all_expected_sops_in_top3": 0.1333,
         "mrr": 0.1,
         "false_abstention_rate": 0.8667,
-        "p50_latency_ms": 36.76,
-        "p95_latency_ms": 37.24
+        "p50_latency_ms": 35.39,
+        "p95_latency_ms": 37.44
       },
       "Multi_SOP": {
         "cases": 5,
@@ -117,15 +117,15 @@
         "all_expected_sops_in_top3": 0.8,
         "mrr": 0.8,
         "false_abstention_rate": 0.0,
-        "p50_latency_ms": 36.45,
-        "p95_latency_ms": 38.65
+        "p50_latency_ms": 35.33,
+        "p95_latency_ms": 36.05
       },
       "Abstention": {
         "cases": 10,
         "abstention_rate": 0.7,
         "false_answer_rate": 0.3,
-        "p50_latency_ms": 36.65,
-        "p95_latency_ms": 37.27
+        "p50_latency_ms": 35.93,
+        "p95_latency_ms": 36.21
       }
     }
   }

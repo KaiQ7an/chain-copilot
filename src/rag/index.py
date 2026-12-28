@@ -33,7 +33,7 @@ LOCAL_COLLECTION = "chain_copilot_sops_local_v1"
 
 def has_valid_openai_key() -> bool:
     key = settings.openai_api_key.strip()
-    return bool(key) and not key.startswith("sk-your-") and len(key) >= 20
+    return settings.llm_provider != "offline" and bool(key) and not key.startswith("sk-your-") and len(key) >= 20
 
 
 def parse_sop_file(path: Path) -> list[dict[str, Any]]:

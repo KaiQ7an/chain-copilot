@@ -1,0 +1,3608 @@
+[
+  {
+    "status": "OPTIMAL",
+    "estimate_type": "associational_counterfactual",
+    "confounding_caveat": "Associational counterfactual estimate: reflects historical late-delivery correlation with Shipping Mode and derived scheduled days in DataCo. Not a causal treatment effect \u2014 subject to selection/urgency confounding. The SLA changes too. Isotonic endpoints are not guarantees. SHAP explains raw model scores only.",
+    "batch_size": 30,
+    "selection_strategy": "top_risk",
+    "constraints": {
+      "total_budget_usd": 250.0,
+      "penalty_multiplier": 0.05,
+      "shared_capacities": {
+        "Standard Class": 60,
+        "Second Class": 35,
+        "First Class": 35,
+        "Same Day": 8
+      },
+      "operational_constraints_enabled": true,
+      "cutoff_hours": {
+        "Standard Class": 23,
+        "Second Class": 21,
+        "First Class": 18,
+        "Same Day": 14
+      },
+      "cutoff_blocked_candidates": 8,
+      "market_express_cap": 3,
+      "constraint_families_count": 4
+    },
+    "decision_differences": 0,
+    "conflict_diagnosis": [],
+    "baseline": {
+      "strategy": "Baseline (No Upgrade)",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 323.7,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": []
+    },
+    "cp_sat": {
+      "strategy": "CP-SAT",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 323.7,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": [],
+      "status": "OPTIMAL",
+      "runtime_ms": 0.8903,
+      "bound_cents": 32370.0
+    },
+    "bang_for_buck_greedy": {
+      "strategy": "Bang-for-Buck",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 323.7,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.0071,
+      "status": "FEASIBLE"
+    },
+    "risk_first_greedy": {
+      "strategy": "Risk-First",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 323.7,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.0094,
+      "status": "FEASIBLE"
+    },
+    "combinatorial_gain_vs_strong_greedy_usd": 0.0,
+    "combinatorial_gain_vs_naive_greedy_usd": 0.0,
+    "allocations": [
+      {
+        "order_id": "ORD-76826",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76854",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 21,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76856",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 21,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76895",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76896",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76898",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76900",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76901",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76902",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76903",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 14,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76908",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76909",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 16,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76931",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76932",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76940",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76941",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76942",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76943",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 4,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76947",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76948",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76985",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 18,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76987",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76988",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77007",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 2,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77033",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77034",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 34.79,
+            "expected_loss_cents": 3479,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77043",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77044",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77049",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 17,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77079",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 10.79,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 10.79,
+            "expected_loss_cents": 1079,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      }
+    ],
+    "solver_metadata": {
+      "engine": "Google OR-Tools CP-SAT",
+      "cost_scale": 100,
+      "cp_sat_status": "OPTIMAL",
+      "solve_time_ms": 0.8903
+    }
+  },
+  {
+    "status": "OPTIMAL",
+    "estimate_type": "associational_counterfactual",
+    "confounding_caveat": "Associational counterfactual estimate: reflects historical late-delivery correlation with Shipping Mode and derived scheduled days in DataCo. Not a causal treatment effect \u2014 subject to selection/urgency confounding. The SLA changes too. Isotonic endpoints are not guarantees. SHAP explains raw model scores only.",
+    "batch_size": 30,
+    "selection_strategy": "top_risk",
+    "constraints": {
+      "total_budget_usd": 250.0,
+      "penalty_multiplier": 0.15,
+      "shared_capacities": {
+        "Standard Class": 60,
+        "Second Class": 35,
+        "First Class": 35,
+        "Same Day": 8
+      },
+      "operational_constraints_enabled": true,
+      "cutoff_hours": {
+        "Standard Class": 23,
+        "Second Class": 21,
+        "First Class": 18,
+        "Same Day": 14
+      },
+      "cutoff_blocked_candidates": 8,
+      "market_express_cap": 3,
+      "constraint_families_count": 4
+    },
+    "decision_differences": 6,
+    "conflict_diagnosis": [],
+    "baseline": {
+      "strategy": "Baseline (No Upgrade)",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 971.1,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": []
+    },
+    "cp_sat": {
+      "strategy": "CP-SAT",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 945.99,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 25.11,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "status": "OPTIMAL",
+      "runtime_ms": 0.8603,
+      "bound_cents": 94599.0
+    },
+    "bang_for_buck_greedy": {
+      "strategy": "Bang-for-Buck",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 945.99,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 25.11,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.0114,
+      "status": "FEASIBLE"
+    },
+    "risk_first_greedy": {
+      "strategy": "Risk-First",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 945.99,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 25.11,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.0071,
+      "status": "FEASIBLE"
+    },
+    "combinatorial_gain_vs_strong_greedy_usd": 0.0,
+    "combinatorial_gain_vs_naive_greedy_usd": 0.0,
+    "allocations": [
+      {
+        "order_id": "ORD-77007",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 2,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 8.37
+      },
+      {
+        "order_id": "ORD-77033",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 8.37
+      },
+      {
+        "order_id": "ORD-77079",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 8.37
+      },
+      {
+        "order_id": "ORD-76826",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76854",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 21,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76856",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 21,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76895",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76896",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76898",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76900",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76901",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76902",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76903",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 14,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76908",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76909",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 16,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76931",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76932",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76940",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76941",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76942",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76943",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 4,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76947",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76948",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76985",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 18,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76987",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76988",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77034",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 56.37,
+            "expected_loss_cents": 5637,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77043",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77044",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77049",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 32.37,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 17,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 32.37,
+            "expected_loss_cents": 3237,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      }
+    ],
+    "solver_metadata": {
+      "engine": "Google OR-Tools CP-SAT",
+      "cost_scale": 100,
+      "cp_sat_status": "OPTIMAL",
+      "solve_time_ms": 0.8603
+    }
+  },
+  {
+    "status": "OPTIMAL",
+    "estimate_type": "associational_counterfactual",
+    "confounding_caveat": "Associational counterfactual estimate: reflects historical late-delivery correlation with Shipping Mode and derived scheduled days in DataCo. Not a causal treatment effect \u2014 subject to selection/urgency confounding. The SLA changes too. Isotonic endpoints are not guarantees. SHAP explains raw model scores only.",
+    "batch_size": 30,
+    "selection_strategy": "top_risk",
+    "constraints": {
+      "total_budget_usd": 250.0,
+      "penalty_multiplier": 0.3,
+      "shared_capacities": {
+        "Standard Class": 60,
+        "Second Class": 35,
+        "First Class": 35,
+        "Same Day": 8
+      },
+      "operational_constraints_enabled": true,
+      "cutoff_hours": {
+        "Standard Class": 23,
+        "Second Class": 21,
+        "First Class": 18,
+        "Same Day": 14
+      },
+      "cutoff_blocked_candidates": 8,
+      "market_express_cap": 3,
+      "constraint_families_count": 4
+    },
+    "decision_differences": 6,
+    "conflict_diagnosis": [],
+    "baseline": {
+      "strategy": "Baseline (No Upgrade)",
+      "mean_late_probability": 1.0,
+      "total_expected_loss_usd": 1942.5,
+      "total_upgrade_cost_usd": 0.0,
+      "expected_savings_usd": 0.0,
+      "upgraded_orders": 0,
+      "reroute_rate_pct": 0.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 28,
+        "Same Day": 2
+      },
+      "market_upgrade_usage": {},
+      "feasible": true,
+      "violations": []
+    },
+    "cp_sat": {
+      "strategy": "CP-SAT",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 1820.25,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 122.25,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "status": "OPTIMAL",
+      "runtime_ms": 0.8711,
+      "bound_cents": 182025.0
+    },
+    "bang_for_buck_greedy": {
+      "strategy": "Bang-for-Buck",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 1820.25,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 122.25,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.015,
+      "status": "FEASIBLE"
+    },
+    "risk_first_greedy": {
+      "strategy": "Risk-First",
+      "mean_late_probability": 0.9,
+      "total_expected_loss_usd": 1820.25,
+      "total_upgrade_cost_usd": 72.0,
+      "expected_savings_usd": 122.25,
+      "upgraded_orders": 3,
+      "reroute_rate_pct": 10.0,
+      "tier_usage": {
+        "Standard Class": 0,
+        "Second Class": 0,
+        "First Class": 25,
+        "Same Day": 5
+      },
+      "market_upgrade_usage": {
+        "Pacific Asia": 3
+      },
+      "feasible": true,
+      "violations": [],
+      "runtime_ms": 0.0088,
+      "status": "FEASIBLE"
+    },
+    "combinatorial_gain_vs_strong_greedy_usd": 0.0,
+    "combinatorial_gain_vs_naive_greedy_usd": 0.0,
+    "allocations": [
+      {
+        "order_id": "ORD-77007",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 2,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 40.75
+      },
+      {
+        "order_id": "ORD-77033",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 40.75
+      },
+      {
+        "order_id": "ORD-77079",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": true,
+        "upgrade_cost_usd": 24.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 0.0,
+        "expected_loss_reduction_usd": 40.75
+      },
+      {
+        "order_id": "ORD-76826",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76854",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 21,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76856",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 21,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76895",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76896",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 11,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76898",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76900",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76901",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76902",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 13,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76903",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 14,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76908",
+        "market": "Pacific Asia",
+        "order_region": "Eastern Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76909",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 16,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76931",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76932",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 0,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76940",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76941",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76942",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 3,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76943",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 4,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76947",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76948",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 5,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 0.0,
+            "expected_loss_usd": 24.0,
+            "expected_loss_cents": 2400,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76985",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "Same Day",
+        "recommended_mode": "Same Day",
+        "greedy_mode": "Same Day",
+        "risk_first_mode": "Same Day",
+        "order_hour": 18,
+        "options": {
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76987",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-76988",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 19,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77034",
+        "market": "Pacific Asia",
+        "order_region": "Oceania",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 12,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          },
+          "Same Day": {
+            "shipping_mode": "Same Day",
+            "is_upgrade": true,
+            "upgrade_cost_usd": 24.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 88.75,
+            "expected_loss_cents": 8875,
+            "upgrade_cost_cents": 2400
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77043",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77044",
+        "market": "Pacific Asia",
+        "order_region": "Southeast Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 15,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      },
+      {
+        "order_id": "ORD-77049",
+        "market": "Pacific Asia",
+        "order_region": "South Asia",
+        "category": "Women's Clothing",
+        "unseen_category": true,
+        "sales_usd": 215.82,
+        "penalty_usd": 64.75,
+        "current_mode": "First Class",
+        "recommended_mode": "First Class",
+        "greedy_mode": "First Class",
+        "risk_first_mode": "First Class",
+        "order_hour": 17,
+        "options": {
+          "First Class": {
+            "shipping_mode": "First Class",
+            "is_upgrade": false,
+            "upgrade_cost_usd": 0.0,
+            "calibrated_prob": 1.0,
+            "expected_loss_usd": 64.75,
+            "expected_loss_cents": 6475,
+            "upgrade_cost_cents": 0
+          }
+        },
+        "upgraded": false,
+        "upgrade_cost_usd": 0.0,
+        "baseline_calibrated_prob": 1.0,
+        "new_calibrated_prob": 1.0,
+        "expected_loss_reduction_usd": 0.0
+      }
+    ],
+    "solver_metadata": {
+      "engine": "Google OR-Tools CP-SAT",
+      "cost_scale": 100,
+      "cp_sat_status": "OPTIMAL",
+      "solve_time_ms": 0.8711
+    }
+  }
+]

@@ -26,7 +26,7 @@ from src.data.leakage_audit import (
 ASSOCIATIONAL_CAVEAT = (
     "Associational counterfactual estimate: reflects historical late-delivery correlation "
     "with Shipping Mode and derived scheduled days in DataCo. Not a causal treatment effect — "
-    "subject to selection/urgency confounding."
+    "subject to selection/urgency confounding. The SLA changes too. Isotonic endpoints are not guarantees. SHAP explains raw model scores only."
 )
 
 
@@ -71,6 +71,10 @@ class CalibratedRiskPredictor:
         self.schedule_map = load_scheduled_days_map(settings.artifacts_path)
 
     def _to_frame(self, rows: list[dict[str, Any]]) -> pd.DataFrame:
+        for row in rows:
+            mode=row.get(PRIMARY_ACTIONABLE_FEATURE)
+            if mode not in self.schedule_map or row.get(DERIVED_ACTIONABLE_FEATURE)!=self.schedule_map[mode]:
+                raise ValueError("Invalid mode or inconsistent scheduled days")
         return pd.DataFrame([{col: r.get(col) for col in ALL_MODEL_FEATURES} for r in rows])
 
     def predict_batch_calibrated(self, rows: list[dict[str, Any]]) -> list[tuple[float, float]]:

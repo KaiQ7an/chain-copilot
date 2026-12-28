@@ -176,19 +176,18 @@ def run_copilot_chat(
         )
         elapsed = round((time.perf_counter() - t0) * 1000, 2)
 
-        if optimization_result["status"] == "INFEASIBLE":
-            failure_modes.append("cp_sat_infeasible")
+        if optimization_result["cp_sat"] is None:
+            failure_modes.append("cp_sat_"+optimization_result["status"].lower())
             trace.append(
                 {
                     "step": len(trace) + 1,
                     "stage": "batch_cp_sat_optimizer",
                     "status": "warning",
-                    "summary": "INFEASIBLE: " + "; ".join(optimization_result.get("conflict_diagnosis", [])),
+                    "summary": optimization_result["status"]+" — " + "; ".join(optimization_result.get("conflict_diagnosis", [])),
                     "latency_ms": elapsed,
                 }
             )
         else:
-            cp = optimization_result["cp_sat"]
             gain = optimization_result["combinatorial_gain_vs_strong_greedy_usd"]
             trace.append(
                 {
@@ -197,7 +196,7 @@ def run_copilot_chat(
                     "status": "ok",
                     "summary": (
                         f"{optimization_result['status']} (N={optimization_result['batch_size']}, budget=${budget:.0f}) · "
-                        f"Savings ${cp['expected_savings_usd']:.2f} (vs Bang-for-Buck: +${gain:.2f})"
+                        f"Scenario difference vs greedy (USD): {gain if gain is not None else 'N/A'}"
                     ),
                     "latency_ms": elapsed,
                 }
