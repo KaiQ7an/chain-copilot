@@ -28,7 +28,7 @@ All notable changes to **ChainCopilot** are documented in this file. Format foll
 
 - **API Surface & OpenAPI 3.1**: Mounted LCL and Slot Radar routers into `src/api/main.py`, expanding `/openapi.json` from `18` to **26 paths** across **7 semantic tags** with typed response models, request examples, explicit `400`/`404`/`503` declarations, and CSV `> 500`-row truncation warnings ([v27_v28_fullstack_integration.md](docs/audit/v27_v28_fullstack_integration.md)).
 - **Isolated Simulation Latency (`10.7×` Faster)**: Added fingerprint-keyed `@lru_cache` around `lock_policy` (`st_ino`, `st_mtime_ns`, `st_size` of train/val/raw files, strictly excluding `test.csv`), reducing `GET /api/cvar-stress/simulate?mode=isolated` p50 from **`1,160.40 ms` → `108.54 ms`** (`-90.6%`, `9.21 req/s`) on 22d synthetic parity and real DataCo 37d cold `3,196.4 ms` → warm **`595.2 ms`** (`-81.4%`; [v28_benchmark_after_hardening.json](docs/audit/v28_benchmark_after_hardening.json)).
-- **Frontend Code Splitting**: Split React 19 / Vite bundle via `React.lazy` and acyclic vendor `manualChunks`, cutting entry JS by `-95.2%` (`935.44 kB → 45.17–49.76 kB`) and largest single chunk to **`305.05 kB`** (`vendor-recharts`, `0` chunk warnings; [frontend_bundle_split_05782e8.md](docs/audit/frontend_bundle_split_05782e8.md)).
+- **Frontend Code Splitting**: Split React 19 / Vite bundle via `React.lazy` and acyclic vendor `manualChunks`, cutting entry JS by `93.0%` (`935.44 kB → 65.68 kB`, gzip `25.07 kB`) and largest single chunk to **`305.05 kB`** (`vendor-recharts`, `0` chunk warnings; [frontend_bundle_split_05782e8.md](docs/audit/frontend_bundle_split_05782e8.md)).
 - **Operational Reliability & Container Hygiene**: Replaced uncaught HTTP `500` responses on missing artifacts (`/api/remediation/{day}`, `/api/copilot/chat`) with structured HTTP `503` envelopes, added `X-Request-ID` middleware and global exception handler, replaced runtime `print()` calls with structured Python `logging`, hardened Nginx (`client_max_body_size 10m`, `proxy_read_timeout 120s`, `/openapi.json` & `/docs` proxying), added `.dockerignore`, and switched container commands to `uv run --no-sync`.
 - **Full Verification**: Integrated backend test suite expanded to **`200 passed, 0 skipped, 0 failed`** (`ruff` `0` errors); `README.md` upgraded to V3.0.0 and fully de-branded.
 
@@ -36,7 +36,7 @@ All notable changes to **ChainCopilot** are documented in this file. Format foll
 
 - **Anonymous Practitioner Interviews**: Questionnaire finalized; **0 interviews collected to date** (pending offline field administration).
 - **Preserved Negative Research Results**: `E = F = G` corner plateau at `ub = 24`; `0/15` tail-prior configs beat static heuristic under `sailing_cancellation`; `demand_surge` margin stays `-0.23%` at `ub = 24`; causal rolling point forecasts worsen surge/slot-reduction costs; unpaced intraday online arrival adds `+$2,365.73/d`; offline English ONNX Chinese RAG Recall@3 remains `13.33%`.
-- **Optional Local Ops & Metadata**: Local launchd auto-start across reboot/logout is not configured; package/API metadata strings (`pyproject.toml`, `frontend/package.json`, `src/api/main.py`) remain at `2.4.0` until final release-tag alignment so frozen audit schemas stay untouched.
+- **Optional Local Ops & Metadata**: Local launchd auto-start across reboot/logout is not configured. Python and frontend packages, FastAPI, and the UI now report `3.0.0`. Frozen audit schemas retain their original versions.
 
 ---
 

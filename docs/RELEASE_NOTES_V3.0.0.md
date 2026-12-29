@@ -1,5 +1,6 @@
 # ChainCopilot V3.0.0 Release Notes
 
+- Python and frontend packages, FastAPI, and the UI report `3.0.0`. Frozen audit schemas retain their original versions.
 - **Release Date**: `2026-12-29`
 - **Milestone Scope**: Full-stack upgrade from `V2.4/V2.5` (`05782e8` → `190483a` + integrated V2.6–V3.0.0 branches) uniting new prescriptive/forecasting research audits, de-branded ocean freight domain modules, V2.8 P0/P1 engineering hardening, the six-page **Maritime Precision** workbench, an 11-section applied research report, and an application portfolio kit.
 - **Study Boundary**: Retrospective reanalysis of the public Kaggle DataCo dataset paired with illustrative Tianjin–Europe sample tariffs and synthetic carrier/cargo presets. No proprietary employer records, live carrier connections, automated booking execution, or realized enterprise profit claims are represented.
@@ -46,7 +47,7 @@ V3.0.0 explicitly preserves every adverse empirical finding across UI cards, tec
 |---|---|---|---|
 | **Backend Tests** | Full pytest under public DataCo env | **`200 passed, 0 skipped, 0 failed`** | [v27_v28_fullstack_integration.md](audit/v27_v28_fullstack_integration.md) |
 | **Static Lint & Types** | `ruff check src eval tests` & `tsc --noEmit` | **`0` errors** | [v27_v28_fullstack_integration.md](audit/v27_v28_fullstack_integration.md) |
-| **Frontend Build** | `npm run build` (`Vite 6.4.6`) | `2,223` modules, **`0` chunk warnings**, max chunk **`305.05 kB`** | [ui_signoff_codex.md](audit/ui_signoff_codex.md) |
+| **Frontend Build** | `npm run build` (`Vite 6.4.6`) | `2,223` modules, **`0` chunk warnings**, entry `65.68 kB` (gzip `25.07 kB`), max chunk **`305.05 kB`** | [ui_signoff_codex.md](audit/ui_signoff_codex.md) |
 | **UI & Responsive QA** | 6 pages + 3 scenarios + 13 API classes + LCL `320–1920px` | Round 7 **`APPROVED`**, `30/30` interactions + `201` widths, **`0` errors** | [ui_signoff_codex.md](audit/ui_signoff_codex.md) · [v3-lcl-responsive/README.md](audit/v3-lcl-responsive/README.md) |
 | **Docker Config Lint** | `docker compose config --quiet` | **Exit `0`** | [v27_v28_fullstack_integration.md](audit/v27_v28_fullstack_integration.md) |
 | **Numerical Fact-Check** | Report + addendum provenance audit | **`112 / 112` + `8 / 8` verified (`0` mismatches)** | [v30_report_factcheck.md](audit/v30_report_factcheck.md) |
@@ -57,5 +58,4 @@ V3.0.0 explicitly preserves every adverse empirical finding across UI cards, tec
 
 1. **Anonymous Practitioner Interviews (`0` Collected to Date)**: The bilingual 5–10 minute questionnaire and anonymized summary table (`docs/industry/`) are finalized and ready for offline field administration; findings will be appended to Section 8.5 of [Technical-Report-V3.md](Technical-Report-V3.md) once collected.
 2. **Optional Local Service Reboot Persistence**: Local launchd services switched during Round 7 verification bind strictly to loopback and are **not** configured to auto-start after logout or system reboot; configure manually only if persistent local startup is desired.
-3. **Final Release Tag & Version Metadata Alignment**: Package and API version strings (`pyproject.toml`, `frontend/package.json`, `src/api/main.py`) intentionally remain at `2.4.0` on parallel branches to keep frozen V2.4/V2.5 audit envelopes intact; bump to `3.0.0` only during the final coordinated `v30-release` tagging step if desired.
-4. **Future P2 Engineering**: Multilingual offline RAG embeddings (to resolve `13.33%` Chinese Recall@3), environment-scoped CORS configuration, and intraday dual-price budget pacing for online arrivals.
+3. **Future P2 Engineering**: Multilingual offline RAG embeddings (to resolve `13.33%` Chinese Recall@3), environment-scoped CORS configuration, and intraday dual-price budget pacing for online arrivals.
