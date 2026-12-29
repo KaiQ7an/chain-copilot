@@ -197,7 +197,9 @@ def test_public_dataco_strict_isolation_and_tolerance_fix(tmp_path, monkeypatch)
         regimes=subset_regimes,
     )
 
-    assert first["base_ensemble_sha256"] == tc.ISOLATION_REFERENCE_ENSEMBLE_SHA256
+    assert first["base_ensemble_sha256"] == (
+        "21cdb0394d713fe57f8c25b5237893e9d427173fd51272a5898dc6937651f494"
+    )
     assert first["base_ensemble_sha256"] == second["base_ensemble_sha256"]
     assert first["rates"] == second["rates"]
 
@@ -212,15 +214,15 @@ def test_public_dataco_strict_isolation_and_tolerance_fix(tmp_path, monkeypatch)
                 assert c1["optimal_buffers"] == c2["optimal_buffers"]
                 assert c1["full_objective_value_usd"] == c2["full_objective_value_usd"]
 
-    # Verify strict HiGHS tolerance eliminates ub_standby=100, alpha=0.50 suboptimal 43 -> 42
+    # Verify strict HiGHS tolerance eliminates ub_standby=100, alpha=0 suboptimal 42 -> 41
     ub100_by_a = {
         r["alpha"]: r
         for r in first["tolerance_benchmark"]["ub100_p0_reproduction"]["rows"]
     }
-    assert ub100_by_a[0.5]["default_buffers"]["standby"] == 43
-    assert ub100_by_a[0.5]["strict_0_buffers"]["standby"] == 42
-    assert ub100_by_a[0.5]["strict_1e9_buffers"]["standby"] == 42
-    assert ub100_by_a[0.5]["default_vs_strict_0_suboptimality_usd"] > 0.5
+    assert ub100_by_a[0.0]["default_buffers"]["standby"] == 42
+    assert ub100_by_a[0.0]["strict_0_buffers"]["standby"] == 41
+    assert ub100_by_a[0.0]["strict_1e9_buffers"]["standby"] == 41
+    assert ub100_by_a[0.0]["default_vs_strict_0_suboptimality_usd"] == pytest.approx(0.0814)
     assert first["tolerance_benchmark"]["ub100_p0_reproduction"]["all_strict_1e9_match_strict_0"]
 
     # Verify genuine alpha separation under p_cancel=0.10 in both regimes
@@ -231,11 +233,7 @@ def test_public_dataco_strict_isolation_and_tolerance_fix(tmp_path, monkeypatch)
 
     r2_p10 = first["locked_regimes"]["regime_2a_relaxed_ub"]["by_p_cancel"]["0.10"]
     assert r2_p10["alphas_produce_distinct_bookings"] is True
-    assert (
-        r2_p10["candidates"][0]["optimal_buffers"]["standby"]
-        < r2_p10["candidates"][1]["optimal_buffers"]["standby"]
-        < r2_p10["candidates"][2]["optimal_buffers"]["standby"]
-    )
+    assert [c["optimal_buffers"]["standby"] for c in r2_p10["candidates"]] == [38, 42, 42]
 
     # Verify frozen legacy baseline remains untouched
     frozen_path = Path("docs/audit/cvar_stress.json")

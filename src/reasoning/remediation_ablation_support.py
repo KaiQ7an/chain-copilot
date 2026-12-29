@@ -42,6 +42,7 @@ from scipy.sparse import csc_matrix
 from src.config import settings
 from src.data.leakage_audit import SHIPPING_MODE_TIERS as TIERS
 from src.reasoning.dispatch import MODE, SLA, inputs
+from src.reasoning.remediation import _apply_demand_multiplier
 from src.reasoning.validation import chronological_panel
 
 # =============================================================================
@@ -437,50 +438,6 @@ def load_enriched_test_orders_by_day() -> dict[str, list[dict[str, Any]]]:
     """Return deep-copied enriched orders keyed by the 147 interior test days."""
     _, by_day = _load_enriched_panel_cached()
     return {d: [dict(o) for o in orders] for d, orders in by_day.items()}
-
-
-def _apply_demand_multiplier(
-    orders: list[dict[str, Any]],
-    demand_multiplier: float,
-) -> list[dict[str, Any]]:
-    """Deterministically scale order volume by `demand_multiplier` without future leakage."""
-    if abs(demand_multiplier - 1.0) <= 1e-9:
-        return [dict(o) for o in orders]
-    if demand_multiplier <= 0.0:
-        raise ValueError(f"demand_multiplier must be > 0, got {demand_multiplier}")
-
-    sorted_base = sorted(orders, key=lambda o: (o["order_hour"], o["order_id"]))
-    n = len(sorted_base)
-    if n == 0:
-        return []
-
-    target_n = max(1, round(n * demand_multiplier))
-    if target_n <= n:
-        # Deterministic strided subsample
-        indices = [min(n - 1, int(i * n / target_n)) for i in range(target_n)]
-        out = [dict(sorted_base[idx]) for idx in indices]
-        out.sort(key=lambda o: (o["order_hour"], o["order_id"]))
-        return out
-
-    out = [dict(o) for o in sorted_base]
-    extra_needed = target_n - n
-    copy_idx = 1
-    while extra_needed > 0:
-        take = min(n, extra_needed)
-        # Evenly strided deterministic indices across intraday arrivals
-        if take == n:
-            chosen_indices = list(range(n))
-        else:
-            chosen_indices = [int(i * n / take) for i in range(take)]
-        for k, idx in enumerate(chosen_indices):
-            clone = dict(sorted_base[idx])
-            clone["order_id"] = f"{clone['order_id']}-SURGE{copy_idx}-{k:03d}"
-            out.append(clone)
-        extra_needed -= take
-        copy_idx += 1
-
-    out.sort(key=lambda o: (o["order_hour"], o["order_id"]))
-    return out
 
 
 def allocate_primary_day(

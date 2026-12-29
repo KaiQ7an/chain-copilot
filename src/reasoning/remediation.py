@@ -29,6 +29,7 @@ from __future__ import annotations
 import math
 import time
 from collections import Counter
+from collections.abc import Iterable
 from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any, Literal
@@ -41,6 +42,7 @@ from scipy.sparse import csc_matrix
 
 from src.config import settings
 from src.data.leakage_audit import SHIPPING_MODE_TIERS as TIERS
+from src.reasoning.arrival_process import deterministic_streaming
 from src.reasoning.dispatch import MODE, SLA, inputs
 from src.reasoning.validation import chronological_panel
 
@@ -440,47 +442,15 @@ def load_enriched_test_orders_by_day() -> dict[str, list[dict[str, Any]]]:
 
 
 def _apply_demand_multiplier(
-    orders: list[dict[str, Any]],
+    orders: Iterable[dict[str, Any]],
     demand_multiplier: float,
 ) -> list[dict[str, Any]]:
-    """Deterministically scale order volume by `demand_multiplier` without future leakage."""
-    if abs(demand_multiplier - 1.0) <= 1e-9:
-        return [dict(o) for o in orders]
-    if demand_multiplier <= 0.0:
-        raise ValueError(f"demand_multiplier must be > 0, got {demand_multiplier}")
+    """Scale in supplied arrival order, using only the current prefix's rounded quota.
 
-    sorted_base = sorted(orders, key=lambda o: (o["order_hour"], o["order_id"]))
-    n = len(sorted_base)
-    if n == 0:
-        return []
-
-    target_n = max(1, round(n * demand_multiplier))
-    if target_n <= n:
-        # Deterministic strided subsample
-        indices = [min(n - 1, int(i * n / target_n)) for i in range(target_n)]
-        out = [dict(sorted_base[idx]) for idx in indices]
-        out.sort(key=lambda o: (o["order_hour"], o["order_id"]))
-        return out
-
-    out = [dict(o) for o in sorted_base]
-    extra_needed = target_n - n
-    copy_idx = 1
-    while extra_needed > 0:
-        take = min(n, extra_needed)
-        # Evenly strided deterministic indices across intraday arrivals
-        if take == n:
-            chosen_indices = list(range(n))
-        else:
-            chosen_indices = [int(i * n / take) for i in range(take)]
-        for k, idx in enumerate(chosen_indices):
-            clone = dict(sorted_base[idx])
-            clone["order_id"] = f"{clone['order_id']}-SURGE{copy_idx}-{k:03d}"
-            out.append(clone)
-        extra_needed -= take
-        copy_idx += 1
-
-    out.sort(key=lambda o: (o["order_hour"], o["order_id"]))
-    return out
+    Callers supply chronological arrivals (input order breaks ties). Keep the first
+    order even for thinning and identify each clone by its source arrival index.
+    """
+    return deterministic_streaming(orders, demand_multiplier)
 
 
 def allocate_primary_day(

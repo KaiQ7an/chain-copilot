@@ -147,11 +147,13 @@ def test_public_dataco_isolated_plateau_reproduction_and_counterfactuals(tmp_pat
         frozen_cvar_stress_path=frozen_path if frozen_path.exists() else None,
     )
 
-    # 1. Exact isolation ensemble match with v24-cvar-isolated
+    # 1. Causal tail sampling changes the ensemble relative to frozen V2.4
     iso = report["isolation_verification"]
     assert iso["test_csv_read"] is False
-    assert iso["matches_v24_cvar_isolated_sha256"] is True
-    assert iso["optimization_ensemble_sha256"] == diag.ISOLATION_REFERENCE_ENSEMBLE_SHA256
+    assert iso["matches_v24_cvar_isolated_sha256"] is False
+    assert iso["optimization_ensemble_sha256"] == (
+        "21cdb0394d713fe57f8c25b5237893e9d427173fd51272a5898dc6937651f494"
+    )
     assert iso["train_split"]["days"] == 796
     assert iso["train_split"]["orders"] == 45467
     assert iso["n_cancelled_scenarios_in_ensemble"] == 0
@@ -178,8 +180,8 @@ def test_public_dataco_isolated_plateau_reproduction_and_counterfactuals(tmp_pat
         assert chk["formula_identity_residual_usd"] < 1e-5
         assert chk["max_integer_deviation"] == 0.0
     assert checks[0]["lp_relaxation_raw_x"]["spot"] == 0.0
-    assert checks[1]["lp_relaxation_raw_x"]["spot"] == pytest.approx(0.113574, abs=1e-4)
-    assert checks[2]["lp_relaxation_raw_x"]["spot"] == pytest.approx(0.113574, abs=1e-4)
+    assert checks[1]["lp_relaxation_raw_x"]["spot"] == pytest.approx(0.0985, abs=1e-4)
+    assert checks[2]["lp_relaxation_raw_x"]["spot"] == pytest.approx(0.0985, abs=1e-4)
     assert checks[1]["cvar_ru_vs_closed_diff_usd"] < 1e-5
     assert checks[2]["cvar_ru_vs_closed_diff_usd"] < 1e-5
 
@@ -204,14 +206,15 @@ def test_public_dataco_isolated_plateau_reproduction_and_counterfactuals(tmp_pat
 
     # 5. Controlled counterfactuals prove risk weights separate decisions once barriers lift
     cf = report["controlled_counterfactuals"]
-    # CF1: relaxing standby UB to 100 separates alpha=0/0.50 (42) vs alpha=0.85 (43) at gap=0,
-    # and catches default mip_rel_gap=1e-4 returning suboptimal 43 at alpha=0.50
-    cf1_by_alpha = {r["alpha"]: r for r in cf["cf1_relax_standby_ub_to_100"]["rows"]}
-    assert cf1_by_alpha[0.0]["exact_mip0_buffers"]["standby"] == 42
+    # The causal tail shifts the default-gap discrepancy to alpha=0.
+    cf1 = cf["cf1_relax_standby_ub_to_100"]
+    assert cf1["analytical_alpha_threshold_42_to_43"] is None
+    cf1_by_alpha = {r["alpha"]: r for r in cf1["rows"]}
+    assert cf1_by_alpha[0.0]["exact_mip0_buffers"]["standby"] == 41
     assert cf1_by_alpha[0.5]["exact_mip0_buffers"]["standby"] == 42
-    assert cf1_by_alpha[0.85]["exact_mip0_buffers"]["standby"] == 43
-    assert cf1_by_alpha[0.5]["default_mip1e4_buffers"]["standby"] == 43
-    assert cf1_by_alpha[0.5]["default_mip_suboptimality_usd"] > 0.5
+    assert cf1_by_alpha[0.85]["exact_mip0_buffers"]["standby"] == 42
+    assert cf1_by_alpha[0.0]["default_mip1e4_buffers"]["standby"] == 42
+    assert cf1_by_alpha[0.0]["default_mip_suboptimality_usd"] == pytest.approx(0.0814)
 
     # CF2: raising standby fee separates all three alphas strictly at $400
     cf2_400 = next(r for r in cf["cf2_standby_reservation_fee_sweep"]["rows"] if r["c_standby_usd"] == 400.0)

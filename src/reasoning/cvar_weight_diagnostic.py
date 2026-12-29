@@ -1298,8 +1298,11 @@ def run_weight_diagnostic(
         )
     # Analytical alpha threshold for 42 -> 43 when ub_standby=100
     d42_43 = standby_adjacent_deltas[42]
-    alpha_42_to_43 = (8.0 + d42_43["delta_expected_stage2_usd"]) / (
-        d42_43["delta_expected_stage2_usd"] - d42_43["delta_cvar95_stage2_usd"]
+    # Equal marginal savings leave no unique alpha crossover.
+    spread = d42_43["delta_expected_stage2_usd"] - d42_43["delta_cvar95_stage2_usd"]
+    alpha_42_to_43 = (
+        round((8.0 + d42_43["delta_expected_stage2_usd"]) / spread, 6)
+        if spread else None
     )
 
     # CF2: Vary standby reservation fee c_standby (keeping default ub=24)
@@ -1421,41 +1424,17 @@ def run_weight_diagnostic(
             "classification": "genuine_boundary_plateau_with_integrality_and_budget_cutoff",
             "is_risk_weight_bug": False,
             "summary": (
-                "All three risk weights (alpha=0.0, 0.50, 0.85) genuinely solve to "
-                "standby=24, alt=0, spot=0, air_slots=0, air_kg=0.0 ($192/day) at HiGHS "
-                "global optimality (status 0, gap 0.0). Risk-weight coefficients are active "
-                "and mathematically verified. The identical booking is caused by four "
-                "interacting structural forces: (1) standby hits its upper bound 24 even at "
-                "alpha=0.0 (23->24 saves $63.38/day in E[L] and $523.97/day in CVaR95 vs $8 "
-                "fee); (2) alt has zero Stage-2 dual in all 64 scenarios because base_alt=8 "
-                "already matches max_supervisor_approvals=8 and budget+sup bind in the tail; "
-                "(3) spot IS positive in the continuous LP relaxation at alpha=0.50/0.85 "
-                "(x_spot=0.113574) but the $1,200 daily remediation budget caps its total "
-                "CVaR95 saving at $23.95, below the $32 integer fee for x_spot=1; (4) air_kg "
-                "and air_slots are blocked by cF_r=$1,610.37 > $1,200 budget and 1030.4 kg/order "
-                "> 450 kg/slot, while all 64 optimization scenarios have cancelled=False."
+                f"Moving standby from 23 to 24 changes expected Stage-2 cost by "
+                f"${d23_24['delta_expected_stage2_usd']:.2f} and CVaR95 by "
+                f"${d23_24['delta_cvar95_stage2_usd']:.2f} before the reservation fee. "
+                f"At alpha=0.50 the LP relaxation books {lp_spot_val:.6f} spot slots."
             ),
             "secondary_implementation_caveats": [
-                (
-                    "Omitted decision-independent constant: MILP objective omits "
-                    "(1-alpha)*mean(base_buying)=$22,539.74*(1-alpha), which does not affect x* "
-                    "or adjacent differences, but makes raw objective_value_usd non-comparable "
-                    "across alpha without adding the constant back."
-                ),
-                (
-                    "Unconstrained eta at alpha=0.0: when alpha=0, c[eta]=0 and c[z_s]=0, so "
-                    "HiGHS sets stage2_var95_usd=167,805.96 (max scenario loss) rather than "
-                    "empirical VaR95 ($62,080.53); x* and stage2_cvar95_usd (closed-form fallback) "
-                    "are unaffected."
-                ),
-                (
-                    "Default HiGHS mip_rel_gap=1e-4: optimize_cvar_buffers does not set "
-                    "mip_rel_gap=0.0. On $28k-$88k objectives, 1e-4 allows $2.8-$8.8 MIP "
-                    "suboptimality (comparable to the $8/slot standby fee). Under default ub=24 "
-                    "all neighbor deltas exceed $11.46 so x* is unaffected, but under the "
-                    "ub_standby=100 counterfactual default mip_rel_gap=1e-4 returns suboptimal "
-                    "standby=43 (+$0.98/day at alpha=0.50, +$4.15/day at alpha=0.25) instead of 42."
-                ),
+                (f"The MILP objective omits (1-alpha) times mean base buying cost "
+                f"(${mean_base_buying:,.2f}), a decision-independent constant."),
+                "At alpha=0 the epigraph variable eta need not equal empirical VaR95.",
+                ("Default MIP tolerance may change bookings. See CF1 for the measured "
+                "objective gap at each alpha under the relaxed standby bound."),
             ],
         },
         "audit_checks": {
@@ -1490,7 +1469,7 @@ def run_weight_diagnostic(
                 "parameters or alter the locked isolated selection (alpha=0.0, standby=24)."
             ),
             "cf1_relax_standby_ub_to_100": {
-                "analytical_alpha_threshold_42_to_43": round(alpha_42_to_43, 6),
+                "analytical_alpha_threshold_42_to_43": alpha_42_to_43,
                 "rows": cf1_ub_relaxed,
             },
             "cf2_standby_reservation_fee_sweep": {

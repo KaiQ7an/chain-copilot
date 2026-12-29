@@ -1722,17 +1722,15 @@ def run_leakage_and_determinism_checks(
         assert ok, f"Future perturbation leaked into {model_name} at probe_offset={probe_offset}"
         forecast_causal_invariance[model_name] = ok
 
-    # 2. Online arrival zero-lookahead check (on a fixed shocked arrival stream,
-    # removing all orders arriving after hour 11 cannot alter decisions for hours 0..11)
+    # Truncate raw arrivals before applying the shock so generation is tested too.
     sample_day = min(test_orders)
     shock_kw = cv._day_shock_kwargs("demand_surge", shocks[sample_day])
-    shocked_stream = rem._apply_demand_multiplier(
-        test_orders[sample_day], float(shock_kw.get("demand_multiplier", 1.0))
-    )
-    truncated_stream = [dict(o) for o in shocked_stream if int(o["order_hour"]) <= 11]
+    raw_stream = test_orders[sample_day]
+    truncated_stream = [o for o in raw_stream if int(o["order_hour"]) <= 11]
     base_seq = solve_day_remediation_online(
         sample_day,
-        shocked_stream,
+        raw_stream,
+        **shock_kw,
         arrival_mode="online_sequential",
         prebooked_buffers=static_e_buffers,
         reservation_cost_usd=static_e_fee,
@@ -1740,6 +1738,7 @@ def run_leakage_and_determinism_checks(
     trunc_seq = solve_day_remediation_online(
         sample_day,
         truncated_stream,
+        **shock_kw,
         arrival_mode="online_sequential",
         prebooked_buffers=static_e_buffers,
         reservation_cost_usd=static_e_fee,
@@ -1760,7 +1759,8 @@ def run_leakage_and_determinism_checks(
 
     base_w4 = solve_day_remediation_online(
         sample_day,
-        shocked_stream,
+        raw_stream,
+        **shock_kw,
         arrival_mode="online_wave_4h",
         prebooked_buffers=static_e_buffers,
         reservation_cost_usd=static_e_fee,
@@ -1768,6 +1768,7 @@ def run_leakage_and_determinism_checks(
     trunc_w4 = solve_day_remediation_online(
         sample_day,
         truncated_stream,
+        **shock_kw,
         arrival_mode="online_wave_4h",
         prebooked_buffers=static_e_buffers,
         reservation_cost_usd=static_e_fee,
