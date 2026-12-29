@@ -46,16 +46,38 @@ def parse_sop_file(path: Path) -> list[dict[str, Any]]:
 
     doc_title = path.stem
     sop_id = path.stem.split("_")[0]
+    source = "ChainCopilot Freight Operations Manual (Public Example SOP)"
+    version = "3.3.0"
+    scope = "General freight & fulfillment operations"
+    meta_patterns = {
+        "source": re.compile(r"^-\s*\*\*Source\*\*\s*:\s*(.+)$", re.IGNORECASE),
+        "version": re.compile(r"^-\s*\*\*Version\*\*\s*:\s*(.+)$", re.IGNORECASE),
+        "scope": re.compile(r"^-\s*\*\*Scope\*\*\s*:\s*(.+)$", re.IGNORECASE),
+    }
+
     for line in lines:
-        if line.startswith("# "):
-            raw_title = line[2:].strip()
+        stripped = line.strip()
+        if stripped.startswith("# "):
+            raw_title = stripped[2:].strip()
             m = re.match(r"^(SOP-\d+)\s*:\s*(.+)$", raw_title)
             if m:
                 sop_id = m.group(1)
                 doc_title = m.group(2).strip()
             else:
                 doc_title = raw_title
+        elif stripped.startswith("## "):
             break
+        else:
+            for key, pat in meta_patterns.items():
+                mm = pat.match(stripped)
+                if mm:
+                    val = mm.group(1).strip()
+                    if key == "source":
+                        source = val
+                    elif key == "version":
+                        version = val
+                    elif key == "scope":
+                        scope = val
 
     section_pattern = re.compile(r"^##\s+(§[\d.]+)\s+(.+)$")
     chunks: list[dict[str, Any]] = []
@@ -84,6 +106,9 @@ def parse_sop_file(path: Path) -> list[dict[str, Any]]:
                     "section_title": cur_section_title,
                     "citation": citation,
                     "source_file": path.name,
+                    "source": source,
+                    "version": version,
+                    "scope": scope,
                     "content": body,
                     "text": contextual_text,
                 }
@@ -178,6 +203,9 @@ def build_index(force_local: bool = False) -> dict[str, Any]:
                     "section_title": c["section_title"],
                     "citation": c["citation"],
                     "source_file": c["source_file"],
+                    "source": c.get("source", ""),
+                    "version": c.get("version", ""),
+                    "scope": c.get("scope", ""),
                 }
                 for c in chunks
             ],

@@ -318,9 +318,10 @@ def _load_scored_orders() -> list[dict[str, Any]]:
     try:
         probs = get_predictor().predict_batch_calibrated(rows)
     except FileNotFoundError as exc:
+        logger.warning("Calibrated risk model bundle missing: %s", exc)
         raise HTTPException(
             status_code=503,
-            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+            detail="MODEL_BUNDLE_UNAVAILABLE: Calibrated risk model bundle is missing. Run model training first.",
         ) from exc
     for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
         row["raw_late_prob"] = raw_p
@@ -461,9 +462,10 @@ def _inspect_order_record(order: dict[str, Any]) -> dict[str, Any]:
     try:
         predictor = get_predictor()
     except FileNotFoundError as exc:
+        logger.warning("Calibrated risk model bundle missing during inspect: %s", exc)
         raise HTTPException(
             status_code=503,
-            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+            detail="MODEL_BUNDLE_UNAVAILABLE: Calibrated risk model bundle is missing. Run model training first.",
         ) from exc
     prediction = predictor.predict_order_risk(order, top_contextual=6)
     cur_mode = str(order[PRIMARY_ACTIONABLE_FEATURE])
@@ -599,9 +601,10 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
     try:
         probs = get_predictor().predict_batch_calibrated(rows)
     except FileNotFoundError as exc:
+        logger.warning("Calibrated risk model bundle missing: %s", exc)
         raise HTTPException(
             status_code=503,
-            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+            detail="MODEL_BUNDLE_UNAVAILABLE: Calibrated risk model bundle is missing. Run model training first.",
         ) from exc
     for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
         row["raw_late_prob"] = raw_p
@@ -671,9 +674,10 @@ def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
             )
         return result
     except FileNotFoundError as exc:
+        logger.warning("Optimizer artifacts missing: %s", exc)
         raise HTTPException(
             status_code=503,
-            detail=f"Required optimizer data or model artifacts missing ({exc}).",
+            detail="OPTIMIZER_ARTIFACTS_UNAVAILABLE: Required optimizer data or model artifacts are missing.",
         ) from exc
 
 
@@ -683,8 +687,14 @@ def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
     summary="Run deterministic-first multilingual exception Copilot with Hybrid RAG",
     responses=_ERROR_503,
 )
+@app.post(
+    "/api/v1/copilot/chat",
+    tags=["AI Copilot"],
+    summary="Run V3.3 multilingual exception Copilot with 7-element structured output",
+    responses=_ERROR_503,
+)
 def copilot_chat(req: CopilotChatRequest) -> dict[str, Any]:
-    """Execute Order Lookup -> Calibrated ML/SHAP -> Batch CP-SAT -> Hybrid RAG Gate -> Online/Offline synthesis."""
+    """Execute Order Lookup -> Calibrated ML/SHAP -> Batch CP-SAT -> V3.3 Multilingual Hybrid RAG + Reranker -> 7-element structured synthesis."""
     history = [{"role": h.role, "content": h.content} for h in req.history]
     try:
         return run_copilot_chat(
@@ -695,11 +705,12 @@ def copilot_chat(req: CopilotChatRequest) -> dict[str, Any]:
             language=req.language,
         )
     except FileNotFoundError as exc:
+        logger.warning("Copilot runtime artifacts missing: %s", exc)
         raise HTTPException(
             status_code=503,
             detail=(
-                f"Copilot runtime artifacts unavailable ({exc}). "
-                "Run data preparation, model training, and SOP RAG indexing first."
+                "COPILOT_ARTIFACTS_UNAVAILABLE: Required Copilot runtime artifacts are missing. "
+                "Initialize data preparation, calibrated model training, and SOP RAG indexing first."
             ),
         ) from exc
 
@@ -742,8 +753,9 @@ def stochastic_summary(
     try:
         return load_audit_artifact("stochastic.json", source=source)
     except FileNotFoundError as exc:
+        logger.warning("Stochastic audit report missing: %s", exc)
         raise HTTPException(
-            503, f"Stochastic audit report missing ({exc}). Run `python -m eval.stochastic` first."
+            503, "STOCHASTIC_AUDIT_UNAVAILABLE: Stochastic audit report is missing."
         ) from exc
 
 
@@ -762,8 +774,9 @@ def validation_summary(
     try:
         return load_audit_artifact("validation.json", source=source)
     except FileNotFoundError as exc:
+        logger.warning("Validation audit report missing: %s", exc)
         raise HTTPException(
-            503, f"Validation audit report missing ({exc}). Run `python -m eval.validation` first."
+            503, "VALIDATION_AUDIT_UNAVAILABLE: Validation audit report is missing."
         ) from exc
 
 
@@ -782,8 +795,9 @@ def remediation_summary(
     try:
         return load_audit_artifact("remediation.json", source=source)
     except FileNotFoundError as exc:
+        logger.warning("Remediation audit report missing: %s", exc)
         raise HTTPException(
-            503, f"Remediation audit report missing ({exc}). Run `python -m eval.remediation` first."
+            503, "REMEDIATION_AUDIT_UNAVAILABLE: Remediation audit report is missing."
         ) from exc
 
 
@@ -803,12 +817,10 @@ def remediation_day(day: str) -> dict[str, Any]:
     try:
         days_map = load_enriched_test_orders_by_day()
     except FileNotFoundError as exc:
+        logger.warning("Live remediation inputs missing: %s", exc)
         raise HTTPException(
             status_code=503,
-            detail=(
-                f"Local DataCo CSV and processed test splits are required for live remediation ({exc}). "
-                "No synthetic fallback."
-            ),
+            detail="REMEDIATION_DATA_UNAVAILABLE: Local DataCo CSV and processed test splits are required for live remediation. No synthetic fallback.",
         ) from exc
     if day not in days_map:
         raise HTTPException(422, f"Day '{day}' outside 147-day test split.")
@@ -837,8 +849,9 @@ def cvar_stress_summary(
             "scope": "Historical simulation: test orders informed reservation optimization; not isolated validation",
         }
     except FileNotFoundError as exc:
+        logger.warning("CVaR stress audit report missing: %s", exc)
         raise HTTPException(
-            503, f"CVaR stress audit report missing ({exc}). Run `python -m eval.cvar_stress` first."
+            503, "CVAR_STRESS_AUDIT_UNAVAILABLE: CVaR stress audit report is missing."
         ) from exc
 
 
@@ -887,9 +900,10 @@ def cvar_isolation_summary(
             "days_evaluated": report["splits"]["test"]["days"],
         }
     except (FileNotFoundError, ValueError, TypeError, KeyError) as exc:
+        logger.warning("Isolated CVaR audit unavailable: %s", exc)
         raise HTTPException(
             503,
-            f"Isolated audit unavailable: {exc}. Run python -m eval.cvar_isolation; no legacy fallback.",
+            "CVAR_ISOLATION_AUDIT_UNAVAILABLE: Isolated audit unavailable; no legacy fallback.",
         ) from exc
 
 

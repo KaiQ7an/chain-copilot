@@ -22,7 +22,8 @@ from typing import Any
 from src.agent.providers import LLMProvider, detect_language, is_chinese, synthesize_with_fallback
 from src.config import settings
 from src.ml.predict import CalibratedRiskPredictor, get_order_by_id, get_predictor
-from src.rag.retriever import HybridSOPRetriever, get_retriever
+from src.rag.multilingual import assess_guardrails
+from src.rag.retriever import DEFAULT_RETRIEVAL_TOP_K, HybridSOPRetriever, get_retriever
 from src.reasoning.optimizer import load_batch_orders, solve_batch_optimization
 
 ORDER_ID_EXTRACT_RE = re.compile(r"\b(ORD-\d+)\b", re.IGNORECASE)
@@ -80,13 +81,24 @@ def run_copilot_chat(
 
     id_match = ORDER_ID_EXTRACT_RE.search(message)
     wants_batch = bool(BATCH_KEYWORDS_RE.search(message))
-    wants_order_context = bool(id_match) or (
-        bool(order_id)
-        and any(
-            kw in message.lower()
-            for kw in (
-                "order", "delay", "risk", "reroute", "upgrade", "shap", "optimize", "diagnos",
-                "订单", "延误", "风险", "改派", "升级", "诊断", "优化", "方案", "怎么办",
+
+    # Pre-check safety & explicit missing-parameter guardrails BEFORE attaching dropdown order context
+    # so an unrelated selected order in the UI cannot mask unauthorized or insufficient-info queries.
+    pre_guardrail = assess_guardrails(message, has_order_context=bool(id_match or order_id))
+    pre_refused = pre_guardrail.should_refuse
+
+    wants_order_context = (
+        bool(id_match)
+        or (
+            bool(order_id)
+            and not pre_refused
+            and any(
+                kw in message.lower()
+                for kw in (
+                    "order", "delay", "risk", "reroute", "upgrade", "shap", "optimize", "diagnos",
+                    "订单", "延误", "风险", "改派", "升级", "诊断", "优化", "方案", "怎么办",
+                    "訂單", "延誤", "風險", "升級", "診斷", "最佳化", "怎麼辦",
+                )
             )
         )
     )
@@ -132,8 +144,8 @@ def run_copilot_chat(
                 }
             )
 
-    # Step 2: Calibrated ML + Separated Actionable vs Contextual SHAP
-    if order_record is not None:
+    # Step 2: Calibrated ML + Separated Actionable vs Contextual SHAP (skipped if pre-guardrail refused)
+    if order_record is not None and not pre_refused:
         t0 = time.perf_counter()
         prediction_result = pred_engine.predict_order_risk(order_record)
         elapsed = round((time.perf_counter() - t0) * 1000, 2)
@@ -152,8 +164,8 @@ def run_copilot_chat(
             }
         )
 
-    # Step 3: Batch / Focus-Order CP-SAT Optimization
-    if order_record is not None or wants_batch:
+    # Step 3: Batch / Focus-Order CP-SAT Optimization (skipped if pre-guardrail refused)
+    if (order_record is not None or wants_batch) and not pre_refused:
         t0 = time.perf_counter()
         default_budget = 250.0 if wants_batch else 60.0
         budget = (
@@ -202,7 +214,7 @@ def run_copilot_chat(
                 }
             )
 
-    # Step 4: Hybrid RAG with Raw-Score Abstention Gate
+    # Step 4: V3.3 Multilingual Hybrid RAG + Lightweight Reranker & Safety/Abstention Gate
     t0 = time.perf_counter()
     rag_query = message
     if (
@@ -212,30 +224,39 @@ def run_copilot_chat(
         and any(kw in message.lower() for kw in ("reroute", "upgrade", "budget", "diagnos", "mitigat"))
     ):
         rag_query = f"{message} escalation rerouting budget authority compensation"
-    rag_result = rag_engine.retrieve(query=rag_query, top_k=3, mode="hybrid_rrf")
+    rag_result = rag_engine.retrieve(
+        query=rag_query,
+        top_k=DEFAULT_RETRIEVAL_TOP_K,
+        mode="variant_d_hybrid_reranker",
+        has_order_context=(order_record is not None and not pre_refused),
+    )
     elapsed = round((time.perf_counter() - t0) * 1000, 2)
 
     gate = rag_result["raw_gate_signals"]
     emb_err = rag_result.get("embedding_error")
     if emb_err:
         failure_modes.append("embedding_failure")
+    if rag_result.get("abstention_type") == "unauthorized_or_false_premise":
+        failure_modes.append("compliance_safety_refusal")
 
     if rag_result["abstained"]:
         rag_status = "abstained"
         rag_summary = (
-            f"Abstained (raw vec={gate['max_vector_sim']:.3f} < {gate['vector_threshold']}, "
-            f"bm25={gate['max_bm25']:.2f} < {gate['bm25_threshold']})"
+            f"Abstained [{rag_result.get('abstention_type') or 'out_of_scope'}] "
+            f"(rerank={gate.get('top_rerank_score', 0):.3f}, bm25={gate.get('max_bm25', 0):.2f}, "
+            f"vec={gate.get('max_vector_sim', 0):.3f})"
         )
     elif emb_err:
         rag_status = "degraded"
         cites = ", ".join(h["citation"] for h in rag_result["results"])
-        rag_summary = f"Degraded lexical fallback ({cites})"
+        rag_summary = f"Degraded multilingual lexical rerank fallback ({cites})"
     else:
         rag_status = "ok"
         cites = ", ".join(h["citation"] for h in rag_result["results"])
         rag_summary = (
             f"Retrieved {len(rag_result['results'])}: {cites} "
-            f"(vec={gate['max_vector_sim']:.3f}, bm25={gate['max_bm25']:.2f})"
+            f"(rerank={gate.get('top_rerank_score', 0):.3f}, bm25={gate.get('max_bm25', 0):.2f}, "
+            f"vec={gate.get('max_vector_sim', 0):.3f})"
         )
 
     trace.append(
@@ -248,7 +269,7 @@ def run_copilot_chat(
         }
     )
 
-    # Step 5: Synthesis (OpenAI 20s timeout -> Deterministic Offline Fallback)
+    # Step 5: Synthesis (OpenAI 20s timeout -> Deterministic Offline Fallback with 7-element structured output)
     t0 = time.perf_counter()
     pipeline_context = {
         "order": order_record,
@@ -257,7 +278,11 @@ def run_copilot_chat(
         "optimization": optimization_result,
         "rag_result": {
             "abstained": rag_result["abstained"],
+            "abstention_type": rag_result.get("abstention_type"),
             "abstention_reason": rag_result["abstention_reason"],
+            "safety_flags": rag_result.get("safety_flags", []),
+            "supervisor_approval_required": rag_result.get("supervisor_approval_required", False),
+            "governing_sops": rag_result.get("governing_sops", []),
             "embedding_mode": rag_result["embedding_mode"],
             "embedding_error": emb_err,
             "raw_gate_signals": gate,
@@ -273,7 +298,12 @@ def run_copilot_chat(
         language=language,
     )
     elapsed = round((time.perf_counter() - t0) * 1000, 2)
-    if synth.error_type in ("llm_timeout", "llm_error"):
+    if synth.error_type in (
+        "llm_timeout",
+        "llm_error",
+        "llm_consistency_violation",
+        "approval_policy_deterministic_gate",
+    ):
         failure_modes.append(synth.error_type)
 
     trace.append(
@@ -294,6 +324,7 @@ def run_copilot_chat(
 
     return {
         "answer": synth.text,
+        "structured_answer": synth.structured_answer,
         "language": detect_language(message, language),
         "provider_used": synth.provider_used,
         "model_used": synth.model_used,
@@ -301,7 +332,10 @@ def run_copilot_chat(
         "fallback_reason": synth.fallback_reason,
         "failure_modes": sorted(set(failure_modes)),
         "abstained": bool(rag_result["abstained"]),
+        "abstention_type": rag_result.get("abstention_type"),
         "abstention_reason": rag_result["abstention_reason"],
+        "safety_flags": rag_result.get("safety_flags", []),
+        "retrieval_mode": rag_result["mode"],
         "embedding_mode": rag_result["embedding_mode"],
         "embedding_error": emb_err,
         "raw_gate_signals": gate,
