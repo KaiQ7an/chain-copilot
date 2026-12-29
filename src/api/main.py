@@ -102,7 +102,7 @@ app = FastAPI(
         "multi-order CP-SAT batch optimization, isolated CVaR95 stress testing, 3D LCL container consolidation, "
         "carrier slot release radar, Hybrid RAG with raw-score abstention gate, and deterministic-first Copilot."
     ),
-    version="2.4.0",
+    version="3.0.0",
     openapi_tags=OPENAPI_TAGS,
 )
 
@@ -326,6 +326,7 @@ def _load_scored_orders() -> list[dict[str, Any]]:
     return list(rows)
 
 
+@app.get("/health", response_model=HealthResponse, include_in_schema=False)
 @app.get(
     "/api/health",
     response_model=HealthResponse,
@@ -344,7 +345,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "ChainCopilot",
-        "version": "2.4.0",
+        "version": app.version,
         "llm_provider_configured": settings.llm_provider,
         "llm_effective_mode": llm_mode,
         "openai_key_present": key_present,

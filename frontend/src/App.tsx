@@ -14,7 +14,7 @@ import { api, sanitizeCaughtError } from "./api";
 import { PanelFallback } from "./components/ui";
 import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
 import type { HealthStatus, MetricsResponse, OrderRecord } from "./types";
-import { APP_VERSION_TAG } from "./version";
+import { APP_VERSION } from "./version";
 import type { OperationsSubTab } from "./views/ShipmentOperationsPage";
 import type { SimulationSubTab } from "./views/SimulationLabPage";
 
@@ -317,7 +317,7 @@ export default function App() {
           </div>
 
           <div className="mt-2.5 hidden items-center justify-between font-mono text-xs text-[#92A8BC] lg:flex">
-            <span>{health?.version ? `v${health.version}` : APP_VERSION_TAG}</span>
+            <span>v{APP_VERSION}</span>
             <span>{tx("Read-only UI", "只读界面", "唯讀介面")}</span>
           </div>
         </div>

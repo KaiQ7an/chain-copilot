@@ -98,7 +98,14 @@ function resolveManualChunk(id: string): string | undefined {
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "app-version",
+      transformIndexHtml: (html) => html.replaceAll("__APP_VERSION__", appVersion),
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
