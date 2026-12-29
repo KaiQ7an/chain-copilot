@@ -313,24 +313,68 @@ export interface SOPCitation {
   section_title: string;
   citation: string;
   source_file: string;
+  source?: string;
+  version?: string;
+  scope?: string;
   content: string;
   rrf_score: number;
   vector_similarity: number | null;
   bm25_score: number | null;
   vector_rank: number | null;
   bm25_rank: number | null;
+  tfidf_score?: number | null;
+  rerank_score?: number | null;
+}
+
+export interface StructuredOrderContext {
+  status: "linked" | "not_found" | "none" | string;
+  order_id: string | null;
+  region?: string | null;
+  market?: string | null;
+  category?: string | null;
+  customer_segment?: string | null;
+  shipping_mode?: string | null;
+  sales_usd?: number | null;
+  calibrated_late_prob?: number | null;
+  risk_level?: RiskLevel | null;
+  summary: string;
+}
+
+export interface ReferencedSOPItem {
+  sop_id: string;
+  chunk_id: string;
+  citation: string;
+  title: string;
+  version: string;
+  scope: string;
+  source?: string;
+}
+
+export interface StructuredCopilotAnswer {
+  current_question: string;
+  order_context: StructuredOrderContext;
+  referenced_sops: ReferencedSOPItem[];
+  actionable_options: string[];
+  applicability_conditions: string[];
+  risks_and_assumptions: string[];
+  supervisor_approval_required: boolean;
+  approval_reason: string;
 }
 
 export interface CopilotResponse {
   answer: string;
-  language: "zh" | "en";
+  structured_answer?: StructuredCopilotAnswer | null;
+  language: string;
   provider_used: string;
   model_used: string;
   degraded: boolean;
   fallback_reason: string | null;
   failure_modes: string[];
   abstained: boolean;
+  abstention_type?: "out_of_scope" | "insufficient_info" | "unauthorized_or_false_premise" | string | null;
   abstention_reason: string | null;
+  safety_flags?: string[];
+  retrieval_mode?: string;
   embedding_mode: string;
   embedding_error: string | null;
   raw_gate_signals: {
@@ -338,6 +382,10 @@ export interface CopilotResponse {
     vector_threshold: number;
     max_bm25: number;
     bm25_threshold: number;
+    max_tfidf?: number;
+    top_rerank_score?: number;
+    rerank_threshold?: number;
+    matched_concepts?: string[];
   };
   execution_trace: TraceStep[];
   citations: SOPCitation[];

@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { api, sanitizeCaughtError } from "../api";
+import { CopilotStructuredCard } from "../components/CopilotStructuredCard";
+import { getStructuredCardCopy } from "../components/copilotStructuredI18n";
 import { RiskBadge } from "../components/ui";
 import { useI18n } from "../i18n";
 import type { CopilotResponse, HealthStatus, OrderRecord } from "../types";
@@ -32,6 +34,8 @@ interface Props {
 
 function sanitizeLlmMarkdown(text: string): string {
   return text
+    .replace(/!\[([^\]]*)\]\(\s*(?:https?:|data:)[^)]+\)/gi, "$1")
+    .replace(/\[([^\]]+)\]\(\s*(?:javascript|data):[^)]+\)/gi, "$1")
     .replace(/\$\s*\\ge\s*([^$]+)\$/g, "≥ $1")
     .replace(/\$\s*\\le\s*([^$]+)\$/g, "≤ $1")
     .replace(/\$\s*\\rightarrow\s*\$/g, "→")
@@ -56,6 +60,7 @@ export function CopilotPage({
   const isZhCN = lang === "zh-CN";
   const isZhTW = lang === "zh-TW";
   const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  const structuredCopy = useMemo(() => getStructuredCardCopy(lang), [lang]);
 
   const orderSelectId = useId();
   const providerSelectId = useId();
@@ -297,10 +302,12 @@ export function CopilotPage({
             )}
 
             <div
-              className={`max-w-[min(100%,76ch)] rounded-xl border p-4 ${
+              className={`min-w-0 rounded-xl border p-4 ${
                 m.role === "user"
-                  ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                  : "border-[#293B4D] bg-[#111927] text-[#ECF2F8]"
+                  ? "max-w-[min(100%,76ch)] border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
+                  : m.meta?.structured_answer
+                    ? "w-full max-w-[min(100%,92ch)] border-[#293B4D] bg-[#111927] text-[#ECF2F8]"
+                    : "max-w-[min(100%,76ch)] border-[#293B4D] bg-[#111927] text-[#ECF2F8]"
               }`}
             >
               {/* Always-Visible Abstention, Degraded & Failure Disclosures */}
@@ -334,13 +341,13 @@ export function CopilotPage({
                       ))}
                     </div>
                     {m.meta.fallback_reason && (
-                      <div className="text-xs text-[#F3BA69]">
+                      <div className="text-xs text-[#F3BA69] break-words">
                         {tx("Fallback reason: ", "回退原因：", "回退原因：")}
                         {m.meta.fallback_reason}
                       </div>
                     )}
                     {m.meta.abstention_reason && (
-                      <div className="text-xs text-[#ABC0D2]">
+                      <div className="text-xs text-[#ABC0D2] break-words">
                         {tx("Abstention gate: ", "拒答依据：", "拒答依據：")}
                         {m.meta.abstention_reason}
                       </div>
@@ -348,9 +355,21 @@ export function CopilotPage({
                   </div>
                 )}
 
-              <div className="cc-prose">
-                <ReactMarkdown>{sanitizeLlmMarkdown(m.content)}</ReactMarkdown>
-              </div>
+              {m.role === "assistant" && m.meta?.structured_answer ? (
+                <CopilotStructuredCard
+                  structured={m.meta.structured_answer}
+                  rawMarkdown={sanitizeLlmMarkdown(m.content)}
+                  lang={lang}
+                  abstained={m.meta.abstained}
+                  abstentionType={m.meta.abstention_type}
+                  safetyFlags={m.meta.safety_flags}
+                  retrievalMode={m.meta.retrieval_mode}
+                />
+              ) : (
+                <div className="cc-prose break-words">
+                  <ReactMarkdown>{sanitizeLlmMarkdown(m.content)}</ReactMarkdown>
+                </div>
+              )}
 
               {m.meta && (
                 <div className="mt-3.5 space-y-2.5 border-t border-[#293B4D] pt-3">
@@ -385,7 +404,7 @@ export function CopilotPage({
                         ))}
                       </div>
                     </details>
-                  ) : (
+                  ) : !m.meta.structured_answer ? (
                     <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs text-[#92A8BC]">
                       {tx(
                         "No SOP citations passed the raw-score retrieval threshold for this reply.",
@@ -393,7 +412,7 @@ export function CopilotPage({
                         "本次回覆未命中通過原始分門檻的 SOP 引用。"
                       )}
                     </div>
-                  )}
+                  ) : null}
 
                   {/* 2. Deterministic Execution Trace & Technical Gate Metadata SECOND */}
                   <details className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs">
@@ -488,6 +507,18 @@ export function CopilotPage({
               <span>{q.label}</span>
             </button>
           ))}
+          {structuredCopy.v33QuickPrompts.map((q, i) => (
+            <button
+              key={`v33-${i}`}
+              type="button"
+              data-testid={`v33-quick-prompt-${i}`}
+              onClick={() => void sendMessage(q.query)}
+              className="cc-btn-secondary !min-h-[2rem] !px-3 !py-1 !text-xs"
+            >
+              <span className="font-mono text-xs text-[#38BDF8]">{q.tag}</span>
+              <span>{q.label}</span>
+            </button>
+          ))}
         </div>
 
         <form
@@ -495,7 +526,7 @@ export function CopilotPage({
             e.preventDefault();
             void sendMessage(input);
           }}
-          className="flex gap-2"
+          className="flex min-w-0 gap-2"
         >
           <label htmlFor="copilot-input" className="sr-only">
             {tx("Ask ChainCopilot", "向 ChainCopilot 提问", "向 ChainCopilot 提問")}
@@ -506,12 +537,12 @@ export function CopilotPage({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.inputPlaceholder}
-            className="cc-control min-h-[2.75rem] flex-1 !px-3.5 text-sm"
+            className="cc-control min-h-[2.75rem] min-w-0 flex-1 !px-3.5 text-sm"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="cc-btn-primary min-h-[2.75rem] !px-5 text-sm"
+            className="cc-btn-primary min-h-[2.75rem] shrink-0 !px-4 text-sm sm:!px-5"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{sending ? t.sendingBtn : t.sendBtn}</span>
