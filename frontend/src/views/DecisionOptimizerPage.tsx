@@ -277,16 +277,16 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         }
       >
         {/* Batch Scope & Human Approval Notice */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#293B4D] bg-[#111927] px-3.5 py-2.5 text-xs lg:flex-nowrap">
-          <div className="min-w-0 flex-1 text-[#ABC0D2]">
-            <strong className="text-[#ECF2F8]">{activeScopeLabel}</strong> —{" "}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-divider bg-field px-3.5 py-2.5 text-xs lg:flex-nowrap">
+          <div className="min-w-0 flex-1 text-secondary">
+            <strong className="text-ink">{activeScopeLabel}</strong> —{" "}
             {tx(
               "One slot per order scenario with illustrative rates (no DSV internal data). Batch output reflects the selected cohort or replay day.",
               "按一单一舱位情景模拟，示例费用与运力与 DSV 内部数据无关。批量结果由队列/回放日决定。",
               "按一單一艙位情景模擬，示例費用與運力與 DSV 內部資料無關。批次結果由佇列／回放日決定。"
             )}
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[#F3BA69] bg-[#261E14] px-2.5 py-1 text-xs font-medium text-[#F3BA69] whitespace-nowrap">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded border border-warning bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning whitespace-nowrap">
             <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {tx(
               "Human Sign-Off Required · Zero Auto-Booking",
@@ -297,10 +297,10 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         </div>
 
         {/* 3-Column Grouped Controls */}
-        <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-[#293B4D] bg-[#111927] p-4 lg:grid-cols-3">
+        <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-divider bg-field p-4 lg:grid-cols-3">
           {/* Group 1: Cohort / Replay Day & Regime Presets */}
           <div className="space-y-3">
-            <div className="text-xs font-semibold text-[#ECF2F8]">
+            <div className="text-xs font-semibold text-ink">
               {tx(
                 "1. Cohort, Replay Day & Presets",
                 "1. 批次范围与情景预设",
@@ -332,8 +332,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                     }}
                     className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       replayDay === day
-                        ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                        : "border-[#293B4D] bg-[#0D131F] text-[#ABC0D2] hover:border-[#68869D]"
+                        ? "border-accent bg-raised text-ink"
+                        : "border-divider bg-surface text-secondary hover:border-control-line"
                     }`}
                   >
                     {day || tx("Selected cohort", "自选批次", "自選批次")}
@@ -346,7 +346,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
               style={{ display: replayDay || customOrders ? "none" : undefined }}
               className="space-y-2 pt-1"
             >
-              <div className="text-xs text-[#92A8BC]">{t.regimeBoundaryLabel}</div>
+              <div className="text-xs text-muted">{t.regimeBoundaryLabel}</div>
               <div className="flex flex-col gap-1.5">
                 <button
                   type="button"
@@ -360,8 +360,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                   }}
                   className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                     selectionStrategy === "top_risk"
-                      ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                      : "border-[#293B4D] bg-[#0D131F] text-[#ABC0D2] hover:border-[#68869D]"
+                      ? "border-accent bg-raised text-ink"
+                      : "border-divider bg-surface text-secondary hover:border-control-line"
                   }`}
                 >
                   {t.presetTopRisk}
@@ -378,8 +378,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                   }}
                   className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                     selectionStrategy === "mixed_tier_high_risk"
-                      ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                      : "border-[#293B4D] bg-[#0D131F] text-[#ABC0D2] hover:border-[#68869D]"
+                      ? "border-accent bg-raised text-ink"
+                      : "border-divider bg-surface text-secondary hover:border-control-line"
                   }`}
                 >
                   {t.presetMixedTier}
@@ -389,8 +389,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
           </div>
 
           {/* Group 2: Scale, Budget & SLA Penalty */}
-          <div className="space-y-3 border-t border-[#293B4D] pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-            <div className="text-xs font-semibold text-[#ECF2F8]">
+          <div className="space-y-3 border-t border-divider pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+            <div className="text-xs font-semibold text-ink">
               {tx(
                 "2. Batch Scale, Budget & Penalty",
                 "2. 规模、预算与违约系数",
@@ -458,8 +458,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
           </div>
 
           {/* Group 3: Shared Capacities & Hard Constraints (Expandable Details) */}
-          <div className="space-y-3 border-t border-[#293B4D] pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-            <div className="text-xs font-semibold text-[#ECF2F8]">
+          <div className="space-y-3 border-t border-divider pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+            <div className="text-xs font-semibold text-ink">
               {tx(
                 "3. Capacity & Cut-Off Constraints",
                 "3. 运力与截单硬性约束",
@@ -503,15 +503,15 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
               </FieldControl>
             </div>
 
-            <details className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5 text-xs">
-              <summary className="font-medium text-[#ABC0D2] hover:text-[#ECF2F8]">
+            <details className="cc-details rounded-lg border border-divider bg-surface p-2.5 text-xs">
+              <summary className="font-medium text-secondary hover:text-ink">
                 {tx(
                   "Edit Shared Daily Tier Capacities",
                   "编辑每日共享档位运力上限",
                   "編輯每日共享檔位運力上限"
                 )}
               </summary>
-              <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-[#293B4D] pt-2.5">
+              <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-divider pt-2.5">
                 {metrics.shipping_options.map((opt) => {
                   const inputId = `cap-${opt.shipping_mode.replace(/\s+/g, "-")}`;
                   return (
@@ -538,7 +538,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
             </details>
 
             {optResult?.constraints && (
-              <div className="font-mono text-xs text-[#92A8BC]">
+              <div className="font-mono text-xs text-muted">
                 {t.activeConstraintsLine(
                   optResult.constraints.constraint_families_count ?? 4,
                   optResult.constraints.cutoff_blocked_candidates ?? 0
@@ -552,7 +552,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         {isDirty && optResult && !optLoading && (
           <div
             role="status"
-            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F3BA69] bg-[#261E14] px-3.5 py-2.5 text-xs text-[#ECF2F8]"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning bg-warning-bg px-3.5 py-2.5 text-xs text-ink"
           >
             <span>
               {tx(
@@ -574,7 +574,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         {optError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+            className="mb-4 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink"
           >
             {optError}
           </div>
@@ -597,15 +597,15 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
             {!optResult.cp_sat && (
               <div
                 role="alert"
-                className="rounded-xl border border-[#FF929C] bg-[#2B1720] p-4 text-xs text-[#ECF2F8]"
+                className="rounded-xl border border-danger bg-danger-bg p-4 text-xs text-ink"
               >
-                <div className="mb-1.5 flex items-center gap-2 font-semibold text-[#FF929C]">
+                <div className="mb-1.5 flex items-center gap-2 font-semibold text-danger">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     CP-SAT Status: {optResult.status} ({optResult.solver_metadata.solve_time_ms} ms)
                   </span>
                 </div>
-                <ul className="list-disc space-y-1 pl-5 text-[#ECF2F8]">
+                <ul className="list-disc space-y-1 pl-5 text-ink">
                   {optResult.conflict_diagnosis.map((c, i) => (
                     <li key={i}>{c}</li>
                   ))}
@@ -620,11 +620,11 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
             {optResult.cp_sat && (
               <>
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl border border-[#293B4D] bg-[#111927] p-4">
-                    <h3 className="mb-2 text-xs font-semibold text-[#ECF2F8]">
+                  <div className="rounded-xl border border-divider bg-field p-4">
+                    <h3 className="mb-2 text-xs font-semibold text-ink">
                       {t.savingsChartTitle}
                     </h3>
-                    <div className="h-56 w-full rounded-lg bg-[#070C16] p-2">
+                    <div className="h-56 w-full rounded-lg bg-plot p-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={optimizerChartData}
@@ -673,8 +673,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#293B4D] bg-[#111927] p-4">
-                    <h3 className="mb-2 text-xs font-semibold text-[#ECF2F8]">
+                  <div className="rounded-xl border border-divider bg-field p-4">
+                    <h3 className="mb-2 text-xs font-semibold text-ink">
                       {t.sensitivityTitle}
                     </h3>
                     <div className="table-wrapper-matrix">
@@ -698,26 +698,26 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                        <tbody className="divide-y divide-divider font-mono text-xs">
                           {(
                             optResult.sensitivity?.scenarios ??
                             metrics.optimizer_sensitivity?.scenarios ??
                             []
                           ).map((s) => (
                             <tr key={s.penalty_multiplier}>
-                              <th scope="row" className="px-3 py-2 text-left text-[#ECF2F8]">
+                              <th scope="row" className="px-3 py-2 text-left text-ink">
                                 {s.penalty_multiplier.toFixed(2)}×
                               </th>
-                              <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                              <td className="px-3 py-2 text-right font-semibold text-ink">
                                 ${s.cp_sat_savings_usd?.toFixed(2) ?? "—"}
                               </td>
-                              <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                              <td className="px-3 py-2 text-right text-secondary">
                                 ${s.bang_for_buck_savings_usd?.toFixed(2) ?? "—"}
                               </td>
-                              <td className="px-3 py-2 text-right text-[#6CD5B1]">
+                              <td className="px-3 py-2 text-right text-success">
                                 {usd(s.cp_sat_gain_over_strong_greedy_usd)}
                               </td>
-                              <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                              <td className="px-3 py-2 text-right text-secondary">
                                 {s.cp_sat_reroute_rate_pct ?? 0}%
                               </td>
                             </tr>
@@ -725,9 +725,9 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                         </tbody>
                       </table>
                     </div>
-                    <p className="mt-2.5 text-xs leading-5 text-[#92A8BC]">
+                    <p className="mt-2.5 text-xs leading-5 text-muted">
                       Integer scaling:{" "}
-                      <code className="font-mono text-[#ABC0D2]">
+                      <code className="font-mono text-secondary">
                         COST_SCALE = {optResult.solver_metadata.cost_scale}
                       </code>{" "}
                       (exact USD cents). Keep-current (cost=$0) is always included so budget=$0 remains valid.
@@ -736,8 +736,8 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                 </div>
 
                 {optResult.allocations.some((a) => a.upgraded) && (
-                  <details className="cc-details rounded-xl border border-[#293B4D] bg-[#111927] px-4 py-3 text-xs">
-                    <summary className="font-semibold text-[#ECF2F8]">
+                  <details className="cc-details rounded-xl border border-divider bg-field px-4 py-3 text-xs">
+                    <summary className="font-semibold text-ink">
                       {t.viewAllocations(optResult.cp_sat.upgraded_orders)}
                     </summary>
                     <div className="mt-3 table-wrapper-matrix">
@@ -761,28 +761,28 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                        <tbody className="divide-y divide-divider font-mono text-xs">
                           {optResult.allocations
                             .filter((a) => a.upgraded)
                             .map((a) => (
                               <tr key={a.order_id}>
-                                <th scope="row" className="px-3 py-2 text-left text-[#ECF2F8]">
+                                <th scope="row" className="px-3 py-2 text-left text-ink">
                                   {a.order_id}
                                 </th>
-                                <td className="px-3 py-2 text-left text-[#ABC0D2]">
+                                <td className="px-3 py-2 text-left text-secondary">
                                   {a.current_mode} →{" "}
-                                  <span className="font-medium text-[#ECF2F8]">
+                                  <span className="font-medium text-ink">
                                     {a.recommended_mode}
                                   </span>
                                 </td>
-                                <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                                <td className="px-3 py-2 text-right text-secondary">
                                   +${a.upgrade_cost_usd.toFixed(2)}
                                 </td>
-                                <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                                <td className="px-3 py-2 text-right text-secondary">
                                   {(a.baseline_calibrated_prob * 100).toFixed(1)}% →{" "}
                                   {(a.new_calibrated_prob * 100).toFixed(1)}%
                                 </td>
-                                <td className="px-3 py-2 text-right font-semibold text-[#6CD5B1]">
+                                <td className="px-3 py-2 text-right font-semibold text-success">
                                   ${a.expected_loss_reduction_usd.toFixed(2)}
                                 </td>
                               </tr>

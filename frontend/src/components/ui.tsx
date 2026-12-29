@@ -12,14 +12,14 @@ export function RiskBadge({
 }) {
   const val = level ?? "Low";
   const styles: Record<RiskLevel, string> = {
-    High: "border-[#FF929C] bg-[#2B1720] text-[#FF929C]",
-    Medium: "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]",
-    Low: "border-[#293B4D] bg-[#111927] text-[#ABC0D2]",
+    High: "border-danger bg-danger-bg text-danger",
+    Medium: "border-warning bg-warning-bg text-warning",
+    Low: "border-divider bg-field text-secondary",
   };
   const dot: Record<RiskLevel, string> = {
-    High: "bg-[#FF929C]",
-    Medium: "bg-[#F3BA69]",
-    Low: "bg-[#6CD5B1]",
+    High: "bg-danger",
+    Medium: "bg-warning",
+    Low: "bg-success",
   };
   const text = labels?.[val] ?? `${val} Risk`;
 
@@ -52,7 +52,7 @@ export function ApprovalBadge({
 
   if (isManager) {
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 text-xs font-medium text-[#F3BA69] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded border border-warning bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning whitespace-nowrap">
         <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
         {zh && normalized === "operations manager"
           ? isTW
@@ -64,8 +64,8 @@ export function ApprovalBadge({
   }
   if (isSupervisor) {
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-[#68869D] bg-[#172235] px-2 py-0.5 text-xs font-medium text-[#ECF2F8] whitespace-nowrap">
-        <UserCheck className="h-3 w-3 shrink-0 text-[#F3BA69]" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1 rounded border border-control-line bg-raised px-2 py-0.5 text-xs font-medium text-ink whitespace-nowrap">
+        <UserCheck className="h-3 w-3 shrink-0 text-warning" aria-hidden="true" />
         {zh && normalized === "supervisor"
           ? isTW
             ? "值班主管審批"
@@ -75,8 +75,8 @@ export function ApprovalBadge({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded border border-[#293B4D] bg-[#111927] px-2 py-0.5 text-xs font-medium text-[#ABC0D2] whitespace-nowrap">
-      <ShieldCheck className="h-3 w-3 shrink-0 text-[#6CD5B1]" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1 rounded border border-divider bg-field px-2 py-0.5 text-xs font-medium text-secondary whitespace-nowrap">
+      <ShieldCheck className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
       {zh && normalized === "auto"
         ? isTW
           ? "規則內自動建議"
@@ -106,18 +106,18 @@ export function Panel({
   return (
     <section
       data-testid={testId}
-      className={`rounded-xl border border-[#293B4D] bg-[#0D131F] p-4 sm:p-5 ${className}`}
+      className={`rounded-xl border border-divider bg-surface p-4 sm:p-5 ${className}`}
     >
       {(title || subtitle || right) && (
         <div className={`mb-4 flex flex-wrap items-start justify-between gap-3 ${wrapActions ? "" : "md:flex-nowrap"}`}>
           <div className={wrapActions ? "min-w-0 flex-[1_1_12rem]" : "min-w-0 flex-1"}>
             {title && (
-              <h2 className="text-base font-semibold leading-6 tracking-tight text-[#ECF2F8]">
+              <h2 className="text-base font-semibold leading-6 tracking-tight text-ink">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="mt-1 text-sm leading-5 text-[#ABC0D2]">{subtitle}</p>
+              <p className="mt-1 text-sm leading-5 text-secondary">{subtitle}</p>
             )}
           </div>
           {right && (
@@ -156,27 +156,27 @@ export function KpiCard({
   className?: string;
 }) {
   const valueTone = {
-    neutral: "text-[#ECF2F8]",
-    accent: "text-[#ECF2F8]",
-    danger: "text-[#FF929C]",
-    warning: "text-[#F3BA69]",
-    success: "text-[#6CD5B1]",
+    neutral: "text-ink",
+    accent: "text-ink",
+    danger: "text-danger",
+    warning: "text-warning",
+    success: "text-success",
   }[tone];
 
   const barTone = {
-    accent: "bg-[#38BDF8]",
-    success: "bg-[#6CD5B1]",
-    warning: "bg-[#F3BA69]",
-    danger: "bg-[#FF929C]",
+    accent: "bg-accent",
+    success: "bg-success",
+    warning: "bg-warning",
+    danger: "bg-danger",
   }[progressTone];
 
   return (
     <div
-      className={`flex flex-col justify-between rounded-xl border border-[#293B4D] bg-[#0D131F] p-4 ${className}`}
+      className={`flex flex-col justify-between rounded-xl border border-divider bg-surface p-4 ${className}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium leading-4 text-[#92A8BC]">{label}</span>
-        {badge ?? (icon && <span className="text-[#92A8BC]">{icon}</span>)}
+        <span className="text-xs font-medium leading-4 text-muted">{label}</span>
+        {badge ?? (icon && <span className="text-muted">{icon}</span>)}
       </div>
       <div
         className={`cc-num mt-2 font-semibold tracking-tight ${
@@ -185,9 +185,9 @@ export function KpiCard({
       >
         {value}
       </div>
-      <div className="cc-num mt-1.5 text-xs leading-[1.125rem] text-[#ABC0D2]">{subtext}</div>
+      <div className="cc-num mt-1.5 text-xs leading-[1.125rem] text-secondary">{subtext}</div>
       {progressPct != null && (
-        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#172235]">
+        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-raised">
           <div
             className={`h-full rounded-full ${barTone}`}
             style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
@@ -240,7 +240,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`flex flex-nowrap gap-1 border-b border-[#293B4D] ${fitOnMobile ? "max-sm:w-full" : "overflow-x-auto"}`}
+      className={`flex flex-nowrap gap-1 border-b border-divider ${fitOnMobile ? "max-sm:w-full" : "overflow-x-auto"}`}
     >
       {items.map((item, idx) => {
         const selected = item.id === activeId;
@@ -265,12 +265,12 @@ export function SegmentedTabs<T extends string>({
                 : "shrink-0 px-4"
             } ${
               selected
-                ? "text-[#ECF2F8] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#38BDF8]"
-                : "text-[#92A8BC] hover:text-[#ECF2F8]"
+                ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
+                : "text-muted hover:text-ink"
             }`}
           >
             {item.icon && (
-              <span className={selected ? "text-[#38BDF8]" : "text-[#92A8BC]"}>{item.icon}</span>
+              <span className={selected ? "text-accent" : "text-muted"}>{item.icon}</span>
             )}
             <span>{item.label}</span>
           </button>
@@ -297,29 +297,29 @@ export function ProvenanceStrip({
   tone?: "neutral" | "warning";
   testId?: string;
 }) {
-  const borderCls = tone === "warning" ? "border-[#F3BA69]" : "border-[#293B4D]";
+  const borderCls = tone === "warning" ? "border-warning" : "border-divider";
   const badgeCls =
     tone === "warning"
-      ? "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]"
-      : "border-[#293B4D] bg-[#172235] text-[#ECF2F8]";
+      ? "border-warning bg-warning-bg text-warning"
+      : "border-divider bg-raised text-ink";
 
   return (
     <div
       data-testid={testId}
-      className={`rounded-xl border ${borderCls} bg-[#0D131F] px-4 py-3 text-xs text-[#ABC0D2]`}
+      className={`rounded-xl border ${borderCls} bg-surface px-4 py-3 text-xs text-secondary`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center rounded border px-2 py-0.5 font-medium ${badgeCls}`}>
             {label}
           </span>
-          <span className="leading-5 text-[#ABC0D2]">{summary}</span>
+          <span className="leading-5 text-secondary">{summary}</span>
         </div>
         {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
       </div>
       {details && detailsTitle && (
-        <details className="cc-details mt-2 border-t border-[#293B4D] pt-2 text-xs text-[#92A8BC]">
-          <summary className="font-medium text-[#ABC0D2] hover:text-[#ECF2F8]">
+        <details className="cc-details mt-2 border-t border-divider pt-2 text-xs text-muted">
+          <summary className="font-medium text-secondary hover:text-ink">
             {detailsTitle}
           </summary>
           <div className="mt-2 space-y-1 break-words leading-5">{details}</div>
@@ -345,10 +345,10 @@ export function FieldControl({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-medium text-[#ABC0D2]">
+        <label htmlFor={id} className="text-xs font-medium text-secondary">
           {label}
         </label>
-        {hint && <span className="cc-num text-xs text-[#92A8BC]">{hint}</span>}
+        {hint && <span className="cc-num text-xs text-muted">{hint}</span>}
       </div>
       {children}
     </div>
@@ -368,18 +368,18 @@ export function PanelSkeleton({
     <div
       role="status"
       aria-live="polite"
-      className={`flex flex-col justify-between rounded-xl border border-[#293B4D] bg-[#0D131F] p-5 ${minHeightClass}`}
+      className={`flex flex-col justify-between rounded-xl border border-divider bg-surface p-5 ${minHeightClass}`}
     >
       <div className="space-y-3">
-        <div className="h-4 w-48 rounded bg-[#172235]" />
-        <div className="h-3 w-80 max-w-full rounded bg-[#111927]" />
+        <div className="h-4 w-48 rounded bg-raised" />
+        <div className="h-3 w-80 max-w-full rounded bg-field" />
         <div className="mt-4 space-y-2.5 pt-2">
           {Array.from({ length: rows }).map((_, i) => (
-            <div key={i} className="h-8 w-full rounded bg-[#111927]" />
+            <div key={i} className="h-8 w-full rounded bg-field" />
           ))}
         </div>
       </div>
-      <div className="pt-4 text-xs text-[#92A8BC]">{label}</div>
+      <div className="pt-4 text-xs text-muted">{label}</div>
     </div>
   );
 }

@@ -46,10 +46,10 @@ export function ResourceTimeline({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="online-resource-timeline">
       {/* Chart 1: Actual vs Historical Causal Forecast Demand */}
-      <figure className="min-w-0 rounded-xl border border-[#293B4D] bg-[#070C16] p-4">
+      <figure className="min-w-0 rounded-xl border border-divider bg-plot p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#ECF2F8]">{copy.demandChartTitle}</h3>
-          <span className="cc-num rounded border border-[#293B4D] bg-[#111927] px-2 py-0.5 text-xs text-[#ABC0D2]">
+          <h3 className="text-sm font-semibold text-ink">{copy.demandChartTitle}</h3>
+          <span className="cc-num rounded border border-divider bg-field px-2 py-0.5 text-xs text-secondary">
             {currentLabel}
           </span>
         </div>
@@ -65,7 +65,7 @@ export function ResourceTimeline({
               />
               <YAxis tick={CHART_AXIS_TICK} stroke={CHART_COLORS.axisLine} allowDecimals={false} />
               <Tooltip {...CHART_TOOLTIP_STYLE} />
-              <Legend wrapperStyle={{ fontSize: 12, color: "#ABC0D2" }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: "var(--secondary)" }} />
               <Area
                 type="monotone"
                 dataKey="actual_cumulative_demand"
@@ -95,21 +95,21 @@ export function ResourceTimeline({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <figcaption className="mt-2 text-xs text-[#92A8BC]">{copy.demandChartCaption}</figcaption>
+        <figcaption className="mt-2 text-xs text-muted">{copy.demandChartCaption}</figcaption>
       </figure>
 
       {/* Chart 2: Remaining Budget & Capacity Trajectory with Exhaustion Markers */}
-      <figure className="min-w-0 rounded-xl border border-[#293B4D] bg-[#070C16] p-4">
+      <figure className="min-w-0 rounded-xl border border-divider bg-plot p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#ECF2F8]">{copy.resourceChartTitle}</h3>
+          <h3 className="text-sm font-semibold text-ink">{copy.resourceChartTitle}</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {policyExLabel && (
-              <span className="cc-num rounded border border-[#FF929C] bg-[#2B1720] px-2 py-0.5 text-xs font-medium text-[#FF929C]">
+              <span className="cc-num rounded border border-danger bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger">
                 {copy.exhaustionMarkerLabel}: {policyExLabel}
               </span>
             )}
             {compareExLabel && (
-              <span className="cc-num rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 text-xs font-medium text-[#F3BA69]">
+              <span className="cc-num rounded border border-warning bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning">
                 {compareLabel.split(" ")[0]}: {compareExLabel}
               </span>
             )}
@@ -139,7 +139,7 @@ export function ResourceTimeline({
                 allowDecimals={false}
               />
               <Tooltip {...CHART_TOOLTIP_STYLE} />
-              <Legend wrapperStyle={{ fontSize: 12, color: "#ABC0D2" }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: "var(--secondary)" }} />
               <Area
                 yAxisId="budget"
                 type="stepAfter"
@@ -199,7 +199,7 @@ export function ResourceTimeline({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <figcaption className="mt-2 text-xs text-[#92A8BC]">{copy.resourceChartCaption}</figcaption>
+        <figcaption className="mt-2 text-xs text-muted">{copy.resourceChartCaption}</figcaption>
       </figure>
     </div>
   );

@@ -56,27 +56,27 @@ export function CopilotStructuredCard({
   const approvalTone = needsApproval
     ? isComplianceRefusal
       ? {
-          box: "border-[#FF929C] bg-[#2B1720]",
-          badge: "border-[#FF929C] bg-[#1D0F16] text-[#FF929C]",
-          title: "text-[#FF929C]",
-          body: "text-[#ECF2F8]",
-          icon: <ShieldAlert className="h-4 w-4 shrink-0 text-[#FF929C]" aria-hidden="true" />,
+          box: "border-danger bg-danger-bg",
+          badge: "border-danger bg-danger-bg-deep text-danger",
+          title: "text-danger",
+          body: "text-ink",
+          icon: <ShieldAlert className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />,
           heading: copy.approvalComplianceTitle,
         }
       : {
-          box: "border-[#F3BA69] bg-[#261E14]",
-          badge: "border-[#F3BA69] bg-[#1B150E] text-[#F3BA69]",
-          title: "text-[#F3BA69]",
-          body: "text-[#ECF2F8]",
-          icon: <AlertTriangle className="h-4 w-4 shrink-0 text-[#F3BA69]" aria-hidden="true" />,
+          box: "border-warning bg-warning-bg",
+          badge: "border-warning bg-warning-bg-deep text-warning",
+          title: "text-warning",
+          body: "text-ink",
+          icon: <AlertTriangle className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />,
           heading: copy.approvalRequiredTitle,
         }
     : {
-        box: "border-[#293B4D] bg-[#0D131F]",
-        badge: "border-[#293B4D] bg-[#111927] text-[#6CD5B1]",
-        title: "text-[#ABC0D2]",
-        body: "text-[#92A8BC]",
-        icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-[#6CD5B1]" aria-hidden="true" />,
+        box: "border-divider bg-surface",
+        badge: "border-divider bg-field text-success",
+        title: "text-secondary",
+        body: "text-muted",
+        icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />,
         heading: copy.approvalNotRequiredTitle,
       };
 
@@ -87,10 +87,10 @@ export function CopilotStructuredCard({
       className="min-w-0 space-y-3"
     >
       {/* Header Eyebrow + Retrieval Tag */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium uppercase tracking-wider text-[#92A8BC]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium uppercase tracking-wider text-muted">
         <span>{copy.cardEyebrow}</span>
         {retrievalMode && (
-          <span className="cc-num rounded border border-[#293B4D] bg-[#0D131F] px-2 py-0.5 font-mono text-xs normal-case text-[#ABC0D2]">
+          <span className="cc-num rounded border border-divider bg-surface px-2 py-0.5 font-mono text-xs normal-case text-secondary">
             {copy.retrievalModeLabel}: {retrievalMode}
           </span>
         )}
@@ -125,7 +125,7 @@ export function CopilotStructuredCard({
             {safetyFlags.map((flag) => (
               <span
                 key={flag}
-                className="rounded border border-[#FF929C]/70 bg-[#1D0F16] px-1.5 py-0.5 font-mono text-[11px] text-[#FF929C]"
+                className="rounded border border-danger/70 bg-danger-bg-deep px-1.5 py-0.5 font-mono text-[11px] text-danger"
               >
                 {flag}
               </span>
@@ -141,17 +141,17 @@ export function CopilotStructuredCard({
           data-abstention-type={abstentionType ?? "out_of_scope"}
           className={`rounded-lg border px-3 py-2 text-xs ${
             isComplianceRefusal
-              ? "border-[#FF929C]/70 bg-[#23141B] text-[#ECF2F8]"
+              ? "border-danger/70 bg-danger-bg-soft text-ink"
               : isInsufficient
-                ? "border-[#38BDF8] bg-[#0B1C2A] text-[#ECF2F8]"
-                : "border-[#293B4D] bg-[#0D131F] text-[#ABC0D2]"
+                ? "border-accent bg-accent-bg text-ink"
+                : "border-divider bg-surface text-secondary"
           }`}
         >
           <div className="flex items-center gap-2 font-semibold">
             {isComplianceRefusal ? (
-              <ShieldOff className="h-3.5 w-3.5 shrink-0 text-[#FF929C]" aria-hidden="true" />
+              <ShieldOff className="h-3.5 w-3.5 shrink-0 text-danger" aria-hidden="true" />
             ) : (
-              <Info className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+              <Info className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
             )}
             <span>
               {isComplianceRefusal
@@ -161,7 +161,7 @@ export function CopilotStructuredCard({
                   : copy.refusalOutOfScopeTitle}
             </span>
           </div>
-          <p className="mt-1 text-xs leading-5 text-[#ABC0D2] break-words">
+          <p className="mt-1 text-xs leading-5 text-secondary break-words">
             {copy.refusalNoFabricationNote}
           </p>
         </div>
@@ -171,26 +171,26 @@ export function CopilotStructuredCard({
       <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div
           data-testid="copilot-current-question"
-          className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+          className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
         >
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             {copy.sectionQuestion}
           </div>
-          <p className="mt-1 text-xs leading-5 text-[#ECF2F8] break-words">
+          <p className="mt-1 text-xs leading-5 text-ink break-words">
             {structured.current_question}
           </p>
         </div>
 
         <div
           data-testid="copilot-order-context"
-          className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+          className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
-              <Package className="h-3 w-3 text-[#38BDF8]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <Package className="h-3 w-3 text-accent" aria-hidden="true" />
               {copy.sectionOrderContext}
             </span>
-            <span className="rounded border border-[#293B4D] bg-[#111927] px-1.5 py-0.5 font-mono text-[11px] text-[#ABC0D2]">
+            <span className="rounded border border-divider bg-field px-1.5 py-0.5 font-mono text-[11px] text-secondary">
               {orderCtx.status === "linked"
                 ? copy.orderLinkedBadge
                 : orderCtx.status === "not_found"
@@ -200,21 +200,21 @@ export function CopilotStructuredCard({
           </div>
 
           {orderCtx.status === "linked" && orderCtx.order_id ? (
-            <div className="cc-num mt-1.5 space-y-1 text-xs text-[#ECF2F8]">
+            <div className="cc-num mt-1.5 space-y-1 text-xs text-ink">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono font-semibold text-[#38BDF8]">
+                <span className="font-mono font-semibold text-accent">
                   {orderCtx.order_id}
                 </span>
                 {orderCtx.risk_level && (
                   <RiskBadge level={orderCtx.risk_level} labels={copy.riskLabels} />
                 )}
                 {typeof orderCtx.calibrated_late_prob === "number" && (
-                  <span className="font-mono text-[#ABC0D2]">
+                  <span className="font-mono text-secondary">
                     {(orderCtx.calibrated_late_prob * 100).toFixed(1)}%
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#ABC0D2]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-secondary">
                 {orderCtx.region && <span>{orderCtx.region}</span>}
                 {orderCtx.shipping_mode && <span>· {orderCtx.shipping_mode}</span>}
                 {typeof orderCtx.sales_usd === "number" && (
@@ -225,7 +225,7 @@ export function CopilotStructuredCard({
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-xs leading-5 text-[#ABC0D2] break-words">
+            <p className="mt-1 text-xs leading-5 text-secondary break-words">
               {orderCtx.summary}
             </p>
           )}
@@ -235,14 +235,14 @@ export function CopilotStructuredCard({
       {/* Element 3: Referenced SOPs (ID, Title, Version, Scope — Zero Fabricated Citations) */}
       <div
         data-testid="copilot-referenced-sops"
-        className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+        className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
-            <BookOpen className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             {copy.sectionReferencedSops}
           </span>
-          <span className="cc-num font-mono text-[11px] text-[#92A8BC]">
+          <span className="cc-num font-mono text-[11px] text-muted">
             {structured.referenced_sops.length}
           </span>
         </div>
@@ -252,29 +252,29 @@ export function CopilotStructuredCard({
             {structured.referenced_sops.map((ref) => (
               <li
                 key={ref.chunk_id}
-                className="min-w-0 rounded-md border border-[#293B4D] bg-[#111927] p-2 text-xs"
+                className="min-w-0 rounded-md border border-divider bg-field p-2 text-xs"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[11px] font-semibold text-[#38BDF8]">
+                  <span className="font-mono text-[11px] font-semibold text-accent">
                     {ref.citation}
                   </span>
-                  <span className="cc-num rounded border border-[#293B4D] bg-[#0D131F] px-1.5 py-0.5 font-mono text-[11px] text-[#ABC0D2]">
+                  <span className="cc-num rounded border border-divider bg-surface px-1.5 py-0.5 font-mono text-[11px] text-secondary">
                     {copy.sopVersionPrefix}
                     {ref.version}
                   </span>
-                  <span className="min-w-0 font-medium text-[#ECF2F8] break-words">
+                  <span className="min-w-0 font-medium text-ink break-words">
                     {ref.title}
                   </span>
                 </div>
-                <div className="mt-1 text-[11px] leading-4 text-[#92A8BC] break-words">
-                  <span className="font-medium text-[#ABC0D2]">{copy.sopScopeLabel}: </span>
+                <div className="mt-1 text-[11px] leading-4 text-muted break-words">
+                  <span className="font-medium text-secondary">{copy.sopScopeLabel}: </span>
                   {ref.scope}
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1.5 text-xs leading-5 text-[#92A8BC]">
+          <p className="mt-1.5 text-xs leading-5 text-muted">
             {abstained ? copy.noReferencedSopsRefusal : copy.noReferencedSops}
           </p>
         )}
@@ -283,16 +283,16 @@ export function CopilotStructuredCard({
       {/* Element 4: Actionable Options */}
       <div
         data-testid="copilot-actionable-options"
-        className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+        className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
       >
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
-          <ListChecks className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <ListChecks className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           {copy.sectionActionableOptions}
         </div>
         <ol className="mt-2 space-y-1.5">
           {structured.actionable_options.map((opt, idx) => (
-            <li key={idx} className="flex min-w-0 items-start gap-2 text-xs leading-5 text-[#ECF2F8]">
-              <span className="cc-num mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#293B4D] bg-[#172235] font-mono text-[10px] font-semibold text-[#38BDF8]">
+            <li key={idx} className="flex min-w-0 items-start gap-2 text-xs leading-5 text-ink">
+              <span className="cc-num mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-divider bg-raised font-mono text-[10px] font-semibold text-accent">
                 {idx + 1}
               </span>
               <span className="min-w-0 break-words">{opt}</span>
@@ -305,13 +305,13 @@ export function CopilotStructuredCard({
       <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div
           data-testid="copilot-applicability-conditions"
-          className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+          className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
         >
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             {copy.sectionApplicability}
           </div>
-          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-[#ABC0D2]">
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-secondary">
             {uniqueConditions.map((cond, idx) => (
               <li key={idx} className="break-words">
                 {cond}
@@ -322,13 +322,13 @@ export function CopilotStructuredCard({
 
         <div
           data-testid="copilot-risks-assumptions"
-          className="min-w-0 rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5"
+          className="min-w-0 rounded-lg border border-divider bg-surface p-2.5"
         >
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#92A8BC]">
-            <AlertCircle className="h-3.5 w-3.5 text-[#F3BA69]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <AlertCircle className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
             {copy.sectionRisks}
           </div>
-          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-[#ABC0D2]">
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-secondary">
             {structured.risks_and_assumptions.map((risk, idx) => (
               <li key={idx} className="break-words">
                 {risk}
@@ -341,13 +341,13 @@ export function CopilotStructuredCard({
       {/* Collapsible Raw Synthesis Markdown (preserves full detail without visual clutter) */}
       <details
         data-testid="copilot-raw-markdown"
-        className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs"
+        className="cc-details rounded-lg border border-divider bg-surface px-3 py-2 text-xs"
       >
-        <summary className="font-medium text-[#ABC0D2] hover:text-[#ECF2F8]">
-          <FileText className="h-3.5 w-3.5 text-[#92A8BC]" aria-hidden="true" />
+        <summary className="font-medium text-secondary hover:text-ink">
+          <FileText className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
           <span>{copy.rawMarkdownToggle}</span>
         </summary>
-        <div className="cc-prose mt-2.5 border-t border-[#293B4D] pt-2.5">
+        <div className="cc-prose mt-2.5 border-t border-divider pt-2.5">
           <ReactMarkdown>{rawMarkdown}</ReactMarkdown>
         </div>
       </details>

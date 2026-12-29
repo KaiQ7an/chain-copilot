@@ -25,36 +25,36 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
   return (
     <section
       data-testid="review"
-      className="space-y-3 rounded-xl border border-[#293B4D] bg-[#111927] p-4 text-xs leading-5 text-[#ABC0D2]"
+      className="space-y-3 rounded-xl border border-divider bg-field p-4 text-xs leading-5 text-secondary"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 font-semibold text-[#ECF2F8]">
+        <div className="flex flex-wrap items-center gap-2 font-semibold text-ink">
           <span>{tx("Last run · Booking review", "求解核验 · 订舱复核", "求解核驗 · 訂艙複核")}</span>
           <span
             className={`rounded border px-2 py-0.5 font-mono text-xs ${
               r.status === "OPTIMAL"
-                ? "border-[#6CD5B1] bg-[#102621] text-[#6CD5B1]"
+                ? "border-success bg-success-bg text-success"
                 : r.status === "INFEASIBLE"
-                  ? "border-[#FF929C] bg-[#2B1720] text-[#FF929C]"
-                  : "border-[#293B4D] bg-[#0D131F] text-[#ECF2F8]"
+                  ? "border-danger bg-danger-bg text-danger"
+                  : "border-divider bg-surface text-ink"
             }`}
           >
             {r.status}
           </span>
           {r.replay_day && (
-            <span className="font-mono text-[#ABC0D2]">
+            <span className="font-mono text-secondary">
               {r.replay_day} {r.waves?.join(" + ")}
             </span>
           )}
         </div>
-        <div className="cc-num font-mono text-xs text-[#92A8BC]">
+        <div className="cc-num font-mono text-xs text-muted">
           {r.batch_size} {tx("orders", "单", "單")} · {usd(c.total_budget_usd)} ·{" "}
           {(c.penalty_multiplier * 100).toFixed(0)}% · Same Day ≤ {c.cutoff_hours?.["Same Day"]}h ·{" "}
           {c.market_express_cap}/market
         </div>
       </div>
 
-      <div className="cc-num font-mono text-xs text-[#92A8BC]">
+      <div className="cc-num font-mono text-xs text-muted">
         {tx("Options past cut-off", "截单拦截候选", "截單攔截候選")}: {c.cutoff_blocked_candidates} ·{" "}
         {Object.entries(c.shared_capacities)
           .map(([m, n]) => `${m} ${cp?.tier_usage[m] ?? r.baseline.tier_usage[m]}/${n}`)
@@ -63,7 +63,7 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
       </div>
 
       {!r.baseline.feasible && (
-        <p className="rounded-lg border border-[#F3BA69] bg-[#261E14] px-3 py-2 text-xs text-[#F3BA69]">
+        <p className="rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs text-warning">
           {tx(
             "Original bookings exceed capacity. Keep-all is an infeasible reference.",
             "原方案超出运力，维持原档仅作不可行参照。",
@@ -98,18 +98,18 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+              <tbody className="divide-y divide-divider font-mono text-xs">
                 {[r.baseline, cp, g, r.risk_first_greedy].map(
                   (p) =>
                     p && (
                       <tr
                         key={p.strategy}
-                        className={p === cp ? "bg-[#172235]" : ""}
+                        className={p === cp ? "bg-raised" : ""}
                       >
                         <th
                           scope="row"
                           title={p.strategy}
-                          className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]"
+                          className="px-3 py-2 text-left font-sans font-medium text-ink"
                         >
                           {STRATEGY_LABELS[p.strategy]
                             ? tx(
@@ -119,19 +119,19 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
                               )
                             : p.strategy}
                         </th>
-                        <td className="px-3 py-2 text-left text-[#ABC0D2]">
+                        <td className="px-3 py-2 text-left text-secondary">
                           {p.status ?? (p.feasible ? "FEASIBLE" : "INVALID")}
                         </td>
-                        <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                        <td className="px-3 py-2 text-right text-secondary">
                           {usd(p.total_upgrade_cost_usd)}
                         </td>
-                        <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                        <td className="px-3 py-2 text-right text-secondary">
                           {(100 * p.mean_late_probability).toFixed(2)}%
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                        <td className="px-3 py-2 text-right font-semibold text-ink">
                           {usd(p.total_expected_loss_usd)}
                         </td>
-                        <td className="px-3 py-2 text-right text-[#92A8BC]">
+                        <td className="px-3 py-2 text-right text-muted">
                           {p.runtime_ms ?? "—"}
                         </td>
                       </tr>
@@ -141,22 +141,22 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
             </table>
           </div>
 
-          <div className="cc-num flex flex-wrap items-center justify-between gap-2 text-xs text-[#ABC0D2]">
+          <div className="cc-num flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
             <span>
               {tx("Model loss reduction vs greedy", "相对强贪心的模型损失降幅", "相對強貪心的模型損失降幅")}:{" "}
-              <strong className="font-mono text-[#6CD5B1]">
+              <strong className="font-mono text-success">
                 {usd(r.combinatorial_gain_vs_strong_greedy_usd)}
               </strong>{" "}
               · {r.decision_differences} {tx("different assignments", "单选择不同", "單選擇不同")}
             </span>
-            <span className="font-mono text-[#92A8BC]">
+            <span className="font-mono text-muted">
               {Object.entries(cp.market_upgrade_usage)
                 .map(([m, n]) => `${m} ${n}/${c.market_express_cap}`)
                 .join(" · ")}
             </span>
           </div>
 
-          <p className="rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs text-[#F3BA69]">
+          <p className="rounded-lg border border-divider bg-surface px-3 py-2 text-xs text-warning">
             {unseen} {tx("orders with unseen categories", "单品类在训练期未见", "單品類在訓練期未見")} ·{" "}
             {extreme}{" "}
             {tx(
@@ -166,28 +166,28 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
             )}
           </p>
 
-          <details className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2">
-            <summary className="font-medium text-[#38BDF8]">
+          <details className="cc-details rounded-lg border border-divider bg-surface px-3 py-2">
+            <summary className="font-medium text-accent">
               {tx(
                 "Review all decisions and eligible quotes",
                 "逐单对比与可选报价",
                 "逐單對比與可選報價"
               )}
             </summary>
-            <div className="mt-2 max-h-72 space-y-2 overflow-auto border-t border-[#293B4D] pt-2">
+            <div className="mt-2 max-h-72 space-y-2 overflow-auto border-t border-divider pt-2">
               {r.allocations.map((a) => (
                 <div
-                  className="rounded border border-[#293B4D] bg-[#111927] p-2.5 text-xs"
+                  className="rounded border border-divider bg-field p-2.5 text-xs"
                   key={a.order_id}
                 >
-                  <b className={a.greedy_mode !== a.recommended_mode ? "text-[#F3BA69]" : "text-[#ECF2F8]"}>
+                  <b className={a.greedy_mode !== a.recommended_mode ? "text-warning" : "text-ink"}>
                     {a.order_id} · {a.market} · {a.order_hour}h · {a.current_mode}
                   </b>
-                  <div className="cc-num mt-1 text-[#ABC0D2]">
+                  <div className="cc-num mt-1 text-secondary">
                     CP-SAT → {a.recommended_mode} · Greedy → {a.greedy_mode} ·{" "}
                     {tx("Penalty", "罚金", "罰金")} {usd(a.penalty_usd)}
                   </div>
-                  <div className="cc-num mt-1 space-y-0.5 font-mono text-xs text-[#92A8BC]">
+                  <div className="cc-num mt-1 space-y-0.5 font-mono text-xs text-muted">
                     {Object.entries(a.options).map(([m, o]) => (
                       <div key={m}>
                         {m} · {usd(o.upgrade_cost_usd)} + {(100 * o.calibrated_prob).toFixed(2)}% ×{" "}

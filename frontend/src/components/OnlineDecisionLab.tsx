@@ -46,10 +46,10 @@ function fmtSignedUsd(val: number): string {
 }
 
 function priorityStyle(tier: "P1" | "P2" | "P3" | "P4"): string {
-  if (tier === "P1") return "border-[#FF929C] bg-[#2B1720] text-[#FF929C]";
-  if (tier === "P2") return "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]";
-  if (tier === "P3") return "border-[#38BDF8] bg-[#111927] text-[#38BDF8]";
-  return "border-[#293B4D] bg-[#111927] text-[#ABC0D2]";
+  if (tier === "P1") return "border-danger bg-danger-bg text-danger";
+  if (tier === "P2") return "border-warning bg-warning-bg text-warning";
+  if (tier === "P3") return "border-accent bg-field text-accent";
+  return "border-divider bg-field text-secondary";
 }
 
 export function OnlineDecisionLab() {
@@ -191,24 +191,24 @@ export function OnlineDecisionLab() {
       ? copy.provenanceStressBadge(budgetScale, capacityScale)
       : copy.provenanceBadge;
   const replayBadgeClass = isSyntheticReplay
-    ? "border-[#F3BA69]/70 bg-[#261E14] text-[#F3BA69]"
+    ? "border-warning/70 bg-warning-bg text-warning"
     : isStressReplay
-      ? "border-[#38BDF8]/70 bg-[#172235] text-[#7DD3FC]"
-      : "border-[#38BDF8]/50 bg-[#111927] text-[#7DD3FC]";
+      ? "border-accent/70 bg-raised text-accent-hover"
+      : "border-accent/50 bg-field text-accent-hover";
 
   return (
     <div className="space-y-4" data-testid="online-decision-lab">
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-lg border border-[#FF929C] bg-[#2B1720] px-4 py-3 text-sm text-[#FF929C]"
+          className="rounded-lg border border-danger bg-danger-bg px-4 py-3 text-sm text-danger"
         >
           {errorMsg}
         </div>
       )}
 
       {study && !study.data_available && (
-        <div className="rounded-lg border border-[#F3BA69] bg-[#261E14] px-4 py-2.5 text-xs text-[#F3BA69]">
+        <div className="rounded-lg border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning">
           {copy.degradedBanner}
         </div>
       )}
@@ -238,7 +238,7 @@ export function OnlineDecisionLab() {
                 ? `${replay.request.date} · ${stepIdx + 1} / ${Math.max(1, totalSteps)}`
                 : "—"
             }
-            icon={<Clock className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />}
+            icon={<Clock className="h-4 w-4 text-accent" aria-hidden="true" />}
             size="secondary"
           />
           <KpiCard
@@ -249,7 +249,7 @@ export function OnlineDecisionLab() {
                 ? `${remBudgetPct.toFixed(0)}% / ${fmtUsd(replay.request.effective_budget_usd)}`
                 : "—"
             }
-            icon={<DollarSign className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />}
+            icon={<DollarSign className="h-4 w-4 text-accent" aria-hidden="true" />}
             tone={remBudgetPct <= 5 ? "danger" : remBudgetPct <= 20 ? "warning" : "accent"}
             progressPct={remBudgetPct}
             progressTone={remBudgetPct <= 5 ? "danger" : remBudgetPct <= 20 ? "warning" : "accent"}
@@ -263,7 +263,7 @@ export function OnlineDecisionLab() {
                 ? `Standby A: ${currentStep.remaining_standby_slots} / ${replay.request.effective_standby_slots}`
                 : "—"
             }
-            icon={<Layers className="h-4 w-4 text-[#6CD5B1]" aria-hidden="true" />}
+            icon={<Layers className="h-4 w-4 text-success" aria-hidden="true" />}
             tone={remCapPct <= 10 ? "warning" : "success"}
             progressPct={remCapPct}
             progressTone={remCapPct <= 10 ? "warning" : "success"}
@@ -281,8 +281,8 @@ export function OnlineDecisionLab() {
               <AlertTriangle
                 className={`h-4 w-4 ${
                   replay?.exhaustion.policy_budget_exhausted_hour != null
-                    ? "text-[#FF929C]"
-                    : "text-[#6CD5B1]"
+                    ? "text-danger"
+                    : "text-success"
                 }`}
                 aria-hidden="true"
               />
@@ -293,9 +293,9 @@ export function OnlineDecisionLab() {
         </div>
 
         {/* Controls Bar: Day, Active Policy, Comparator, Budget Scale, Capacity Scale */}
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#293B4D] bg-[#111927] p-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-divider bg-field p-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="min-w-0">
-            <label htmlFor={daySelectId} className="mb-1 block text-xs font-medium text-[#ABC0D2]">
+            <label htmlFor={daySelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.daySelectorLabel}
             </label>
             <select
@@ -318,7 +318,7 @@ export function OnlineDecisionLab() {
           </div>
 
           <div className="min-w-0">
-            <label htmlFor={policySelectId} className="mb-1 block text-xs font-medium text-[#ABC0D2]">
+            <label htmlFor={policySelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.activePolicyLabel}
             </label>
             <select
@@ -337,7 +337,7 @@ export function OnlineDecisionLab() {
           </div>
 
           <div className="min-w-0">
-            <label htmlFor={compareSelectId} className="mb-1 block text-xs font-medium text-[#ABC0D2]">
+            <label htmlFor={compareSelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.comparePolicyLabel}
             </label>
             <select
@@ -356,7 +356,7 @@ export function OnlineDecisionLab() {
           </div>
 
           <div className="min-w-0">
-            <label htmlFor={budgetSelectId} className="mb-1 block text-xs font-medium text-[#ABC0D2]">
+            <label htmlFor={budgetSelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.budgetScaleLabel}
             </label>
             <select
@@ -375,7 +375,7 @@ export function OnlineDecisionLab() {
           </div>
 
           <div className="min-w-0">
-            <label htmlFor={capacitySelectId} className="mb-1 block text-xs font-medium text-[#ABC0D2]">
+            <label htmlFor={capacitySelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.capacityScaleLabel}
             </label>
             <select
@@ -395,7 +395,7 @@ export function OnlineDecisionLab() {
         </div>
 
         {/* Playback Transport & Accessible Range Scrubber */}
-        <div className="mb-4 flex flex-col gap-3 rounded-lg border border-[#293B4D] bg-[#070C16] p-3 sm:flex-row sm:items-center">
+        <div className="mb-4 flex flex-col gap-3 rounded-lg border border-divider bg-plot p-3 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -460,10 +460,10 @@ export function OnlineDecisionLab() {
 
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-              <label htmlFor={sliderId} className="font-medium text-[#ABC0D2]">
+              <label htmlFor={sliderId} className="font-medium text-secondary">
                 {copy.timelineScrubberLabel}
               </label>
-              <span className="cc-num text-[#ECF2F8]">
+              <span className="cc-num text-ink">
                 {currentStep
                   ? `${currentStep.timestamp} · #${stepIdx + 1}/${totalSteps} (${currentStep.order_id})`
                   : copy.loadingReplay}
@@ -514,12 +514,12 @@ export function OnlineDecisionLab() {
             {/* Order Decision Anatomy Card */}
             <section
               data-testid="online-order-inspector"
-              className="min-w-0 rounded-xl border border-[#293B4D] bg-[#111927] p-4 xl:col-span-7"
+              className="min-w-0 rounded-xl border border-divider bg-field p-4 xl:col-span-7"
             >
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-[#ECF2F8]">{copy.inspectorTitle}</h3>
-                  <p className="text-xs text-[#92A8BC]">{copy.inspectorSubtitle}</p>
+                  <h3 className="text-sm font-semibold text-ink">{copy.inspectorTitle}</h3>
+                  <p className="text-xs text-muted">{copy.inspectorSubtitle}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
@@ -529,7 +529,7 @@ export function OnlineDecisionLab() {
                   >
                     {copy.priorityLabel}: {currentStep.priority_tier}
                   </span>
-                  <span className="cc-num rounded border border-[#293B4D] bg-[#0D131F] px-2 py-0.5 text-xs text-[#ABC0D2]">
+                  <span className="cc-num rounded border border-divider bg-surface px-2 py-0.5 text-xs text-secondary">
                     {currentStep.order_id}
                   </span>
                 </div>
@@ -537,37 +537,37 @@ export function OnlineDecisionLab() {
 
               {/* Metadata Pills */}
               <div className="mb-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2">
-                  <div className="text-[#92A8BC]">{copy.deadlineLabel}</div>
-                  <div className="cc-num mt-0.5 font-semibold text-[#ECF2F8]">
+                <div className="rounded-lg border border-divider bg-surface p-2">
+                  <div className="text-muted">{copy.deadlineLabel}</div>
+                  <div className="cc-num mt-0.5 font-semibold text-ink">
                     {currentStep.deadline_eta}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2">
-                  <div className="text-[#92A8BC]">{copy.cutoffLabel}</div>
-                  <div className="cc-num mt-0.5 font-semibold text-[#ECF2F8]">
+                <div className="rounded-lg border border-divider bg-surface p-2">
+                  <div className="text-muted">{copy.cutoffLabel}</div>
+                  <div className="cc-num mt-0.5 font-semibold text-ink">
                     {String(currentStep.cutoff_hour).padStart(2, "0")}:00 ({currentStep.shipping_mode})
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2">
-                  <div className="text-[#92A8BC]">{copy.estimatedCostLabel}</div>
-                  <div className="cc-num mt-0.5 font-semibold text-[#38BDF8]">
+                <div className="rounded-lg border border-divider bg-surface p-2">
+                  <div className="text-muted">{copy.estimatedCostLabel}</div>
+                  <div className="cc-num mt-0.5 font-semibold text-accent">
                     {fmtUsd(currentStep.estimated_cost_usd)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2">
-                  <div className="text-[#92A8BC]">{copy.opportunityCostLabel}</div>
-                  <div className="cc-num mt-0.5 font-semibold text-[#F3BA69]">
+                <div className="rounded-lg border border-divider bg-surface p-2">
+                  <div className="text-muted">{copy.opportunityCostLabel}</div>
+                  <div className="cc-num mt-0.5 font-semibold text-warning">
                     {fmtUsd(currentStep.opportunity_cost_usd)} (λ={currentStep.shadow_price_budget.toFixed(2)})
                   </div>
                 </div>
               </div>
 
               {/* Recommended Action & Approval Gate */}
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#38BDF8]/40 bg-[#172235] px-3 py-2.5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/40 bg-raised px-3 py-2.5">
                 <div className="min-w-0">
-                  <div className="text-xs text-[#92A8BC]">{copy.recommendedActionLabel}</div>
-                  <div className="text-sm font-semibold text-[#ECF2F8]">
+                  <div className="text-xs text-muted">{copy.recommendedActionLabel}</div>
+                  <div className="text-sm font-semibold text-ink">
                     {copy.actionLabels[currentStep.recommended_action] ??
                       currentStep.recommended_action_label}
                   </div>
@@ -582,7 +582,7 @@ export function OnlineDecisionLab() {
                 />
               </div>
 
-              <p className="mb-3 rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs leading-5 text-[#ABC0D2]">
+              <p className="mb-3 rounded-lg border border-divider bg-surface px-3 py-2 text-xs leading-5 text-secondary">
                 {copy.rationales[currentStep.rationale_code] ?? currentStep.rationale_en}
               </p>
 
@@ -610,29 +610,29 @@ export function OnlineDecisionLab() {
                     {currentStep.candidate_actions.map((cand) => (
                       <tr
                         key={cand.option_id}
-                        className={cand.selected ? "bg-[#172235]" : undefined}
+                        className={cand.selected ? "bg-raised" : undefined}
                       >
-                        <th scope="row" className="px-2.5 py-2 text-left text-xs font-medium text-[#ECF2F8]">
+                        <th scope="row" className="px-2.5 py-2 text-left text-xs font-medium text-ink">
                           {copy.actionLabels[cand.action_code] ?? cand.action_label}
                         </th>
-                        <td data-label={copy.colCost} className="cc-num px-2.5 py-2 text-right text-xs text-[#ECF2F8]">
+                        <td data-label={copy.colCost} className="cc-num px-2.5 py-2 text-right text-xs text-ink">
                           {fmtUsd(cand.extra_cost_usd)}
                         </td>
-                        <td data-label={copy.colSla} className="cc-num px-2.5 py-2 text-right text-xs text-[#ABC0D2]">
+                        <td data-label={copy.colSla} className="cc-num px-2.5 py-2 text-right text-xs text-secondary">
                           {fmtUsd(cand.sla_penalty_usd)}
                         </td>
-                        <td data-label={copy.colRisk} className="cc-num px-2.5 py-2 text-right text-xs text-[#ABC0D2]">
+                        <td data-label={copy.colRisk} className="cc-num px-2.5 py-2 text-right text-xs text-secondary">
                           {(cand.residual_delay_risk * 100).toFixed(1)}%
                         </td>
                         <td data-label={copy.colStatus} className="px-2.5 py-2 text-right text-xs">
                           {cand.selected ? (
-                            <span className="rounded border border-[#38BDF8] bg-[#0D131F] px-1.5 py-0.5 font-semibold text-[#7DD3FC]">
+                            <span className="rounded border border-accent bg-surface px-1.5 py-0.5 font-semibold text-accent-hover">
                               {copy.statusSelected}
                             </span>
                           ) : cand.feasible ? (
-                            <span className="text-[#6CD5B1]">{copy.statusFeasible}</span>
+                            <span className="text-success">{copy.statusFeasible}</span>
                           ) : (
-                            <span className="text-[#92A8BC]">{copy.statusBlocked}</span>
+                            <span className="text-muted">{copy.statusBlocked}</span>
                           )}
                         </td>
                       </tr>
@@ -645,19 +645,19 @@ export function OnlineDecisionLab() {
             {/* What-If Counterfactual Card */}
             <section
               data-testid="online-counterfactual-card"
-              className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-[#293B4D] bg-[#111927] p-4 xl:col-span-5"
+              className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-divider bg-field p-4 xl:col-span-5"
             >
               <div>
-                <h3 className="text-sm font-semibold text-[#ECF2F8]">{copy.counterfactualTitle}</h3>
-                <p className="mt-0.5 text-xs text-[#92A8BC]">{copy.counterfactualSubtitle}</p>
+                <h3 className="text-sm font-semibold text-ink">{copy.counterfactualTitle}</h3>
+                <p className="mt-0.5 text-xs text-muted">{copy.counterfactualSubtitle}</p>
 
                 {currentStep.counterfactual && (
                   <div className="mt-3 space-y-3">
                     <div
                       className={`rounded-lg border px-3 py-2 text-xs font-medium ${
                         currentStep.counterfactual.action_differs
-                          ? "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]"
-                          : "border-[#293B4D] bg-[#0D131F] text-[#6CD5B1]"
+                          ? "border-warning bg-warning-bg text-warning"
+                          : "border-divider bg-surface text-success"
                       }`}
                     >
                       {currentStep.counterfactual.action_differs
@@ -666,23 +666,23 @@ export function OnlineDecisionLab() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <div className="rounded-lg border border-[#38BDF8]/40 bg-[#0D131F] p-2.5">
-                        <div className="text-[11px] font-medium text-[#7DD3FC]">{activePolicyLabel}</div>
-                        <div className="mt-1 text-xs font-semibold text-[#ECF2F8]">
+                      <div className="rounded-lg border border-accent/40 bg-surface p-2.5">
+                        <div className="text-[11px] font-medium text-accent-hover">{activePolicyLabel}</div>
+                        <div className="mt-1 text-xs font-semibold text-ink">
                           {copy.actionLabels[currentStep.recommended_action] ??
                             currentStep.recommended_action_label}
                         </div>
-                        <div className="cc-num mt-1 text-xs text-[#ABC0D2]">
+                        <div className="cc-num mt-1 text-xs text-secondary">
                           {fmtUsd(currentStep.estimated_cost_usd)} · Rem: {fmtUsd(currentStep.remaining_budget_usd)}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                        <div className="text-[11px] font-medium text-[#ABC0D2]">{comparePolicyLabel}</div>
-                        <div className="mt-1 text-xs font-semibold text-[#ECF2F8]">
+                      <div className="rounded-lg border border-divider bg-surface p-2.5">
+                        <div className="text-[11px] font-medium text-secondary">{comparePolicyLabel}</div>
+                        <div className="mt-1 text-xs font-semibold text-ink">
                           {copy.actionLabels[currentStep.counterfactual.compare_action] ??
                             currentStep.counterfactual.compare_action_label}
                         </div>
-                        <div className="cc-num mt-1 text-xs text-[#ABC0D2]">
+                        <div className="cc-num mt-1 text-xs text-secondary">
                           {fmtUsd(currentStep.counterfactual.compare_estimated_cost_usd)} · Rem:{" "}
                           {fmtUsd(currentStep.counterfactual.compare_remaining_budget_usd)}
                         </div>
@@ -690,29 +690,29 @@ export function OnlineDecisionLab() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                        <div className="text-[#92A8BC]">{copy.costDeltaLabel}</div>
+                      <div className="rounded-lg border border-divider bg-surface p-2.5">
+                        <div className="text-muted">{copy.costDeltaLabel}</div>
                         <div
                           className={`cc-num mt-0.5 text-sm font-semibold ${
                             currentStep.counterfactual.cost_delta_usd < -0.01
-                              ? "text-[#6CD5B1]"
+                              ? "text-success"
                               : currentStep.counterfactual.cost_delta_usd > 0.01
-                                ? "text-[#FF929C]"
-                                : "text-[#ECF2F8]"
+                                ? "text-danger"
+                                : "text-ink"
                           }`}
                         >
                           {fmtSignedUsd(currentStep.counterfactual.cost_delta_usd)}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                        <div className="text-[#92A8BC]">{copy.objDeltaLabel}</div>
+                      <div className="rounded-lg border border-divider bg-surface p-2.5">
+                        <div className="text-muted">{copy.objDeltaLabel}</div>
                         <div
                           className={`cc-num mt-0.5 text-sm font-semibold ${
                             currentStep.counterfactual.obj_delta_usd < -0.01
-                              ? "text-[#6CD5B1]"
+                              ? "text-success"
                               : currentStep.counterfactual.obj_delta_usd > 0.01
-                                ? "text-[#F3BA69]"
-                                : "text-[#ECF2F8]"
+                                ? "text-warning"
+                                : "text-ink"
                           }`}
                         >
                           {fmtSignedUsd(currentStep.counterfactual.obj_delta_usd)}
@@ -724,30 +724,30 @@ export function OnlineDecisionLab() {
               </div>
 
               {/* Full-Day Realized Summary Box */}
-              <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-3">
+              <div className="rounded-lg border border-divider bg-surface p-3">
                 <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#ECF2F8]">{copy.dayTotalsTitle}</span>
-                  <span className="cc-num text-[#92A8BC]">
+                  <span className="font-semibold text-ink">{copy.dayTotalsTitle}</span>
+                  <span className="cc-num text-muted">
                     {copy.divergentStepsLabel}: {replay.summary.divergent_decision_count}/{replay.summary.exception_count}
                   </span>
                 </div>
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[#7DD3FC]">{activePolicyLabel}</span>
-                    <span className="cc-num font-semibold text-[#ECF2F8]">
+                    <span className="truncate text-accent-hover">{activePolicyLabel}</span>
+                    <span className="cc-num font-semibold text-ink">
                       {fmtUsd(replay.summary.policy.total_cost_usd)} · {replay.summary.policy.fulfillment_rate_pct.toFixed(1)}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[#ABC0D2]">{comparePolicyLabel}</span>
-                    <span className="cc-num text-[#ABC0D2]">
+                    <span className="truncate text-secondary">{comparePolicyLabel}</span>
+                    <span className="cc-num text-secondary">
                       {fmtUsd(replay.summary.compare_policy.total_cost_usd)} ·{" "}
                       {replay.summary.compare_policy.fulfillment_rate_pct.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-[#293B4D] pt-1.5">
-                    <span className="truncate text-[#6CD5B1]">{copy.accountingOracleRefLabel}</span>
-                    <span className="cc-num font-semibold text-[#6CD5B1]">
+                  <div className="flex items-center justify-between gap-2 border-t border-divider pt-1.5">
+                    <span className="truncate text-success">{copy.accountingOracleRefLabel}</span>
+                    <span className="cc-num font-semibold text-success">
                       {fmtUsd(
                         (replay.summary.offline_accounting_oracle ?? replay.summary.offline_oracle)
                           .total_cost_usd
@@ -761,8 +761,8 @@ export function OnlineDecisionLab() {
                   </div>
                   {replay.summary.offline_risk_reference && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[#92A8BC]">{copy.riskRefLabel}</span>
-                      <span className="cc-num text-[#92A8BC]">
+                      <span className="truncate text-muted">{copy.riskRefLabel}</span>
+                      <span className="cc-num text-muted">
                         {fmtUsd(replay.summary.offline_risk_reference.total_cost_usd)} ·{" "}
                         {replay.summary.offline_risk_reference.fulfillment_rate_pct.toFixed(1)}%
                       </span>
@@ -773,7 +773,7 @@ export function OnlineDecisionLab() {
             </section>
           </div>
         ) : replay ? (
-          <div className="mt-4 rounded-lg border border-[#293B4D] bg-[#111927] p-4 text-center text-sm text-[#ABC0D2]">
+          <div className="mt-4 rounded-lg border border-divider bg-field p-4 text-center text-sm text-secondary">
             {copy.noExceptionsDay}
           </div>
         ) : null}

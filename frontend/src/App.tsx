@@ -6,13 +6,17 @@ import {
   Cpu,
   FlaskConical,
   Globe,
+  Monitor,
+  Moon,
   Radar,
   ShieldAlert,
   Ship,
+  Sun,
 } from "lucide-react";
 import { api, sanitizeCaughtError } from "./api";
 import { PanelFallback } from "./components/ui";
 import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
+import { useTheme, type ThemePreference } from "./theme";
 import type { HealthStatus, MetricsResponse, OrderRecord } from "./types";
 import { APP_VERSION } from "./version";
 import type { OperationsSubTab } from "./views/ShipmentOperationsPage";
@@ -52,9 +56,37 @@ export interface NavigateOptions {
 
 export default function App() {
   const { lang, setLang, t } = useI18n();
+  const { preference: themePref, systemTheme, setPreference: setThemePref } = useTheme();
   const isZhCN = lang === "zh-CN";
   const isZhTW = lang === "zh-TW";
   const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+
+  const systemThemeLabel = systemTheme === "light" ? t.themeLight : t.themeDark;
+  const themeOptions: {
+    id: ThemePreference;
+    label: string;
+    title: string;
+    icon: typeof Sun;
+  }[] = [
+    {
+      id: "light",
+      label: t.themeLight,
+      title: t.themeLight,
+      icon: Sun,
+    },
+    {
+      id: "dark",
+      label: t.themeDark,
+      title: t.themeDark,
+      icon: Moon,
+    },
+    {
+      id: "system",
+      label: t.themeSystem,
+      title: `${t.themeSystem} (${systemThemeLabel})`,
+      icon: Monitor,
+    },
+  ];
 
   const [page, setPage] = useState<PageId>("overview");
   const [operationsTab, setOperationsTab] = useState<OperationsSubTab>("radar");
@@ -192,29 +224,29 @@ export default function App() {
       : tx("Fixture", "离线样本", "離線樣本");
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#070B12] text-[#ECF2F8] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink lg:flex-row">
       <a
         href="#main-heading"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#38BDF8] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#070B12]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-accent-ink"
       >
         {tx("Skip to main content", "跳至主内容", "跳至主內容")}
       </a>
 
       {/* 216px Persistent Maritime Command Sidebar */}
-      <aside className="flex w-full shrink-0 flex-col border-b border-[#293B4D] bg-[#0D131F] lg:sticky lg:top-0 lg:h-[100dvh] lg:w-[216px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      <aside className="flex w-full shrink-0 flex-col border-b border-divider bg-surface lg:sticky lg:top-0 lg:h-[100dvh] lg:w-[216px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-2 px-4 py-3.5 lg:block">
           <div className="flex items-center gap-2.5">
             <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#293B4D] bg-[#111927] text-[#38BDF8]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
               aria-hidden="true"
             >
               <Radar className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold tracking-tight text-[#ECF2F8]">
+              <div className="text-sm font-semibold tracking-tight text-ink">
                 ChainCopilot
               </div>
-              <div className="text-xs leading-4 text-[#92A8BC]">{t.brandSubtitle}</div>
+              <div className="text-xs leading-4 text-muted">{t.brandSubtitle}</div>
             </div>
           </div>
         </div>
@@ -234,12 +266,12 @@ export default function App() {
                 onClick={() => setPage(id)}
                 className={`relative flex min-h-[2.5rem] shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap transition-colors lg:w-full ${
                   active
-                    ? "bg-[#172235] text-[#ECF2F8] before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-r before:bg-[#38BDF8]"
-                    : "text-[#ABC0D2] hover:bg-[#111927] hover:text-[#ECF2F8]"
+                    ? "bg-raised text-ink before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-r before:bg-accent"
+                    : "text-secondary hover:bg-field hover:text-ink"
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${active ? "text-[#38BDF8]" : "text-[#92A8BC]"}`}
+                  className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-muted"}`}
                   aria-hidden="true"
                 />
                 <span>{label}</span>
@@ -248,13 +280,81 @@ export default function App() {
           })}
         </nav>
 
-        {/* Bottom Language & Compact 2x2 Telemetry Strip (>=12px text) */}
-        <div className="mt-auto border-t border-[#293B4D] px-3 py-3 lg:px-3 lg:py-3.5">
+        {/* Bottom Appearance, Language & Compact 2x2 Telemetry Strip (>=12px text) */}
+        <div className="mt-auto border-t border-divider px-3 py-3 lg:px-3 lg:py-3.5">
+          <div className="mb-3">
+            <div className="mb-1.5 flex items-center justify-between gap-1.5 text-xs font-medium text-muted">
+              <span className="flex items-center gap-1.5">
+                {themePref === "light" ? (
+                  <Sun className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                ) : themePref === "dark" ? (
+                  <Moon className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                ) : (
+                  <Monitor className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                )}
+                {t.themeLabel}
+              </span>
+              {themePref === "system" && (
+                <span className="text-[11px] text-secondary">{systemThemeLabel}</span>
+              )}
+            </div>
+            <div
+              role="radiogroup"
+              aria-label={t.themeLabel}
+              data-testid="theme-switcher"
+              className="grid grid-cols-3 gap-1 rounded-lg border border-control-line bg-field p-0.5"
+            >
+              {themeOptions.map(({ id, label, title, icon: Icon }, idx) => {
+                const checked = themePref === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    tabIndex={checked ? 0 : -1}
+                    aria-checked={checked}
+                    title={title}
+                    data-testid={`theme-option-${id}`}
+                    onClick={() => setThemePref(id)}
+                    onKeyDown={(e) => {
+                      let nextIdx: number | null = null;
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        nextIdx = (idx + 1) % themeOptions.length;
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        nextIdx = (idx - 1 + themeOptions.length) % themeOptions.length;
+                      }
+                      if (nextIdx !== null) {
+                        e.preventDefault();
+                        const nextId = themeOptions[nextIdx].id;
+                        setThemePref(nextId);
+                        const group = e.currentTarget.parentElement;
+                        group
+                          ?.querySelector<HTMLButtonElement>(`[data-testid="theme-option-${nextId}"]`)
+                          ?.focus();
+                      }
+                    }}
+                    className={`flex min-h-[2rem] flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[11px] font-medium leading-tight transition-colors ${
+                      checked
+                        ? "bg-raised text-ink ring-1 ring-accent"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${checked ? "text-accent" : "text-muted"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="max-w-full truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <label
             htmlFor="global-lang-select"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#92A8BC]"
+            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted"
           >
-            <Globe className="h-3.5 w-3.5 text-[#92A8BC]" aria-hidden="true" />
+            <Globe className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
             {t.languageLabel}
           </label>
           <div className="relative">
@@ -271,47 +371,47 @@ export default function App() {
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#92A8BC]"
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
               aria-hidden="true"
             />
           </div>
 
           <div className="mt-3 hidden grid-cols-2 gap-1.5 lg:grid">
-            <div className="rounded-md border border-[#293B4D] bg-[#111927] px-2 py-1.5">
-              <div className="text-xs leading-4 text-[#92A8BC]">{t.backendApi}</div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[#ECF2F8]">
+            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
+              <div className="text-xs leading-4 text-muted">{t.backendApi}</div>
+              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-ink">
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${health ? "bg-[#6CD5B1]" : "bg-[#92A8BC]"}`}
+                  className={`h-1.5 w-1.5 rounded-full ${health ? "bg-success" : "bg-muted"}`}
                   aria-hidden="true"
                 />
                 {apiStatusText}
               </div>
             </div>
-            <div className="rounded-md border border-[#293B4D] bg-[#111927] px-2 py-1.5">
-              <div className="text-xs leading-4 text-[#92A8BC]">{t.llmMode}</div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[#ECF2F8]">
+            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
+              <div className="text-xs leading-4 text-muted">{t.llmMode}</div>
+              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-ink">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    !health ? "bg-[#92A8BC]" : isOnline ? "bg-[#6CD5B1]" : "bg-[#F3BA69]"
+                    !health ? "bg-muted" : isOnline ? "bg-success" : "bg-warning"
                   }`}
                   aria-hidden="true"
                 />
                 <span className="truncate">{llmStatusText}</span>
               </div>
             </div>
-            <div className="rounded-md border border-[#293B4D] bg-[#111927] px-2 py-1.5">
-              <div className="text-xs leading-4 text-[#92A8BC]">{t.ragEmbed}</div>
+            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
+              <div className="text-xs leading-4 text-muted">{t.ragEmbed}</div>
               <div
-                className="mt-0.5 truncate font-mono text-xs text-[#ABC0D2]"
+                className="mt-0.5 truncate font-mono text-xs text-secondary"
                 title={health?.embedding_mode}
               >
                 {ragStatusText}
               </div>
             </div>
-            <div className="rounded-md border border-[#293B4D] bg-[#111927] px-2 py-1.5">
-              <div className="text-xs leading-4 text-[#92A8BC]">{t.dataset}</div>
+            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
+              <div className="text-xs leading-4 text-muted">{t.dataset}</div>
               <div
-                className="mt-0.5 truncate font-mono text-xs text-[#ABC0D2]"
+                className="mt-0.5 truncate font-mono text-xs text-secondary"
                 title={health?.data_source}
               >
                 {datasetStatusText}
@@ -319,7 +419,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-2.5 hidden items-center justify-between font-mono text-xs text-[#92A8BC] lg:flex">
+          <div className="mt-2.5 hidden items-center justify-between font-mono text-xs text-muted lg:flex">
             <span>v{APP_VERSION}</span>
             <span>{tx("Read-only UI", "只读界面", "唯讀介面")}</span>
           </div>
@@ -328,23 +428,23 @@ export default function App() {
 
       {/* Main Content */}
       <main className="min-w-0 flex-1 px-4 py-4 md:px-5 lg:px-7 lg:py-5">
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#293B4D] pb-3">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-divider pb-3">
           <div className="min-w-0">
             <h1
               ref={headingRef}
               id="main-heading"
               tabIndex={-1}
-              className="text-2xl font-semibold leading-8 tracking-tight text-[#ECF2F8] focus:outline-none"
+              className="text-2xl font-semibold leading-8 tracking-tight text-ink focus:outline-none"
             >
               {currentMeta.label}
             </h1>
-            <p className="mt-0.5 text-sm leading-5 text-[#ABC0D2]">{currentMeta.subtitle}</p>
+            <p className="mt-0.5 text-sm leading-5 text-secondary">{currentMeta.subtitle}</p>
           </div>
 
           {showSingleOrderContext && (
-            <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-1.5 text-xs text-[#ABC0D2]">
-              <span className="text-[#92A8BC]">{t.activeOrderContext}: </span>
-              <strong className="font-mono font-semibold text-[#ECF2F8]">{selectedOrderId}</strong>
+            <div className="rounded-lg border border-divider bg-surface px-3 py-1.5 text-xs text-secondary">
+              <span className="text-muted">{t.activeOrderContext}: </span>
+              <strong className="font-mono font-semibold text-ink">{selectedOrderId}</strong>
             </div>
           )}
         </header>
@@ -352,7 +452,7 @@ export default function App() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-[#FF929C] bg-[#2B1720] p-4 text-sm text-[#ECF2F8]"
+            className="mb-4 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-ink"
           >
             {error} —{" "}
             {tx(

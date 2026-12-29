@@ -144,10 +144,10 @@ export function PolicyComparison({
         wrapActions
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-[#293B4D] bg-[#0D131F] px-2.5 py-1 text-xs font-medium text-[#ABC0D2]">
+            <span className="inline-flex items-center rounded-md border border-divider bg-surface px-2.5 py-1 text-xs font-medium text-secondary">
               {copy.provenanceStudyBadge}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#293B4D] bg-[#111927] px-2.5 py-1 text-xs font-medium text-[#6CD5B1]">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-divider bg-field px-2.5 py-1 text-xs font-medium text-success">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="cc-num">0</span> Violations
             </span>
@@ -157,7 +157,7 @@ export function PolicyComparison({
         {/* Dynamic Per-Regime Denominator Transparency Banner */}
         <p
           data-testid="online-recovery-note"
-          className="mb-3 rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs leading-5 text-[#ABC0D2]"
+          className="mb-3 rounded-lg border border-divider bg-surface px-3 py-2 text-xs leading-5 text-secondary"
         >
           {copy.recoveryNote(activeAcctOracleUsd, activeRiskRefUsd, activeRegimeLabel)}
         </p>
@@ -165,7 +165,7 @@ export function PolicyComparison({
         {/* Regime Switcher Pills */}
         {regimesToShow.length > 0 && (
           <div className="mb-4">
-            <div className="mb-1.5 text-xs font-medium text-[#92A8BC]">{copy.regimeLabel}</div>
+            <div className="mb-1.5 text-xs font-medium text-muted">{copy.regimeLabel}</div>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={copy.regimeLabel}>
               {regimesToShow.map((reg) => {
                 const selected = reg.regime_id === selectedRegime;
@@ -178,8 +178,8 @@ export function PolicyComparison({
                     onClick={() => setSelectedRegime(reg.regime_id)}
                     className={`min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                       selected
-                        ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                        : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D] hover:text-[#ECF2F8]"
+                        ? "border-accent bg-raised text-ink"
+                        : "border-divider bg-field text-secondary hover:border-control-line hover:text-ink"
                     }`}
                   >
                     {copy.regimeNames[reg.regime_id] ?? reg.regime_id}
@@ -224,67 +224,67 @@ export function PolicyComparison({
                 return (
                   <tr
                     key={row.policy_id}
-                    className={isSelected ? "bg-[#172235]" : undefined}
+                    className={isSelected ? "bg-raised" : undefined}
                   >
-                    <th scope="row" className="px-3 py-2.5 text-left font-medium text-[#ECF2F8]">
+                    <th scope="row" className="px-3 py-2.5 text-left font-medium text-ink">
                       <button
                         type="button"
                         onClick={() => onSelectPolicy(row.policy_id)}
-                        className="inline-flex items-center gap-2 text-left text-xs font-semibold text-[#ECF2F8] hover:text-[#38BDF8] sm:text-[13px]"
+                        className="inline-flex items-center gap-2 text-left text-xs font-semibold text-ink hover:text-accent sm:text-[13px]"
                       >
                         <span
                           className={`h-2 w-2 shrink-0 rounded-full ${
                             isSelected
-                              ? "bg-[#38BDF8]"
+                              ? "bg-accent"
                               : isOracle
-                                ? "bg-[#6CD5B1]"
+                                ? "bg-success"
                                 : isGreedy
-                                  ? "bg-[#FF929C]"
-                                  : "bg-[#68869D]"
+                                  ? "bg-danger"
+                                  : "bg-control-line"
                           }`}
                           aria-hidden="true"
                         />
                         <span>{row.name}</span>
                       </button>
                     </th>
-                    <td data-label={copy.colMeanCost} className="cc-num px-3 py-2.5 text-right font-semibold text-[#ECF2F8]">
+                    <td data-label={copy.colMeanCost} className="cc-num px-3 py-2.5 text-right font-semibold text-ink">
                       {fmtUsd(row.meanCost)}
                     </td>
-                    <td data-label={copy.colGapClosure} className="cc-num px-3 py-2.5 text-right text-[#ABC0D2]">
+                    <td data-label={copy.colGapClosure} className="cc-num px-3 py-2.5 text-right text-secondary">
                       {row.sameObjRec == null ? (
-                        <span className="text-[#92A8BC]">—</span>
+                        <span className="text-muted">—</span>
                       ) : (
-                        <span className={row.sameObjRec >= 70 ? "font-semibold text-[#6CD5B1]" : ""}>
+                        <span className={row.sameObjRec >= 70 ? "font-semibold text-success" : ""}>
                           {row.sameObjRec.toFixed(2)}%
                         </span>
                       )}
                     </td>
-                    <td data-label={copy.colCrossObjRef} className="cc-num px-3 py-2.5 text-right text-[#92A8BC]">
+                    <td data-label={copy.colCrossObjRef} className="cc-num px-3 py-2.5 text-right text-muted">
                       {row.crossObjRef == null ? "—" : `${row.crossObjRef.toFixed(2)}%`}
                     </td>
-                    <td data-label={isNominal ? copy.colCvar95 : "Emp. Ratio (Obj)"} className="cc-num px-3 py-2.5 text-right text-[#ABC0D2]">
+                    <td data-label={isNominal ? copy.colCvar95 : "Emp. Ratio (Obj)"} className="cc-num px-3 py-2.5 text-right text-secondary">
                       {row.cvar95 != null ? fmtUsd(row.cvar95) : `${row.crObj.toFixed(4)}×`}
                     </td>
-                    <td data-label={copy.colFulfillment} className="cc-num px-3 py-2.5 text-right text-[#ECF2F8]">
+                    <td data-label={copy.colFulfillment} className="cc-num px-3 py-2.5 text-right text-ink">
                       {row.fulfillment.toFixed(2)}%
                     </td>
-                    <td data-label={copy.colVipFulfill} className="cc-num px-3 py-2.5 text-right text-[#ECF2F8]">
+                    <td data-label={copy.colVipFulfill} className="cc-num px-3 py-2.5 text-right text-ink">
                       {row.vipFulfill.toFixed(2)}%
                     </td>
                     <td data-label={copy.colEarlyExhaustion} className="cc-num px-3 py-2.5 text-right">
                       <span
                         className={
                           row.earlyExhaust >= 20
-                            ? "font-semibold text-[#FF929C]"
+                            ? "font-semibold text-danger"
                             : row.earlyExhaust > 0
-                              ? "text-[#F3BA69]"
-                              : "text-[#6CD5B1]"
+                              ? "text-warning"
+                              : "text-success"
                         }
                       >
                         {row.earlyExhaust.toFixed(1)}%
                       </span>
                     </td>
-                    <td data-label={copy.colP95Latency} className="cc-num px-3 py-2.5 text-right text-[#ABC0D2]">
+                    <td data-label={copy.colP95Latency} className="cc-num px-3 py-2.5 text-right text-secondary">
                       {row.p95Latency == null ? "—" : `${row.p95Latency.toFixed(3)} ms`}
                     </td>
                   </tr>
@@ -298,31 +298,31 @@ export function PolicyComparison({
         {(cpSat || highsDef || cashStrict) && (
           <details
             open
-            className="cc-details mt-4 rounded-lg border border-[#293B4D] bg-[#111927] px-3.5 py-2.5"
+            className="cc-details mt-4 rounded-lg border border-divider bg-field px-3.5 py-2.5"
             data-testid="online-solver-gap-disclosure"
           >
-            <summary className="text-xs font-semibold text-[#7DD3FC]">
-              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+            <summary className="text-xs font-semibold text-accent-hover">
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
               <span>{copy.solverGapSummary}</span>
             </summary>
             <div className="mt-2.5 grid grid-cols-1 gap-2.5 text-xs md:grid-cols-3">
               {cpSat && (
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                  <div className="font-semibold text-[#ECF2F8]">{copy.solverGapCpSatLabel}</div>
-                  <div className="cc-num mt-1 text-[#ABC0D2]">
-                    OPTIMAL: <span className="font-semibold text-[#6CD5B1]">{cpSat.status_counts?.OPTIMAL ?? 0}</span> ·
-                    FEASIBLE: <span className="font-semibold text-[#F3BA69]">{cpSat.feasible_day_count}</span> / 147
+                <div className="rounded-lg border border-divider bg-surface p-2.5">
+                  <div className="font-semibold text-ink">{copy.solverGapCpSatLabel}</div>
+                  <div className="cc-num mt-1 text-secondary">
+                    OPTIMAL: <span className="font-semibold text-success">{cpSat.status_counts?.OPTIMAL ?? 0}</span> ·
+                    FEASIBLE: <span className="font-semibold text-warning">{cpSat.feasible_day_count}</span> / 147
                   </div>
                 </div>
               )}
               {highsDef && (
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                  <div className="font-semibold text-[#ECF2F8]">{copy.solverGapHighsLabel}</div>
-                  <div className="cc-num mt-1 text-[#ABC0D2]">
-                    Non-zero gap: <span className="font-semibold text-[#F3BA69]">{highsDef.nonzero_gap_days}</span> / 147 ·
-                    max <span className="text-[#ECF2F8]">{highsDef.max_mip_gap.toExponential(3)}</span>
+                <div className="rounded-lg border border-divider bg-surface p-2.5">
+                  <div className="font-semibold text-ink">{copy.solverGapHighsLabel}</div>
+                  <div className="cc-num mt-1 text-secondary">
+                    Non-zero gap: <span className="font-semibold text-warning">{highsDef.nonzero_gap_days}</span> / 147 ·
+                    max <span className="text-ink">{highsDef.max_mip_gap.toExponential(3)}</span>
                   </div>
-                  <div className="cc-num mt-0.5 text-[11px] text-[#92A8BC]">
+                  <div className="cc-num mt-0.5 text-[11px] text-muted">
                     {highsDef.max_abs_obj_diff_vs_strict_usd != null
                       ? `Strict gap=0 Δobj ≤ ${highsDef.max_abs_obj_diff_vs_strict_usd.toExponential(2)} USD`
                       : "Strict gap=0 recheck: Unverified (N/A)"}
@@ -330,30 +330,30 @@ export function PolicyComparison({
                 </div>
               )}
               {cashStrict && (
-                <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] p-2.5">
-                  <div className="font-semibold text-[#ECF2F8]">{copy.solverGapCashLabel}</div>
-                  <div className="cc-num mt-1 text-[#ABC0D2]">
-                    Non-zero gap: <span className="font-semibold text-[#6CD5B1]">{cashStrict.nonzero_gap_days}</span> / 147 ·
-                    Undercut: <span className="font-semibold text-[#6CD5B1]">{cashStrict.days_undercut_by_any_online_policy}</span>
+                <div className="rounded-lg border border-divider bg-surface p-2.5">
+                  <div className="font-semibold text-ink">{copy.solverGapCashLabel}</div>
+                  <div className="cc-num mt-1 text-secondary">
+                    Non-zero gap: <span className="font-semibold text-success">{cashStrict.nonzero_gap_days}</span> / 147 ·
+                    Undercut: <span className="font-semibold text-success">{cashStrict.days_undercut_by_any_online_policy}</span>
                   </div>
                 </div>
               )}
             </div>
-            <p className="mt-2 text-xs leading-5 text-[#92A8BC]">{copy.blockBootstrapNote}</p>
+            <p className="mt-2 text-xs leading-5 text-muted">{copy.blockBootstrapNote}</p>
           </details>
         )}
 
         {/* Collapsible Honest Negative Findings Disclosure */}
         {honestNegativeFindings.length > 0 && (
           <details
-            className="cc-details mt-3 rounded-lg border border-[#293B4D] bg-[#111927] px-3.5 py-2.5"
+            className="cc-details mt-3 rounded-lg border border-divider bg-field px-3.5 py-2.5"
             data-testid="online-negative-findings"
           >
-            <summary className="text-xs font-semibold text-[#F3BA69]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F3BA69]" aria-hidden="true" />
+            <summary className="text-xs font-semibold text-warning">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
               <span>{copy.negativeFindingsSummary}</span>
             </summary>
-            <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-5 text-[#ABC0D2]">
+            <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-5 text-secondary">
               {honestNegativeFindings.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
@@ -389,19 +389,19 @@ export function PolicyComparison({
                     <div>
                       <span
                         className={`font-semibold ${
-                          triple[0] > 0.01 ? "text-[#6CD5B1]" : triple[0] < -0.01 ? "text-[#FF929C]" : "text-[#ABC0D2]"
+                          triple[0] > 0.01 ? "text-success" : triple[0] < -0.01 ? "text-danger" : "text-secondary"
                         }`}
                       >
                         {fmtSignedUsd(triple[0])}
                       </span>
-                      <span className="ml-1.5 text-[11px] text-[#92A8BC]">
+                      <span className="ml-1.5 text-[11px] text-muted">
                         [{triple[1].toFixed(2)}, {triple[2].toFixed(2)}]
                       </span>
                     </div>
                   );
                   return (
                     <tr key={sc}>
-                      <th scope="row" className="px-3 py-2 text-left text-xs font-semibold text-[#ECF2F8]">
+                      <th scope="row" className="px-3 py-2 text-left text-xs font-semibold text-ink">
                         {copy.scenarioNames[sc] ?? sc}
                       </th>
                       <td data-label={copy.colAblationPacing} className="cc-num px-3 py-2 text-right text-xs">
@@ -451,14 +451,14 @@ export function PolicyComparison({
                   const pmap = sixScenMap[sc];
                   return (
                     <tr key={sc}>
-                      <th scope="row" className="px-3 py-2 text-left text-xs font-semibold text-[#ECF2F8]">
+                      <th scope="row" className="px-3 py-2 text-left text-xs font-semibold text-ink">
                         {copy.scenarioNames[sc] ?? sc}
                       </th>
                       {SIX_SCENARIO_POLICIES.map((pid) => {
                         const cell = pmap[pid];
                         if (!cell) {
                           return (
-                            <td key={pid} className="cc-num px-3 py-2 text-right text-xs text-[#92A8BC]">
+                            <td key={pid} className="cc-num px-3 py-2 text-right text-xs text-muted">
                               —
                             </td>
                           );
@@ -467,10 +467,10 @@ export function PolicyComparison({
                           <td
                             key={pid}
                             data-label={pid}
-                            className="cc-num px-3 py-2 text-right text-xs text-[#ECF2F8]"
+                            className="cc-num px-3 py-2 text-right text-xs text-ink"
                           >
                             <div className="font-semibold">{fmtUsd(cell.mean_daily_cost_usd)}</div>
-                            <div className="text-[11px] text-[#92A8BC]">
+                            <div className="text-[11px] text-muted">
                               {cell.same_objective_accounting_recovery_pct.toFixed(1)}%
                             </div>
                           </td>

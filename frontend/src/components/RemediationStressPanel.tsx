@@ -351,7 +351,7 @@ export function RemediationStressPanel({
         {auditError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+            className="mb-4 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink"
           >
             {auditError} — {tx("No legacy fallback.", "不会回退到 Legacy 模拟。", "不會回退至 Legacy 模擬。")}
           </div>
@@ -361,13 +361,13 @@ export function RemediationStressPanel({
         {cvar && (
           <div
             data-testid="audit-provenance"
-            className="mb-4 rounded-xl border border-[#F3BA69] bg-[#261E14] p-3.5 text-xs text-[#ECF2F8]"
+            className="mb-4 rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-ink"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
               <div className="flex min-w-0 flex-1 items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F3BA69]" aria-hidden="true" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                 <div className="min-w-0 space-y-1">
-                  <div className="font-semibold text-[#F3BA69]">
+                  <div className="font-semibold text-warning">
                     {mode === "isolated"
                       ? tx(
                           "Isolated Audit Findings & Methodological Boundaries",
@@ -380,7 +380,7 @@ export function RemediationStressPanel({
                           "歷史測試模擬口徑警示（Legacy · 含測試期資訊）"
                         )}
                   </div>
-                  <p className="leading-5 text-[#ECF2F8]">
+                  <p className="leading-5 text-ink">
                     {tx(
                       "Retrospective public DataCo reanalysis with illustrative costs (not realized enterprise profit). Fulfillment is not on-time delivery; margin delta is in percentage points (pp).",
                       "公开 DataCo 历史重分析；示例业务成本，非真实企业收益。履约率 (Fulfillment) 不等于准时签收，毛利变动单位为百分点 (pp)。",
@@ -388,7 +388,7 @@ export function RemediationStressPanel({
                     )}
                   </p>
                   {mode === "isolated" && (
-                    <p className="leading-5 text-[#F3BA69]">
+                    <p className="leading-5 text-warning">
                       {cvar.selected && (
                         <>
                           {tx(
@@ -409,21 +409,21 @@ export function RemediationStressPanel({
               </div>
               <span
                 title={auditMetadata(cvar.load_source ?? source)}
-                className="shrink-0 rounded border border-[#293B4D] bg-[#0D131F] px-2.5 py-0.5 text-xs font-medium text-[#ABC0D2]"
+                className="shrink-0 rounded border border-divider bg-surface px-2.5 py-0.5 text-xs font-medium text-secondary"
               >
                 {readableSourceLabel(cvar.load_source ?? source, isZhCN, isZhTW)}
               </span>
             </div>
 
-            <details className="cc-details mt-2.5 border-t border-[#293B4D] pt-2 text-xs text-[#ABC0D2]">
-              <summary className="font-medium text-[#ECF2F8]">
+            <details className="cc-details mt-2.5 border-t border-divider pt-2 text-xs text-secondary">
+              <summary className="font-medium text-ink">
                 {tx(
                   "Expand audit artifact path & chronological split details",
                   "展开审计文件来源与时间切分明细",
                   "展開審計檔案來源與時間切分明細"
                 )}
               </summary>
-              <div className="mt-2 space-y-1 font-mono text-xs text-[#ABC0D2]">
+              <div className="mt-2 space-y-1 font-mono text-xs text-secondary">
                 <div>
                   mode: {auditMetadata(cvar.audit_mode)} · source: {auditMetadata(cvar.load_source)} · scope: {auditMetadata(cvar.scope)}
                 </div>
@@ -475,8 +475,8 @@ export function RemediationStressPanel({
                       aria-pressed={active}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                          : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D]"
+                          ? "border-accent bg-raised text-ink"
+                          : "border-divider bg-field text-secondary hover:border-control-line"
                       }`}
                     >
                       {SCENARIO_LABELS[sn]
@@ -486,7 +486,7 @@ export function RemediationStressPanel({
                   );
                 })}
               </div>
-              <span className="cc-num font-mono text-xs text-[#92A8BC]">
+              <span className="cc-num font-mono text-xs text-muted">
                 {cvar.days_evaluated}d · {Object.keys(scenarioMatrix).length}{" "}
                 {tx("policies", "个策略", "個策略")}
               </span>
@@ -531,7 +531,7 @@ export function RemediationStressPanel({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                <tbody className="divide-y divide-divider font-mono text-xs">
                   {Object.entries(scenarioMatrix).map(([pname, cell]) => {
                     const isValSelected = pname === "validation_selected";
                     return (
@@ -539,54 +539,54 @@ export function RemediationStressPanel({
                         <th
                           scope="row"
                           title={pname}
-                          className="px-3 py-2.5 text-left font-sans font-medium text-[#ECF2F8]"
+                          className="px-3 py-2.5 text-left font-sans font-medium text-ink"
                         >
                           <span>{formatPolicyName(pname, tx)}</span>
                           {isValSelected && (
-                            <span className="ml-2 rounded border border-[#68869D] bg-[#172235] px-1.5 py-0.5 font-mono text-xs text-[#ABC0D2]">
+                            <span className="ml-2 rounded border border-control-line bg-raised px-1.5 py-0.5 font-mono text-xs text-secondary">
                               VAL α={cvar.selected?.alpha ?? 0}
                             </span>
                           )}
                         </th>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ECF2F8]">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-ink">
                           $
                           {cell.mean_total_cost_usd.toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-secondary">
                           $
                           {cell.p95_total_cost_usd.toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap text-[#ECF2F8]">
+                        <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap text-ink">
                           $
                           {cell.cvar95_total_cost_usd.toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-secondary">
                           {(cell.unfulfilled_order_ratio * 100).toFixed(2)}%
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-secondary">
                           {((1 - cell.unfulfilled_order_ratio) * 100).toFixed(2)}%
                         </td>
                         <td
                           className={`px-3 py-2.5 text-right whitespace-nowrap ${
                             (cell.net_gross_margin_pct ?? 0) < 0
-                              ? "text-[#FF929C]"
-                              : "text-[#ECF2F8]"
+                              ? "text-danger"
+                              : "text-ink"
                           }`}
                         >
                           {cell.net_gross_margin_pct != null
                             ? `${cell.net_gross_margin_pct.toFixed(2)}%`
                             : "—"}
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-secondary">
                           {cell.gross_margin_change_pct.toFixed(2)} pp
                         </td>
                       </tr>
@@ -615,7 +615,7 @@ export function RemediationStressPanel({
           right={
             <span
               title={`${auditMetadata(rem.parameter_source)} · ${auditMetadata(rem.load_source)}`}
-              className="rounded border border-[#293B4D] bg-[#111927] px-2.5 py-1 text-xs text-[#ABC0D2]"
+              className="rounded border border-divider bg-field px-2.5 py-1 text-xs text-secondary"
             >
               {readableParamSource(rem.parameter_source, isZhCN, isZhTW)} ·{" "}
               {readableSourceLabel(rem.load_source, isZhCN, isZhTW)}
@@ -623,33 +623,33 @@ export function RemediationStressPanel({
           }
         >
           <div className="cc-num mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 text-xs">
-            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-              <div className="text-[#92A8BC]">
+            <div className="rounded-lg border border-divider bg-field p-3">
+              <div className="text-muted">
                 {tx("Full 147-Day Fulfillment", "全量 147 天履约覆盖", "全量 147 天履約覆蓋")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-[#ECF2F8]">
+              <div className="mt-1 font-mono text-base font-semibold text-ink">
                 {rem.summary.fulfillment_rate_pct.toFixed(2)}% ({rem.days_evaluated}d,{" "}
                 {rem.skipped_days} skipped)
               </div>
-              <div className="mt-1 font-mono text-xs text-[#92A8BC]">
+              <div className="mt-1 font-mono text-xs text-muted">
                 Normal {rem.summary.normal_count.toLocaleString()} · Remediated{" "}
                 {rem.summary.remediated_count.toLocaleString()} · Unresolved{" "}
                 {rem.summary.unresolved_count}
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-              <div className="text-[#92A8BC]">
+            <div className="rounded-lg border border-divider bg-field p-3">
+              <div className="text-muted">
                 {tx(
                   "Total Cost Savings vs No-Remediation",
                   "较无补救基线总成本节省",
                   "較無補救基線總成本節省"
                 )}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-[#6CD5B1]">
+              <div className="mt-1 font-mono text-base font-semibold text-success">
                 +${rem.baseline_comparison.optimal_vs_no_remediation.total_cost_savings_usd.toLocaleString()}
               </div>
-              <div className="mt-1 font-mono text-xs text-[#ABC0D2]">
+              <div className="mt-1 font-mono text-xs text-secondary">
                 Fulfillment +
                 {rem.baseline_comparison.optimal_vs_no_remediation.fulfillment_rate_gain_pct.toFixed(
                   2
@@ -658,41 +658,41 @@ export function RemediationStressPanel({
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-              <div className="text-[#92A8BC]">
+            <div className="rounded-lg border border-divider bg-field p-3">
+              <div className="text-muted">
                 {tx("Net Gross Profit & Margin", "净毛利与毛利率变化", "淨毛利與毛利率變化")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-[#ECF2F8]">
+              <div className="mt-1 font-mono text-base font-semibold text-ink">
                 ${rem.summary.net_gross_profit_usd.toLocaleString()} (
                 {rem.summary.gross_margin_pct.toFixed(2)}%)
               </div>
-              <div className="mt-1 font-mono text-xs text-[#6CD5B1]">
+              <div className="mt-1 font-mono text-xs text-success">
                 +{rem.baseline_comparison.optimal_vs_no_remediation.gross_margin_gain_pct.toFixed(2)}{" "}
                 pp vs no-remediation
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-              <div className="text-[#92A8BC]">
+            <div className="rounded-lg border border-divider bg-field p-3">
+              <div className="text-muted">
                 {tx(
                   `Approval Authority (${rem.summary.remediated_count.toLocaleString()} Remediated)`,
                   `审批权限分布 (${rem.summary.remediated_count.toLocaleString()} 补救单)`,
                   `審批權限分佈 (${rem.summary.remediated_count.toLocaleString()} 補救單)`
                 )}
               </div>
-              <div className="mt-1 space-y-0.5 font-mono text-xs text-[#ABC0D2]">
+              <div className="mt-1 space-y-0.5 font-mono text-xs text-secondary">
                 {Object.entries(rem.approval_counts).map(([role, cnt]) => (
                   <div key={role} className="flex justify-between gap-2">
                     <span className="truncate">{role}</span>
-                    <span className="text-[#ECF2F8]">{cnt}</span>
+                    <span className="text-ink">{cnt}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#293B4D] bg-[#070C16] p-3">
-            <div className="mb-2 text-xs font-medium text-[#ABC0D2]">
+          <div className="rounded-lg border border-divider bg-plot p-3">
+            <div className="mb-2 text-xs font-medium text-secondary">
               {tx(
                 "Remediated Orders by Action (Zero Baseline)",
                 "补救订单动作分布（零基线，直接标值）",
@@ -743,7 +743,7 @@ export function RemediationStressPanel({
         {simError && (
           <p
             role="alert"
-            className="mb-3 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+            className="mb-3 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink"
           >
             {simError}
           </p>
@@ -816,14 +816,14 @@ export function RemediationStressPanel({
 
         {simRes && (
           <div className="mt-4 space-y-3" data-testid="cvar-sim-result">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#ABC0D2]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
               <span className="font-mono">
                 {tx("Executed params: ", "实测运行参数：", "實測執行參數：")}
                 shock={simRes.shock_type} · severity={simRes.severity} · α={simRes.cvar_alpha} ·{" "}
                 {simRes.days_evaluated}d ({simRunMode})
               </span>
               {simParamsChanged && (
-                <span className="rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 text-xs text-[#F3BA69]">
+                <span className="rounded border border-warning bg-warning-bg px-2 py-0.5 text-xs text-warning">
                   {tx("Inputs edited · stale result", "参数已修改 · 结果待重算", "參數已修改 · 結果待重算")}
                 </span>
               )}
@@ -842,14 +842,14 @@ export function RemediationStressPanel({
               ).map(([lbl, c]) => (
                 <div
                   key={lbl}
-                  className="rounded-lg border border-[#293B4D] bg-[#111927] p-3"
+                  className="rounded-lg border border-divider bg-field p-3"
                 >
-                  <div className="font-sans font-semibold text-[#ECF2F8]">{lbl}</div>
-                  <div className="mt-1.5 text-[#ECF2F8]">
+                  <div className="font-sans font-semibold text-ink">{lbl}</div>
+                  <div className="mt-1.5 text-ink">
                     Mean ${c.mean_total_cost_usd.toFixed(0)} ·{" "}
                     <strong>CVaR95 ${c.cvar95_total_cost_usd.toFixed(0)}</strong>
                   </div>
-                  <div className="mt-1 text-[#ABC0D2]">
+                  <div className="mt-1 text-secondary">
                     Unfulfilled {(c.unfulfilled_order_ratio * 100).toFixed(2)}% · Margin Δ{" "}
                     {c.gross_margin_change_pct.toFixed(2)} pp
                   </div>

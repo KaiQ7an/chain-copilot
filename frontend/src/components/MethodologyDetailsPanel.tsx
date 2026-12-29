@@ -45,10 +45,10 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
   }, [rawXgb, prodModel]);
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-5 border-t border-[#293B4D] pt-4 xl:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-5 border-t border-divider pt-4 xl:grid-cols-2">
       {/* ML Calibration */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-[#ECF2F8]">{t.mlBenchTitle}</h3>
+        <h3 className="text-sm font-semibold text-ink">{t.mlBenchTitle}</h3>
         <div className="table-wrapper-matrix">
           <table className="cc-table cc-num">
             <thead>
@@ -70,23 +70,23 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+            <tbody className="divide-y divide-divider font-mono text-xs">
               {(metrics.model_metrics?.models ?? []).map((m) => (
                 <tr
                   key={m.model}
                   className={
-                    m.model === metrics.model_metrics?.selected_model ? "bg-[#172235]" : ""
+                    m.model === metrics.model_metrics?.selected_model ? "bg-raised" : ""
                   }
                 >
-                  <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]">
+                  <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-ink">
                     {m.model}
                   </th>
-                  <td className="px-3 py-2 text-right text-[#ECF2F8]">{m.roc_auc.toFixed(4)}</td>
-                  <td className="px-3 py-2 text-right text-[#ABC0D2]">{m.f1.toFixed(4)}</td>
-                  <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                  <td className="px-3 py-2 text-right text-ink">{m.roc_auc.toFixed(4)}</td>
+                  <td className="px-3 py-2 text-right text-secondary">{m.f1.toFixed(4)}</td>
+                  <td className="px-3 py-2 text-right text-secondary">
                     {m.brier_score.toFixed(4)}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                  <td className="px-3 py-2 text-right font-semibold text-ink">
                     {m.ece.toFixed(4)}
                   </td>
                 </tr>
@@ -95,14 +95,14 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
           </table>
         </div>
 
-        <div className="h-48 w-full rounded-lg border border-[#293B4D] bg-[#070C16] p-2">
+        <div className="h-48 w-full rounded-lg border border-divider bg-plot p-2">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={calibrationPlotData}>
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
               <XAxis dataKey="bin" tick={CHART_AXIS_TICK} />
               <YAxis domain={[0, 1]} tick={CHART_AXIS_TICK} />
               <Tooltip
-                cursor={{ stroke: "#68869D", strokeDasharray: "3 3" }}
+                cursor={{ stroke: "var(--control-line)", strokeDasharray: "3 3" }}
                 {...CHART_TOOLTIP_STYLE}
               />
               <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.tickInk }} />
@@ -110,7 +110,7 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
                 type="monotone"
                 dataKey="ideal"
                 name="Perfect Cal."
-                stroke="#68869D"
+                stroke="var(--control-line)"
                 strokeDasharray="4 4"
                 dot={false}
                 isAnimationActive={false}
@@ -136,14 +136,14 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <p className="text-xs leading-5 text-[#92A8BC]">{metrics.model_metrics?.calibration_note}</p>
+        <p className="text-xs leading-5 text-muted">{metrics.model_metrics?.calibration_note}</p>
       </div>
 
       {/* 50-Query Segmented RAG Ablation */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#ECF2F8]">{t.ragAblationTitle}</h3>
-          <span className="rounded border border-[#293B4D] bg-[#111927] px-2 py-0.5 font-mono text-xs text-[#ABC0D2]">
+          <h3 className="text-sm font-semibold text-ink">{t.ragAblationTitle}</h3>
+          <span className="rounded border border-divider bg-field px-2 py-0.5 font-mono text-xs text-secondary">
             {metrics.rag_eval?.embedding_mode}
           </span>
         </div>
@@ -168,22 +168,22 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+            <tbody className="divide-y divide-divider font-mono text-xs">
               {Object.entries(metrics.rag_eval?.modes ?? {}).map(([mode, subsets]) => (
-                <tr key={mode} className={mode === "hybrid_rrf" ? "bg-[#172235]" : ""}>
-                  <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]">
+                <tr key={mode} className={mode === "hybrid_rrf" ? "bg-raised" : ""}>
+                  <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-ink">
                     {mode}
                   </th>
-                  <td className="px-3 py-2 text-right text-[#ECF2F8]">
+                  <td className="px-3 py-2 text-right text-ink">
                     {(subsets.EN_paraphrased?.recall_at_3 ?? 0).toFixed(2)}
                   </td>
-                  <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                  <td className="px-3 py-2 text-right text-secondary">
                     {(subsets.ZH_crosslingual?.recall_at_3 ?? 0).toFixed(2)}
                   </td>
-                  <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                  <td className="px-3 py-2 text-right text-secondary">
                     {(subsets.Multi_SOP?.recall_at_3 ?? 0).toFixed(2)}
                   </td>
-                  <td className="px-3 py-2 text-right text-[#ECF2F8]">
+                  <td className="px-3 py-2 text-right text-ink">
                     {(subsets.Abstention?.abstention_rate ?? 0).toFixed(2)}
                   </td>
                 </tr>
@@ -191,8 +191,8 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
             </tbody>
           </table>
         </div>
-        <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3 text-xs leading-5 text-[#ABC0D2]">
-          <div className="mb-1 font-mono text-[#ECF2F8]">
+        <div className="rounded-lg border border-divider bg-field p-3 text-xs leading-5 text-secondary">
+          <div className="mb-1 font-mono text-ink">
             Fixed a priori gates: vec ≥{" "}
             {metrics.rag_eval?.fixed_abstention_thresholds.vector_sim_threshold} · bm25 ≥{" "}
             {metrics.rag_eval?.fixed_abstention_thresholds.bm25_score_threshold}
@@ -205,11 +205,11 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
       {metrics.causal_ipw && (
         <div className="space-y-3 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#ECF2F8]">
+            <h3 className="text-sm font-semibold text-ink">
               Propensity Score (IPW) &amp; Doubly-Robust (AIPW) Confounding Audit (n ={" "}
               {metrics.causal_ipw.test_orders_evaluated.toLocaleString()})
             </h3>
-            <span className="rounded border border-[#293B4D] bg-[#111927] px-2 py-0.5 font-mono text-xs text-[#ABC0D2]">
+            <span className="rounded border border-divider bg-field px-2 py-0.5 font-mono text-xs text-secondary">
               clip_frac={metrics.causal_ipw.propensity_clip_fraction.toFixed(4)}
             </span>
           </div>
@@ -237,26 +237,26 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+              <tbody className="divide-y divide-divider font-mono text-xs">
                 {metrics.causal_ipw.transitions.map((tr) => (
                   <tr key={`${tr.from_mode}-${tr.to_mode}`}>
-                    <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]">
+                    <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-ink">
                       {tr.from_mode} → {tr.to_mode}
                     </th>
-                    <td className="px-3 py-2 text-right text-[#92A8BC]">
+                    <td className="px-3 py-2 text-right text-muted">
                       {(tr.naive_unadjusted_ate * 100).toFixed(1)} pp
                     </td>
-                    <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                    <td className="px-3 py-2 text-right text-secondary">
                       {(tr.xgb_associational_ate * 100).toFixed(1)} pp
                     </td>
-                    <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                    <td className="px-3 py-2 text-right text-secondary">
                       {(tr.ipw_adjusted_ate * 100).toFixed(1)} pp
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                    <td className="px-3 py-2 text-right font-semibold text-ink">
                       {(tr.aipw_doubly_robust_ate * 100).toFixed(1)} pp [
                       {(tr.aipw_ci_95[0] * 100).toFixed(1)}, {(tr.aipw_ci_95[1] * 100).toFixed(1)}]
                     </td>
-                    <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                    <td className="px-3 py-2 text-right text-secondary">
                       {tr.max_smd_before_ipw.toFixed(3)} → {tr.max_smd_after_ipw.toFixed(3)}
                     </td>
                   </tr>
@@ -264,7 +264,7 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs leading-5 text-[#92A8BC]">{metrics.causal_ipw.methodology_caveat}</p>
+          <p className="text-xs leading-5 text-muted">{metrics.causal_ipw.methodology_caveat}</p>
         </div>
       )}
     </div>

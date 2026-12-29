@@ -53,17 +53,17 @@ export function ExecutiveOverviewPage({ metrics, onNavigate }: Props) {
       {isFallbackData && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#F3BA69] bg-[#261E14] px-3.5 py-2.5 text-xs text-[#ECF2F8]"
+          className="flex flex-wrap items-center gap-2.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2.5 text-xs text-ink"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#F3BA69]" aria-hidden="true" />
-          <span className="font-semibold text-[#F3BA69]">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          <span className="font-semibold text-warning">
             {tx(
               `Offline Fixture (${metrics?.data_prep_report?.aggregation_stats.clean_orders.toLocaleString()} orders)`,
               `离线同构样本（${metrics?.data_prep_report?.aggregation_stats.clean_orders.toLocaleString()} 单）`,
               `離線同構樣本（${metrics?.data_prep_report?.aggregation_stats.clean_orders.toLocaleString()} 單）`
             )}
           </span>
-          <span className="text-[#ABC0D2]">
+          <span className="text-secondary">
             {tx(
               "Local Kaggle CSV not mounted; operational risk telemetry runs on the schema fixture while 147-day CVaR95/SAA audits load frozen evidence from docs/audit/.",
               "本地未挂载 Kaggle CSV；实时风险基于同构样本，147 天 CVaR95 / SAA 读取已冻结的 docs/audit/ 审计证据。",
@@ -92,7 +92,7 @@ export function ExecutiveOverviewPage({ metrics, onNavigate }: Props) {
                 )
               : t.loadingTelemetry
           }
-          icon={<ShieldAlert className="h-4 w-4 text-[#FF929C]" aria-hidden="true" />}
+          icon={<ShieldAlert className="h-4 w-4 text-danger" aria-hidden="true" />}
           tone="danger"
           size="primary"
         />

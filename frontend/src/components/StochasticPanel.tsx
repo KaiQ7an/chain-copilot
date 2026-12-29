@@ -239,7 +239,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
         {summaryErr && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+            className="mb-4 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink"
           >
             {summaryErr}
           </p>
@@ -254,19 +254,19 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
         ) : summary ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-4">
+              <div className="rounded-lg border border-divider bg-field p-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-[#ECF2F8]">
+                  <h3 className="text-xs font-semibold text-ink">
                     {tx(
                       `Cost vs Completion Reliability Pareto Frontier (${summary.scope.common_paired_days} Common Days)`,
                       `成本 vs 履约完成天数 Pareto 前沿（${summary.scope.common_paired_days} 共同日）`
                     )}
                   </h3>
-                  <span className="font-mono text-xs text-[#6CD5B1]">
+                  <span className="font-mono text-xs text-success">
                     {tx("Bottom-right is better", "右下角更优")}
                   </span>
                 </div>
-                <div className="h-60 w-full rounded bg-[#070C16] p-1">
+                <div className="h-60 w-full rounded bg-plot p-1">
                   <ResponsiveContainer width="100%" height="100%">
                     <ScatterChart margin={{ top: 10, right: 16, bottom: 28, left: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
@@ -294,7 +294,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                       />
                       <ZAxis range={[65, 65]} />
                       <Tooltip
-                        cursor={{ strokeDasharray: "3 3", stroke: "#68869D" }}
+                        cursor={{ strokeDasharray: "3 3", stroke: "var(--control-line)" }}
                         content={({ active, payload }) => {
                           if (!active || !payload?.length) return null;
                           const pt = payload[0]?.payload as PolicyRow | undefined;
@@ -302,27 +302,27 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                           return (
                             <div
                               data-testid="pareto-tooltip"
-                              className="rounded-lg border border-[#68869D] bg-[#172235] px-3 py-2 text-xs text-[#ECF2F8] shadow-[0_8px_24px_rgb(0_0_0/0.24)]"
+                              className="rounded-lg border border-control-line bg-raised px-3 py-2 text-xs text-ink shadow-[0_8px_24px_rgb(0_0_0/0.24)]"
                             >
-                              <div className="mb-1 flex items-center gap-1.5 font-semibold text-[#ECF2F8]">
+                              <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink">
                                 <span>{pt.label}</span>
                                 {pt.pareto_efficient && (
-                                  <span className="rounded border border-[#6CD5B1] bg-[#102621] px-1.5 py-0.5 font-mono text-xs text-[#6CD5B1]">
+                                  <span className="rounded border border-success bg-success-bg px-1.5 py-0.5 font-mono text-xs text-success">
                                     PARETO
                                   </span>
                                 )}
                               </div>
-                              <div className="cc-num space-y-0.5 font-mono text-xs text-[#ABC0D2]">
+                              <div className="cc-num space-y-0.5 font-mono text-xs text-secondary">
                                 <div>
                                   {tx("Completed Days", "完成天数")}:{" "}
-                                  <strong className="text-[#ECF2F8]">
+                                  <strong className="text-ink">
                                     {pt.completed_days} / {summary.scope.interior_test_days}
                                   </strong>{" "}
                                   ({pt.completion_rate_pct.toFixed(1)}%)
                                 </div>
                                 <div>
                                   {tx("Paired Loss", "共同日损失")}:{" "}
-                                  <strong className="text-[#ECF2F8]">
+                                  <strong className="text-ink">
                                     $
                                     {pt.paired_loss_usd?.toLocaleString(undefined, {
                                       minimumFractionDigits: 2,
@@ -375,8 +375,8 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-4">
-                <h3 className="mb-2 text-xs font-semibold text-[#ECF2F8]">
+              <div className="rounded-lg border border-divider bg-field p-4">
+                <h3 className="mb-2 text-xs font-semibold text-ink">
                   {tx(
                     `${summary.scope.interior_test_days}-Day Fair Policy Comparison (95% Bootstrap CI)`,
                     `${summary.scope.interior_test_days} 天公平回测对比（含 95% Bootstrap CI）`
@@ -400,32 +400,32 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                    <tbody className="divide-y divide-divider font-mono text-xs">
                       {summary.policies
                         .filter((p) => p.id !== "saa_lambda_0")
                         .map((p) => (
-                          <tr key={p.id} className={p.pareto_efficient ? "bg-[#172235]" : ""}>
-                            <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]">
+                          <tr key={p.id} className={p.pareto_efficient ? "bg-raised" : ""}>
+                            <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-ink">
                               {p.label}
                               {p.pareto_efficient && (
-                                <span className="ml-1.5 rounded border border-[#6CD5B1] bg-[#102621] px-1.5 py-0.5 font-mono text-xs text-[#6CD5B1]">
+                                <span className="ml-1.5 rounded border border-success bg-success-bg px-1.5 py-0.5 font-mono text-xs text-success">
                                   PARETO
                                 </span>
                               )}
                             </th>
-                            <td className="px-3 py-2 text-right whitespace-nowrap text-[#ECF2F8]">
+                            <td className="px-3 py-2 text-right whitespace-nowrap text-ink">
                               {p.completed_days}/{summary.scope.interior_test_days}
                             </td>
-                            <td className="px-3 py-2 text-right whitespace-nowrap text-[#ABC0D2]">
+                            <td className="px-3 py-2 text-right whitespace-nowrap text-secondary">
                               $
                               {p.paired_loss_usd?.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
                               })}
                             </td>
-                            <td className="px-3 py-2 text-right whitespace-nowrap text-[#ABC0D2]">
+                            <td className="px-3 py-2 text-right whitespace-nowrap text-secondary">
                               {p.loss_diff_vs_wave_cp.total_diff_usd >= 0 ? "+" : ""}$
                               {p.loss_diff_vs_wave_cp.total_diff_usd.toFixed(2)}{" "}
-                              <span className="text-[#92A8BC]">
+                              <span className="text-muted">
                                 [{p.loss_diff_vs_wave_cp.ci95_low_usd.toFixed(0)},{" "}
                                 {p.loss_diff_vs_wave_cp.ci95_high_usd.toFixed(0)}]
                               </span>
@@ -439,14 +439,14 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
             </div>
 
             <div className="grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
-              <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-                <div className="font-semibold text-[#ECF2F8]">
+              <div className="rounded-lg border border-divider bg-field p-3">
+                <div className="font-semibold text-ink">
                   {tx(
                     `Out-of-Sample Demand Forecast Calibration (${summary.scope.interior_test_days} Days)`,
                     `概率需求预测样本外校准（${summary.scope.interior_test_days} 天）`
                   )}
                 </div>
-                <div className="cc-num mt-1.5 space-y-1 font-mono text-xs text-[#ABC0D2]">
+                <div className="cc-num mt-1.5 space-y-1 font-mono text-xs text-secondary">
                   {(["7", "15"] as const).map((end) => {
                     const w = summary.demand_calibration.by_wave[end];
                     const m = w?.models.weekday_shrinkage_negbin;
@@ -463,18 +463,18 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-                <div className="font-semibold text-[#ECF2F8]">
+              <div className="rounded-lg border border-divider bg-field p-3">
+                <div className="font-semibold text-ink">
                   {tx(
                     `Monte Carlo Multi-Seed Stability (S=${summary.scope.mc_scenarios}, seeds=${summary.scope.stability_seeds.join(",")})`,
                     `蒙特卡洛多种子稳定性（S=${summary.scope.mc_scenarios}）`
                   )}
                 </div>
-                <div className="cc-num mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-[#ABC0D2]">
+                <div className="cc-num mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-secondary">
                   {summary.seed_stability.map((st) => (
                     <span
                       key={st.shortage_penalty_usd}
-                      className="rounded border border-[#293B4D] bg-[#0D131F] px-2 py-1"
+                      className="rounded border border-divider bg-surface px-2 py-1"
                     >
                       λ=${st.shortage_penalty_usd}: {st.completed_days_min}–{st.completed_days_max}
                       /147d · σ=${st.paired_loss_std_usd?.toFixed(2)}
@@ -591,7 +591,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
         {replayErr && (
           <p
             role="alert"
-            className="mt-3 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+            className="mt-3 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink"
           >
             {replayErr}
           </p>
@@ -622,7 +622,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                    <tbody className="divide-y divide-divider font-mono text-xs">
                       {(
                         [
                           ["cp", tx("Wave CP-SAT", "按班 CP-SAT")],
@@ -636,24 +636,24 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                       ).map(([k, label]) => {
                         const plan = replay[k];
                         return (
-                          <tr key={k} className={k === "saa" ? "bg-[#172235]" : ""}>
-                            <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-[#ECF2F8]">
+                          <tr key={k} className={k === "saa" ? "bg-raised" : ""}>
+                            <th scope="row" className="px-3 py-2 text-left font-sans font-medium text-ink">
                               {label}
                             </th>
                             <td
                               className={`px-3 py-2 text-left font-sans ${
-                                plan.complete ? "text-[#6CD5B1]" : "text-[#F3BA69]"
+                                plan.complete ? "text-success" : "text-warning"
                               }`}
                             >
                               {plan.complete ? tx("Complete", "完成") : tx("Stopped", "中止")}
                             </td>
-                            <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                            <td className="px-3 py-2 text-right text-secondary">
                               {money(plan.committed_cents)}
                             </td>
-                            <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                            <td className="px-3 py-2 text-right text-secondary">
                               {pct(plan.mean_risk)}
                             </td>
-                            <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                            <td className="px-3 py-2 text-right font-semibold text-ink">
                               {money(plan.loss_cents)}
                             </td>
                           </tr>
@@ -667,15 +667,15 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                   {replay.saa.waves.map((w) => (
                     <div
                       key={w.end}
-                      className="rounded-lg border border-[#293B4D] bg-[#111927] p-2.5 font-mono"
+                      className="rounded-lg border border-divider bg-field p-2.5 font-mono"
                     >
-                      <div className="font-semibold text-[#ECF2F8]">
+                      <div className="font-semibold text-ink">
                         {String(w.end).padStart(2, "0")}:59 · {w.status}
                       </div>
-                      <div className="mt-0.5 text-[#ABC0D2]">
+                      <div className="mt-0.5 text-secondary">
                         SD {w.slots_before["Same Day"]} → {w.slots_after?.["Same Day"] ?? "—"}
                       </div>
-                      <div className="text-[#92A8BC]">
+                      <div className="text-muted">
                         MC μ={w.mc_mean_future_sd?.toFixed(1) ?? "0"} · P(short)=
                         {pct(w.shortage_prob)}
                       </div>
@@ -684,18 +684,18 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#ABC0D2]">
-                  <span className="font-semibold text-[#ECF2F8]">
+              <div className="rounded-lg border border-divider bg-field p-3">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
+                  <span className="font-semibold text-ink">
                     {tx("Remaining Same Day Demand PMF (%)", "剩余班次 Same Day 需求概率分布 (PMF %)")}
                   </span>
-                  <span className="cc-num font-mono text-[#F3BA69]">
+                  <span className="cc-num font-mono text-warning">
                     {tx("Actual rem.", "实测剩余")}: 07:59=
                     {replay.demand_forecasts["7"]?.actual_remaining_sd}, 15:59=
                     {replay.demand_forecasts["15"]?.actual_remaining_sd}
                   </span>
                 </div>
-                <div className="h-48 w-full rounded bg-[#070C16] p-1">
+                <div className="h-48 w-full rounded bg-plot p-1">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={pmfChartData}>
                       <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />

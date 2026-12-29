@@ -1,40 +1,41 @@
 /**
  * Pure visual constants for Recharts & SVG visualizations.
- * Intentionally imports ZERO runtime dependencies so Vite chunk splitting stays clean.
+ * Uses semantic CSS custom properties so charts adapt seamlessly to light & dark color schemes
+ * while importing ZERO runtime dependencies so Vite chunk splitting stays clean.
  */
 
 export const CHART_COLORS = {
-  plot: "#070C16",
-  grid: "#263547",
-  axisLine: "#293B4D",
-  tick: "#92A8BC",
-  tickInk: "#ABC0D2",
-  accent: "#38BDF8",
-  accentHover: "#7DD3FC",
-  neutralSeries: "#68869D",
-  success: "#6CD5B1",
-  warning: "#F3BA69",
-  danger: "#FF929C",
-  mutedPurple: "#9298B8",
+  plot: "var(--plot)",
+  grid: "var(--grid)",
+  axisLine: "var(--divider)",
+  tick: "var(--muted)",
+  tickInk: "var(--secondary)",
+  accent: "var(--accent)",
+  accentHover: "var(--accent-hover)",
+  neutralSeries: "var(--control-line)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  danger: "var(--danger)",
+  mutedPurple: "var(--muted-purple)",
 } as const;
 
 export const CHART_TOOLTIP_STYLE = {
   contentStyle: {
-    backgroundColor: "#172235",
-    borderColor: "#68869D",
+    backgroundColor: "var(--raised)",
+    borderColor: "var(--control-line)",
     borderWidth: 1,
     borderRadius: 8,
     fontSize: 12,
-    color: "#ECF2F8",
-    boxShadow: "0 8px 24px rgb(0 0 0 / 24%)",
+    color: "var(--ink)",
+    boxShadow: "var(--tooltip-shadow)",
   },
   labelStyle: {
-    color: "#ECF2F8",
+    color: "var(--ink)",
     fontWeight: 600,
     marginBottom: 4,
   },
   itemStyle: {
-    color: "#ABC0D2",
+    color: "var(--secondary)",
   },
 } as const;
 

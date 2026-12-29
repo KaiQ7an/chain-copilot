@@ -150,26 +150,26 @@ export function CopilotPage({
   const traceBadgeClass = (status: string) => {
     switch (status) {
       case "ok":
-        return "text-[#6CD5B1]";
+        return "text-success";
       case "abstained":
-        return "text-[#38BDF8]";
+        return "text-accent";
       case "degraded":
       case "warning":
-        return "text-[#F3BA69]";
+        return "text-warning";
       default:
-        return "text-[#FF929C]";
+        return "text-danger";
     }
   };
 
   return (
     <div className="flex h-[calc(100dvh-10rem)] min-h-[440px] flex-col gap-3.5">
       {/* Compact Active Order Context Strip + Provider & Mode Bar */}
-      <div className="rounded-xl border border-[#293B4D] bg-[#0D131F] px-3.5 py-2.5 text-xs">
+      <div className="rounded-xl border border-divider bg-surface px-3.5 py-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Active Order Selector & Real Telemetry Facts (always synced with sent order_id) */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2">
-              <label htmlFor={orderSelectId} className="font-medium text-[#92A8BC] whitespace-nowrap">
+              <label htmlFor={orderSelectId} className="font-medium text-muted whitespace-nowrap">
                 {t.activeOrderContext}
               </label>
               <select
@@ -192,12 +192,12 @@ export function CopilotPage({
             </div>
 
             {activeOrder ? (
-              <div className="cc-num flex flex-wrap items-center gap-2 border-l border-[#293B4D] pl-2.5 text-xs text-[#ABC0D2]">
+              <div className="cc-num flex flex-wrap items-center gap-2 border-l border-divider pl-2.5 text-xs text-secondary">
                 <span>{activeOrder.Market}</span>
                 <span>·</span>
-                <span className="text-[#ECF2F8]">{activeOrder["Shipping Mode"]}</span>
+                <span className="text-ink">{activeOrder["Shipping Mode"]}</span>
                 <span>·</span>
-                <span className="font-mono text-[#ECF2F8]">
+                <span className="font-mono text-ink">
                   ${Number(activeOrder.Sales).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
                 <RiskBadge
@@ -212,7 +212,7 @@ export function CopilotPage({
                 />
               </div>
             ) : (
-              <span className="text-xs text-[#92A8BC]">
+              <span className="text-xs text-muted">
                 {tx(
                   "General SOP & batch mode (no order attached)",
                   "通用 SOP 与批量问答模式（未绑定订单）",
@@ -227,8 +227,8 @@ export function CopilotPage({
             <span
               className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium whitespace-nowrap ${
                 effectiveOnline
-                  ? "border-[#6CD5B1] bg-[#102621] text-[#6CD5B1]"
-                  : "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]"
+                  ? "border-success bg-success-bg text-success"
+                  : "border-warning bg-warning-bg text-warning"
               }`}
             >
               {effectiveOnline ? (
@@ -242,7 +242,7 @@ export function CopilotPage({
             {health && (
               <span
                 title={health.embedding_mode}
-                className="hidden rounded border border-[#293B4D] bg-[#111927] px-2 py-1 text-xs text-[#ABC0D2] xl:inline-flex"
+                className="hidden rounded border border-divider bg-field px-2 py-1 text-xs text-secondary xl:inline-flex"
               >
                 {naturalRagMode(health.embedding_mode, isZhCN, isZhTW)}
               </span>
@@ -270,17 +270,17 @@ export function CopilotPage({
       {/* Scrollable Chat Feed (Reading Column <= 72ch) */}
       <div
         ref={feedRef}
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto rounded-xl border border-[#293B4D] bg-[#0D131F] p-4"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto rounded-xl border border-divider bg-surface p-4"
       >
         {/* Localized Welcome Card */}
         <div className="flex justify-start gap-3">
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#293B4D] bg-[#111927] text-[#38BDF8]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
             aria-hidden="true"
           >
             <Bot className="h-4 w-4" />
           </div>
-          <div className="max-w-[min(100%,76ch)] rounded-xl border border-[#293B4D] bg-[#111927] p-4">
+          <div className="max-w-[min(100%,76ch)] rounded-xl border border-divider bg-field p-4">
             <div className="cc-prose">
               <ReactMarkdown>{t.copilotWelcome}</ReactMarkdown>
             </div>
@@ -294,7 +294,7 @@ export function CopilotPage({
           >
             {m.role === "assistant" && (
               <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#293B4D] bg-[#111927] text-[#38BDF8]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
                 aria-hidden="true"
               >
                 <Bot className="h-4 w-4" />
@@ -304,10 +304,10 @@ export function CopilotPage({
             <div
               className={`min-w-0 rounded-xl border p-4 ${
                 m.role === "user"
-                  ? "max-w-[min(100%,76ch)] border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
+                  ? "max-w-[min(100%,76ch)] border-accent bg-raised text-ink"
                   : m.meta?.structured_answer
-                    ? "w-full max-w-[min(100%,92ch)] border-[#293B4D] bg-[#111927] text-[#ECF2F8]"
-                    : "max-w-[min(100%,76ch)] border-[#293B4D] bg-[#111927] text-[#ECF2F8]"
+                    ? "w-full max-w-[min(100%,92ch)] border-divider bg-field text-ink"
+                    : "max-w-[min(100%,76ch)] border-divider bg-field text-ink"
               }`}
             >
               {/* Always-Visible Abstention, Degraded & Failure Disclosures */}
@@ -319,13 +319,13 @@ export function CopilotPage({
                   <div className="mb-3 space-y-1.5">
                     <div className="flex flex-wrap gap-1.5 font-mono text-xs">
                       {m.meta.abstained && (
-                        <span className="inline-flex items-center gap-1 rounded border border-[#38BDF8] bg-[#0D131F] px-2 py-0.5 text-[#38BDF8]">
+                        <span className="inline-flex items-center gap-1 rounded border border-accent bg-surface px-2 py-0.5 text-accent">
                           <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
                           RAW-SCORE GATE ABSTAINED
                         </span>
                       )}
                       {m.meta.degraded && (
-                        <span className="inline-flex items-center gap-1 rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 text-[#F3BA69]">
+                        <span className="inline-flex items-center gap-1 rounded border border-warning bg-warning-bg px-2 py-0.5 text-warning">
                           <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
                           DEGRADED: {m.meta.provider_used}
                         </span>
@@ -333,7 +333,7 @@ export function CopilotPage({
                       {m.meta.failure_modes.map((fm) => (
                         <span
                           key={fm}
-                          className="inline-flex items-center gap-1 rounded border border-[#FF929C] bg-[#2B1720] px-2 py-0.5 text-[#FF929C]"
+                          className="inline-flex items-center gap-1 rounded border border-danger bg-danger-bg px-2 py-0.5 text-danger"
                         >
                           <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           {fm}
@@ -341,13 +341,13 @@ export function CopilotPage({
                       ))}
                     </div>
                     {m.meta.fallback_reason && (
-                      <div className="text-xs text-[#F3BA69] break-words">
+                      <div className="text-xs text-warning break-words">
                         {tx("Fallback reason: ", "回退原因：", "回退原因：")}
                         {m.meta.fallback_reason}
                       </div>
                     )}
                     {m.meta.abstention_reason && (
-                      <div className="text-xs text-[#ABC0D2] break-words">
+                      <div className="text-xs text-secondary break-words">
                         {tx("Abstention gate: ", "拒答依据：", "拒答依據：")}
                         {m.meta.abstention_reason}
                       </div>
@@ -372,32 +372,32 @@ export function CopilotPage({
               )}
 
               {m.meta && (
-                <div className="mt-3.5 space-y-2.5 border-t border-[#293B4D] pt-3">
+                <div className="mt-3.5 space-y-2.5 border-t border-divider pt-3">
                   {/* 1. SOP Citations FIRST */}
                   {m.meta.citations.length > 0 ? (
-                    <details className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs">
-                      <summary className="font-semibold text-[#ECF2F8]">
-                        <BookOpen className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <details className="cc-details rounded-lg border border-divider bg-surface px-3 py-2 text-xs">
+                      <summary className="font-semibold text-ink">
+                        <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         <span>
                           {t.citationsTitle} ({m.meta.citations.length})
                         </span>
                       </summary>
-                      <div className="mt-2.5 space-y-2 border-t border-[#293B4D] pt-2.5">
+                      <div className="mt-2.5 space-y-2 border-t border-divider pt-2.5">
                         {m.meta.citations.map((c) => (
                           <div
                             key={c.chunk_id}
-                            className="rounded-lg border border-[#293B4D] bg-[#111927] p-2.5 text-xs"
+                            className="rounded-lg border border-divider bg-field p-2.5 text-xs"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold text-[#ECF2F8]">
+                              <span className="font-semibold text-ink">
                                 {c.citation} {c.section_title}
                               </span>
-                              <span className="cc-num font-mono text-xs text-[#92A8BC]">
+                              <span className="cc-num font-mono text-xs text-muted">
                                 vec={c.vector_similarity?.toFixed(3) ?? "—"} · bm25=
                                 {c.bm25_score?.toFixed(2) ?? "—"} · RRF={c.rrf_score.toFixed(4)}
                               </span>
                             </div>
-                            <div className="cc-prose mt-1.5 text-xs leading-5 text-[#ABC0D2]">
+                            <div className="cc-prose mt-1.5 text-xs leading-5 text-secondary">
                               <ReactMarkdown>{c.content}</ReactMarkdown>
                             </div>
                           </div>
@@ -405,7 +405,7 @@ export function CopilotPage({
                       </div>
                     </details>
                   ) : !m.meta.structured_answer ? (
-                    <div className="rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs text-[#92A8BC]">
+                    <div className="rounded-lg border border-divider bg-surface px-3 py-2 text-xs text-muted">
                       {tx(
                         "No SOP citations passed the raw-score retrieval threshold for this reply.",
                         "本次回复未命中通过原始分阈值的 SOP 引用。",
@@ -415,16 +415,16 @@ export function CopilotPage({
                   ) : null}
 
                   {/* 2. Deterministic Execution Trace & Technical Gate Metadata SECOND */}
-                  <details className="cc-details rounded-lg border border-[#293B4D] bg-[#0D131F] px-3 py-2 text-xs">
-                    <summary className="font-medium text-[#ABC0D2] hover:text-[#ECF2F8]">
-                      <Wrench className="h-3.5 w-3.5 text-[#92A8BC]" aria-hidden="true" />
+                  <details className="cc-details rounded-lg border border-divider bg-surface px-3 py-2 text-xs">
+                    <summary className="font-medium text-secondary hover:text-ink">
+                      <Wrench className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                       <span>
                         {t.traceTitle} ({m.meta.execution_trace.length}) ·{" "}
                         {m.meta.total_latency_ms.toFixed(0)} ms
                       </span>
                     </summary>
-                    <div className="mt-2.5 space-y-2 border-t border-[#293B4D] pt-2.5">
-                      <div className="cc-num flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-[#92A8BC]">
+                    <div className="mt-2.5 space-y-2 border-t border-divider pt-2.5">
+                      <div className="cc-num flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted">
                         <span>
                           provider: {m.meta.provider_used} ({m.meta.model_used})
                         </span>
@@ -439,20 +439,20 @@ export function CopilotPage({
                         {m.meta.execution_trace.map((step) => (
                           <div
                             key={step.step}
-                            className="rounded-lg border border-[#293B4D] bg-[#111927] p-2 text-xs"
+                            className="rounded-lg border border-divider bg-field p-2 text-xs"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-                              <span className="font-semibold text-[#ECF2F8]">
+                              <span className="font-semibold text-ink">
                                 #{step.step} {step.stage}
                               </span>
                               <span className="cc-num flex items-center gap-2">
                                 <span className={`uppercase ${traceBadgeClass(step.status)}`}>
                                   {step.status}
                                 </span>
-                                <span className="text-[#92A8BC]">{step.latency_ms} ms</span>
+                                <span className="text-muted">{step.latency_ms} ms</span>
                               </span>
                             </div>
-                            <div className="mt-1 text-[#ABC0D2]">{step.summary}</div>
+                            <div className="mt-1 text-secondary">{step.summary}</div>
                           </div>
                         ))}
                       </div>
@@ -464,7 +464,7 @@ export function CopilotPage({
 
             {m.role === "user" && (
               <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#293B4D] bg-[#172235] text-[#ABC0D2]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-raised text-secondary"
                 aria-hidden="true"
               >
                 <User className="h-4 w-4" />
@@ -477,12 +477,12 @@ export function CopilotPage({
         {sending && (
           <div role="status" aria-live="polite" className="flex justify-start gap-3">
             <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#293B4D] bg-[#111927] text-[#38BDF8]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
               aria-hidden="true"
             >
               <Bot className="h-4 w-4" />
             </div>
-            <div className="rounded-xl border border-[#293B4D] bg-[#111927] px-4 py-3 text-xs text-[#ABC0D2]">
+            <div className="rounded-xl border border-divider bg-field px-4 py-3 text-xs text-secondary">
               {tx(
                 "Running backend deterministic lookup, optimization & SOP retrieval…",
                 "正在请求后端确定性推理与 SOP 检索管线…",
@@ -503,7 +503,7 @@ export function CopilotPage({
               onClick={() => void sendMessage(q.build(activeOrder?.order_id || "ORD-10001"))}
               className="cc-btn-secondary !min-h-[2rem] !px-3 !py-1 !text-xs"
             >
-              <span className="font-mono text-xs text-[#38BDF8]">{q.tag}</span>
+              <span className="font-mono text-xs text-accent">{q.tag}</span>
               <span>{q.label}</span>
             </button>
           ))}
@@ -515,7 +515,7 @@ export function CopilotPage({
               onClick={() => void sendMessage(q.query)}
               className="cc-btn-secondary !min-h-[2rem] !px-3 !py-1 !text-xs"
             >
-              <span className="font-mono text-xs text-[#38BDF8]">{q.tag}</span>
+              <span className="font-mono text-xs text-accent">{q.tag}</span>
               <span>{q.label}</span>
             </button>
           ))}

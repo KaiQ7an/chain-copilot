@@ -395,7 +395,7 @@ function IsometricContainerSvg({
     plan.weight_balance.cog_z_cm
   );
   const cogFloorPt = proj(plan.weight_balance.cog_x_cm, plan.weight_balance.cog_y_cm, 0);
-  const cogColor = plan.weight_balance.is_balanced ? "#6CD5B1" : "#F3BA69";
+  const cogColor = plan.weight_balance.is_balanced ? "var(--success)" : "var(--warning)";
 
   // Shifted cleanly clear of container silhouette with solid label backing pills (never struck by lines)
   const dimLStart = proj(0, 0, -48);
@@ -458,11 +458,11 @@ function IsometricContainerSvg({
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`3D isometric container loading plan for ${plan.container.container_type}`}
-      className="h-auto w-full rounded-lg border border-[#293B4D] bg-[#070C16] select-none"
+      className="h-auto w-full rounded-lg border border-divider bg-plot select-none"
     >
       <defs>
         <pattern id={patternId} width="24" height="24" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="1.5" r="0.9" fill="#263547" opacity="0.65" />
+          <circle cx="1.5" cy="1.5" r="0.9" fill="var(--grid)" opacity="0.65" />
         </pattern>
       </defs>
 
@@ -470,9 +470,9 @@ function IsometricContainerSvg({
       <rect x="0" y="0" width={W} height={H} fill={`url(#${patternId})`} />
 
       {/* Container interior shell */}
-      <polygon points={floorPoly} fill="#111927" stroke="#68869D" strokeWidth={1.3} />
-      <polygon points={frontWallPoly} fill="#0D131F" stroke="#68869D" strokeWidth={1.1} />
-      <polygon points={farSideWallPoly} fill="#131D2D" stroke="#68869D" strokeWidth={1.1} />
+      <polygon points={floorPoly} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.3} />
+      <polygon points={frontWallPoly} fill="var(--surface)" stroke="var(--control-line)" strokeWidth={1.1} />
+      <polygon points={farSideWallPoly} fill="var(--cad-wall)" stroke="var(--control-line)" strokeWidth={1.1} />
 
       {/* 1-meter interior floor & wall grid lines + true-scale ticks */}
       {floorGridXs.map((gx) => {
@@ -483,9 +483,9 @@ function IsometricContainerSvg({
         const tick = proj(gx, 0, -14);
         return (
           <g key={gx}>
-            <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#263547" strokeWidth={1} />
-            <line x1={w1.x} y1={w1.y} x2={w2.x} y2={w2.y} stroke="#263547" strokeWidth={0.8} />
-            <line x1={p1.x} y1={p1.y} x2={tick.x} y2={tick.y} stroke="#68869D" strokeWidth={1} />
+            <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="var(--grid)" strokeWidth={1} />
+            <line x1={w1.x} y1={w1.y} x2={w2.x} y2={w2.y} stroke="var(--grid)" strokeWidth={0.8} />
+            <line x1={p1.x} y1={p1.y} x2={tick.x} y2={tick.y} stroke="var(--control-line)" strokeWidth={1} />
           </g>
         );
       })}
@@ -530,10 +530,10 @@ function IsometricContainerSvg({
 
         const opacity = isFloorGhost ? 0.14 : isDimmed ? 0.44 : 0.96;
         const strokeColor = isSelected
-          ? "#070B12"
+          ? "var(--canvas)"
           : isStepMatch
-            ? "#ECF2F8"
-            : "#070C16";
+            ? "var(--ink)"
+            : "var(--plot)";
         const strokeWidth = isSelected ? 2.8 : isStepMatch ? 1.5 : 0.9;
 
         const palletBase =
@@ -576,20 +576,20 @@ function IsometricContainerSvg({
             />
             {isSelected && (
               <>
-                <polygon points={leftFace} fill="none" stroke="#38BDF8" strokeWidth={1.6} />
-                <polygon points={frontFace} fill="none" stroke="#38BDF8" strokeWidth={1.6} />
-                <polygon points={topFace} fill="none" stroke="#ECF2F8" strokeWidth={1.8} />
+                <polygon points={leftFace} fill="none" stroke="var(--accent)" strokeWidth={1.6} />
+                <polygon points={frontFace} fill="none" stroke="var(--accent)" strokeWidth={1.6} />
+                <polygon points={topFace} fill="none" stroke="var(--ink)" strokeWidth={1.8} />
               </>
             )}
             {palletBase && (
-              <polygon points={palletBase} fill="#6E5B45" stroke="#070C16" strokeWidth={0.6} />
+              <polygon points={palletBase} fill="var(--cad-pallet)" stroke="var(--plot)" strokeWidth={0.6} />
             )}
           </g>
         );
       })}
 
       {/* Cutaway wireframe edges: dashed interior ceiling + solid door frame */}
-      <g stroke="#68869D" strokeWidth={1.2} strokeDasharray="5 4" opacity={0.8} pointerEvents="none">
+      <g stroke="var(--control-line)" strokeWidth={1.2} strokeDasharray="5 4" opacity={0.8} pointerEvents="none">
         {[
           [proj(0, 0, CH), proj(L, 0, CH)],
           [proj(0, 0, 0), proj(0, 0, CH)],
@@ -597,7 +597,7 @@ function IsometricContainerSvg({
           <line key={idx} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} />
         ))}
       </g>
-      <g stroke="#38BDF8" strokeWidth={1.5} opacity={0.85} pointerEvents="none">
+      <g stroke="var(--accent)" strokeWidth={1.5} opacity={0.85} pointerEvents="none">
         {[
           [proj(L, 0, CH), proj(L, CW, CH)],
           [proj(L, 0, 0), proj(L, 0, CH)],
@@ -610,12 +610,12 @@ function IsometricContainerSvg({
       {selected && anchor && (
         <g pointerEvents="none">
           <line x1={boxPillX + boxPillW / 2} y1={boxPillY + pillH} x2={anchor.x} y2={anchor.y}
-            stroke="#38BDF8" strokeWidth={1.5} strokeDasharray="4 3" />
-          <circle cx={anchor.x} cy={anchor.y} r={4} fill="#38BDF8" stroke="#070C16" />
+            stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="4 3" />
+          <circle cx={anchor.x} cy={anchor.y} r={4} fill="var(--accent)" stroke="var(--plot)" />
           <rect x={boxPillX} y={boxPillY} width={boxPillW} height={pillH} rx={4}
-            fill="#0D131F" stroke="#38BDF8" strokeWidth={1.4} />
+            fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.4} />
           <text x={boxPillX + boxPillW / 2} y={boxPillY + pillH * 0.72} textAnchor="middle"
-            fill="#ECF2F8" fontSize={svgLabelFont} fontWeight={700} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+            fill="var(--ink)" fontSize={svgLabelFont} fontWeight={700} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
             {selected.box_id}
           </text>
         </g>
@@ -633,8 +633,8 @@ function IsometricContainerSvg({
             strokeWidth={1.5}
             strokeDasharray="3 3"
           />
-          <circle cx={cogPt.x} cy={cogPt.y} r={9.5} fill="#070C16" fillOpacity={0.75} stroke={cogColor} strokeWidth={1.6} />
-          <circle cx={cogPt.x} cy={cogPt.y} r={4} fill={cogColor} stroke="#ECF2F8" strokeWidth={1.3} />
+          <circle cx={cogPt.x} cy={cogPt.y} r={9.5} fill="var(--plot)" fillOpacity={0.75} stroke={cogColor} strokeWidth={1.6} />
+          <circle cx={cogPt.x} cy={cogPt.y} r={4} fill={cogColor} stroke="var(--ink)" strokeWidth={1.3} />
           <line x1={cogPt.x - 13} y1={cogPt.y} x2={cogPt.x - 6} y2={cogPt.y} stroke={cogColor} strokeWidth={1.4} />
           <line x1={cogPt.x + 6} y1={cogPt.y} x2={cogPt.x + 13} y2={cogPt.y} stroke={cogColor} strokeWidth={1.4} />
           <line x1={cogPt.x} y1={cogPt.y - 13} x2={cogPt.x} y2={cogPt.y - 6} stroke={cogColor} strokeWidth={1.4} />
@@ -645,7 +645,7 @@ function IsometricContainerSvg({
             width={cogPillW}
             height={pillH}
             rx={4}
-            fill="#0D131F"
+            fill="var(--surface)"
             stroke={cogColor}
             strokeWidth={1.2}
           />
@@ -653,7 +653,7 @@ function IsometricContainerSvg({
             x={cogPillX + cogPillW / 2}
             y={cogPillY + pillH * 0.72}
             textAnchor="middle"
-            fill="#ECF2F8"
+            fill="var(--ink)"
             fontSize={svgLabelFont}
             fontWeight={700}
             fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -664,43 +664,43 @@ function IsometricContainerSvg({
       )}
 
       {/* Dimension callouts cleanly outside container silhouette with solid pills (scaled >=12.5px readable) */}
-      <g fill="#ECF2F8" fontSize={svgLabelFont} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-        <line x1={dimLStart.x} y1={dimLStart.y} x2={dimLEnd.x} y2={dimLEnd.y} stroke="#68869D" strokeWidth={1.2} />
+      <g fill="var(--ink)" fontSize={svgLabelFont} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+        <line x1={dimLStart.x} y1={dimLStart.y} x2={dimLEnd.x} y2={dimLEnd.y} stroke="var(--control-line)" strokeWidth={1.2} />
         <rect
           x={dimLMid.x - dimLPillW / 2}
           y={dimLMid.y - pillH * 0.72}
           width={dimLPillW}
           height={pillH}
           rx={4}
-          fill="#070C16"
+          fill="var(--plot)"
           fillOpacity={0.95}
         />
         <text x={dimLMid.x} y={dimLMid.y} textAnchor="middle">
           L = {L} cm (Front → Door)
         </text>
 
-        <line x1={dimWStart.x} y1={dimWStart.y} x2={dimWEnd.x} y2={dimWEnd.y} stroke="#68869D" strokeWidth={1.2} />
+        <line x1={dimWStart.x} y1={dimWStart.y} x2={dimWEnd.x} y2={dimWEnd.y} stroke="var(--control-line)" strokeWidth={1.2} />
         <rect
           x={dimWMid.x - dimWPillW / 2}
           y={dimWMid.y - pillH * 0.72}
           width={dimWPillW}
           height={pillH}
           rx={4}
-          fill="#070C16"
+          fill="var(--plot)"
           fillOpacity={0.95}
         />
         <text x={dimWMid.x} y={dimWMid.y} textAnchor="middle">
           W = {CW} cm
         </text>
 
-        <line x1={dimHStart.x} y1={dimHStart.y} x2={dimHEnd.x} y2={dimHEnd.y} stroke="#68869D" strokeWidth={1.2} />
+        <line x1={dimHStart.x} y1={dimHStart.y} x2={dimHEnd.x} y2={dimHEnd.y} stroke="var(--control-line)" strokeWidth={1.2} />
         <rect
           x={dimHMid.x - dimHPillW / 2}
           y={dimHMid.y - pillH * 0.72}
           width={dimHPillW}
           height={pillH}
           rx={4}
-          fill="#070C16"
+          fill="var(--plot)"
           fillOpacity={0.95}
         />
         <text x={dimHMid.x} y={dimHMid.y} textAnchor="middle">
@@ -749,7 +749,7 @@ function OrthographicSlicesSvg({
   const cogX = plan.weight_balance.cog_x_cm;
   const cogY = plan.weight_balance.cog_y_cm;
   const cogZ = plan.weight_balance.cog_z_cm;
-  const cogColor = plan.weight_balance.is_balanced ? "#6CD5B1" : "#F3BA69";
+  const cogColor = plan.weight_balance.is_balanced ? "var(--success)" : "var(--warning)";
 
   const byZ = useMemo(() => [...plan.placements].sort((a, b) => a.z - b.z), [plan.placements]);
   const byY = useMemo(() => [...plan.placements].sort((a, b) => b.y - a.y), [plan.placements]);
@@ -769,15 +769,15 @@ function OrthographicSlicesSvg({
       viewBox={`0 0 ${totalW} ${totalH}`}
       role="img"
       aria-label={`2D top, side, and door end slices for ${plan.container.container_type}`}
-      className="h-auto w-full rounded-lg border border-[#293B4D] bg-[#070C16] select-none"
+      className="h-auto w-full rounded-lg border border-divider bg-plot select-none"
     >
       {/* 1. TOP VIEW (X-Y) */}
-      <text x={originX} y={topY - 14} fill="#ECF2F8" fontSize={titleFont} fontWeight={600}>
+      <text x={originX} y={topY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
         Top View (X–Y Floor &amp; Upper Footprint)
       </text>
-      <rect x={originX} y={topY} width={topW} height={topH} fill="#111927" stroke="#68869D" strokeWidth={1.4} />
-      <line x1={originX} y1={topY + topH / 2} x2={originX + topW} y2={topY + topH / 2} stroke="#263547" strokeDasharray="4 4" />
-      <line x1={originX + topW / 2} y1={topY} x2={originX + topW / 2} y2={topY + topH} stroke="#263547" strokeDasharray="4 4" />
+      <rect x={originX} y={topY} width={topW} height={topH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
+      <line x1={originX} y1={topY + topH / 2} x2={originX + topW} y2={topY + topH / 2} stroke="var(--grid)" strokeDasharray="4 4" />
+      <line x1={originX + topW / 2} y1={topY} x2={originX + topW / 2} y2={topY + topH} stroke="var(--grid)" strokeDasharray="4 4" />
       {byZ.map((b) => {
         if (layerFilter === "floor" && b.z >= 5) return null;
         const isSel = selectedBoxId === b.box_id;
@@ -791,7 +791,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.w * scale)}
             fill={b.z > 5 ? shadeHex(baseColor, 1.12) : baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "#38BDF8" : "#070C16"}
+            stroke={isSel ? "var(--accent)" : "var(--plot)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -801,26 +801,26 @@ function OrthographicSlicesSvg({
         );
       })}
       {plan.placements.length > 0 && (
-        <circle cx={originX + cogX * scale} cy={topY + cogY * scale} r={5} fill={cogColor} stroke="#ECF2F8" strokeWidth={1.6} pointerEvents="none" />
+        <circle cx={originX + cogX * scale} cy={topY + cogY * scale} r={5} fill={cogColor} stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />
       )}
-      <text x={originX - 10} y={topY + topH / 2 + 5} fill="#92A8BC" fontSize={axisFont} textAnchor="end">
+      <text x={originX - 10} y={topY + topH / 2 + 5} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
         FRONT
       </text>
-      <text x={originX + topW + 10} y={topY + topH / 2 + 5} fill="#38BDF8" fontSize={axisFont}>
+      <text x={originX + topW + 10} y={topY + topH / 2 + 5} fill="var(--accent)" fontSize={axisFont}>
         DOOR
       </text>
 
       {/* 2. SIDE VIEW (X-Z) */}
-      <text x={originX} y={sideY - 14} fill="#ECF2F8" fontSize={titleFont} fontWeight={600}>
+      <text x={originX} y={sideY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
         Side Elevation (X–Z Vertical Stacking Profile)
       </text>
-      <rect x={originX} y={sideY} width={topW} height={sideH} fill="#111927" stroke="#68869D" strokeWidth={1.4} />
+      <rect x={originX} y={sideY} width={topW} height={sideH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
       <line
         x1={originX}
         y1={sideY + (CH - plan.container.door_height_cm) * scale}
         x2={originX + topW}
         y2={sideY + (CH - plan.container.door_height_cm) * scale}
-        stroke="#F3BA69"
+        stroke="var(--warning)"
         strokeOpacity={0.55}
         strokeDasharray="4 4"
       />
@@ -837,7 +837,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.h * scale)}
             fill={baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "#38BDF8" : "#070C16"}
+            stroke={isSel ? "var(--accent)" : "var(--plot)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -847,21 +847,21 @@ function OrthographicSlicesSvg({
         );
       })}
       {plan.placements.length > 0 && (
-        <circle cx={originX + cogX * scale} cy={sideY + (CH - cogZ) * scale} r={5} fill={cogColor} stroke="#ECF2F8" strokeWidth={1.6} pointerEvents="none" />
+        <circle cx={originX + cogX * scale} cy={sideY + (CH - cogZ) * scale} r={5} fill={cogColor} stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />
       )}
-      <text x={originX - 10} y={sideY + sideH} fill="#92A8BC" fontSize={axisFont} textAnchor="end">
+      <text x={originX - 10} y={sideY + sideH} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
         0 cm
       </text>
-      <text x={originX - 10} y={sideY + 12} fill="#92A8BC" fontSize={axisFont} textAnchor="end">
+      <text x={originX - 10} y={sideY + 12} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
         {CH} cm
       </text>
 
       {/* 3. DOOR END VIEW (Y-Z) */}
-      <text x={doorX} y={sideY - 14} fill="#ECF2F8" fontSize={titleFont} fontWeight={600}>
+      <text x={doorX} y={sideY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
         Door Cross-Section (Y–Z)
       </text>
-      <rect x={doorX} y={sideY} width={doorW} height={sideH} fill="#111927" stroke="#68869D" strokeWidth={1.4} />
-      <line x1={doorX + doorW / 2} y1={sideY} x2={doorX + doorW / 2} y2={sideY + sideH} stroke="#263547" strokeDasharray="4 4" />
+      <rect x={doorX} y={sideY} width={doorW} height={sideH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
+      <line x1={doorX + doorW / 2} y1={sideY} x2={doorX + doorW / 2} y2={sideY + sideH} stroke="var(--grid)" strokeDasharray="4 4" />
       {byX.map((b) => {
         if (layerFilter === "floor" && b.z >= 5) return null;
         const isSel = selectedBoxId === b.box_id;
@@ -875,7 +875,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.h * scale)}
             fill={baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "#38BDF8" : "#070C16"}
+            stroke={isSel ? "var(--accent)" : "var(--plot)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -885,12 +885,12 @@ function OrthographicSlicesSvg({
         );
       })}
       {plan.placements.length > 0 && (
-        <circle cx={doorX + cogY * scale} cy={sideY + (CH - cogZ) * scale} r={5} fill={cogColor} stroke="#ECF2F8" strokeWidth={1.6} pointerEvents="none" />
+        <circle cx={doorX + cogY * scale} cy={sideY + (CH - cogZ) * scale} r={5} fill={cogColor} stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />
       )}
-      <text x={doorX} y={sideY + sideH + 22} fill="#92A8BC" fontSize={axisFont}>
+      <text x={doorX} y={sideY + sideH + 22} fill="var(--muted)" fontSize={axisFont}>
         Left (0)
       </text>
-      <text x={doorX + Math.max(doorW, 195)} y={sideY + sideH + 22} fill="#92A8BC" fontSize={axisFont} textAnchor="end">
+      <text x={doorX + Math.max(doorW, 195)} y={sideY + sideH + 22} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
         Right ({CW} cm)
       </text>
     </svg>
@@ -1149,7 +1149,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
   const containerList: LclContainerType[] = ["20GP", "40GP", "40HQ"];
 
   return (
-    <div className="space-y-5 text-[#ECF2F8]">
+    <div className="space-y-5 text-ink">
       {/* Unified Preset + Container + Strategy Control Panel (no duplicate inner H1) */}
       <Panel
         wrapActions
@@ -1184,17 +1184,17 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   onClick={() => handleSelectPreset(preset)}
                   className={`rounded-lg border p-3 text-left transition-colors ${
                     active
-                      ? "border-[#38BDF8] bg-[#172235]"
-                      : "border-[#293B4D] bg-[#111927] hover:border-[#68869D]"
+                      ? "border-accent bg-raised"
+                      : "border-divider bg-field hover:border-control-line"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#ECF2F8]">{preset.title}</span>
-                    <span className="rounded border border-[#293B4D] bg-[#0D131F] px-1.5 py-0.5 font-mono text-xs text-[#ABC0D2]">
+                    <span className="text-xs font-semibold text-ink">{preset.title}</span>
+                    <span className="rounded border border-divider bg-surface px-1.5 py-0.5 font-mono text-xs text-secondary">
                       {preset.recommended_container_type}
                     </span>
                   </div>
-                  <div className="cc-num mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-[#92A8BC]">
+                  <div className="cc-num mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-muted">
                     <span>
                       {preset.origin_port} → {preset.destination_port}
                     </span>
@@ -1209,9 +1209,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
           </div>
         )}
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#293B4D] pt-3.5">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[#92A8BC]">
+            <span className="text-xs font-medium text-muted">
               {tx("Container:", "集装箱型：")}
             </span>
             {containerList.map((ctype) => {
@@ -1225,13 +1225,13 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   onClick={() => handleSwitchContainer(ctype)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                      : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D]"
+                      ? "border-accent bg-raised text-ink"
+                      : "border-divider bg-field text-secondary hover:border-control-line"
                   }`}
                 >
                   <span className="font-mono font-semibold">{ctype}</span>
                   {spec && (
-                    <span className="cc-num ml-1.5 font-mono text-xs font-normal text-[#92A8BC]">
+                    <span className="cc-num ml-1.5 font-mono text-xs font-normal text-muted">
                       {spec.nominal_cbm}m³ / {(spec.max_payload_kg / 1000).toFixed(1)}t
                     </span>
                   )}
@@ -1242,7 +1242,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[#92A8BC]">
+              <span className="text-xs font-medium text-muted">
                 {tx("Strategy:", "装载策略：")}
               </span>
               {(
@@ -1259,8 +1259,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   onClick={() => handleSwitchStrategy(opt.id)}
                   className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     strategy === opt.id
-                      ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                      : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D]"
+                      ? "border-accent bg-raised text-ink"
+                      : "border-divider bg-field text-secondary hover:border-control-line"
                   }`}
                 >
                   {opt.label}
@@ -1268,7 +1268,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               ))}
             </div>
 
-            <label className="flex items-center gap-1.5 text-xs text-[#ABC0D2]">
+            <label className="flex items-center gap-1.5 text-xs text-secondary">
               <span>{tx("Gap (cm)", "间隙 (cm)")}</span>
               <input
                 type="number"
@@ -1291,15 +1291,15 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
       {apiError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FF929C] bg-[#2B1720] p-4 text-xs text-[#ECF2F8]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-ink"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF929C]" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
             <div>
-              <div className="font-semibold text-[#FF929C]">
+              <div className="font-semibold text-danger">
                 {tx("LCL Consolidation API Unavailable or Request Rejected", "LCL 排箱接口不可用或请求被拒绝")}
               </div>
-              <div className="mt-0.5 font-mono text-xs text-[#ABC0D2]">{apiError}</div>
+              <div className="mt-0.5 font-mono text-xs text-secondary">{apiError}</div>
             </div>
           </div>
           <button type="button" onClick={() => void loadPresets()} className="cc-btn-secondary">
@@ -1406,8 +1406,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     ]}
                   />
 
-                  <div className="flex items-center gap-1 rounded-lg border border-[#293B4D] bg-[#111927] p-0.5 max-sm:w-full">
-                    <Eye className="ml-1.5 h-3.5 w-3.5 text-[#92A8BC]" aria-hidden="true" />
+                  <div className="flex items-center gap-1 rounded-lg border border-divider bg-field p-0.5 max-sm:w-full">
+                    <Eye className="ml-1.5 h-3.5 w-3.5 text-muted" aria-hidden="true" />
                     {(
                       [
                         { id: "all", label: tx("All", "全部", "全部") },
@@ -1422,8 +1422,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         onClick={() => setLayerFilter(lf.id)}
                         className={`rounded-md px-2 py-1 text-xs font-medium transition-colors max-sm:min-h-9 max-sm:flex-1 ${
                           layerFilter === lf.id
-                            ? "bg-[#172235] text-[#ECF2F8]"
-                            : "text-[#92A8BC] hover:text-[#ECF2F8]"
+                            ? "bg-raised text-ink"
+                            : "text-muted hover:text-ink"
                         }`}
                       >
                         {lf.label}
@@ -1435,16 +1435,16 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             >
               {/* Outside-Edge SKU Legend (never occludes cargo) */}
               {skuLegend.length > 0 && (
-                <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#ABC0D2]">
+                <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-secondary">
                   {skuLegend.map((sku) => (
                     <span key={sku.item_id} className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-2.5 w-2.5 rounded-sm border border-[#070C16]"
+                        className="h-2.5 w-2.5 rounded-sm border border-plot"
                         style={{ backgroundColor: sku.cadColor }}
                         aria-hidden="true"
                       />
-                      <span className="font-mono text-[#ECF2F8]">{sku.item_id}</span>
-                      <span className="text-[#92A8BC]">×{sku.count}</span>
+                      <span className="font-mono text-ink">{sku.item_id}</span>
+                      <span className="text-muted">×{sku.count}</span>
                     </span>
                   ))}
                 </div>
@@ -1481,9 +1481,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
 
             {/* Topological Loading Sequence Strip */}
             {plan.loading_steps.length > 0 && (
-              <div className="mt-4 border-t border-[#293B4D] pt-3">
+              <div className="mt-4 border-t border-divider pt-3">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-[#ABC0D2]">
+                  <span className="font-medium text-secondary">
                     {tx(
                       `Topological Loading Sequence (${plan.loading_steps.length} steps, ${plan.summary.support_violation_count} gravity violations)`,
                       `拓扑装载步序（${plan.loading_steps.length} 步，${plan.summary.support_violation_count} 处重力违规）`
@@ -1493,7 +1493,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     <button
                       type="button"
                       onClick={() => setActiveStep(null)}
-                      className="text-xs font-medium text-[#38BDF8] underline"
+                      className="text-xs font-medium text-accent underline"
                     >
                       {tx("Show all steps", "显示全部步序")}
                     </button>
@@ -1511,8 +1511,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         onClick={() => setActiveStep(isAct ? null : step.step_number)}
                         className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
                           isAct
-                            ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
-                            : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D]"
+                            ? "border-accent bg-raised text-ink"
+                            : "border-divider bg-field text-secondary hover:border-control-line"
                         }`}
                       >
                         <span
@@ -1520,11 +1520,11 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           style={{ backgroundColor: cadColor }}
                           aria-hidden="true"
                         />
-                        <span className="font-mono font-semibold text-[#ECF2F8]">
+                        <span className="font-mono font-semibold text-ink">
                           #{step.step_number}
                         </span>
                         <span className="font-mono">{step.item_id}</span>
-                        <span className="cc-num text-[#92A8BC]">
+                        <span className="cc-num text-muted">
                           ×{step.count} ({step.zone_x}/{step.layer})
                         </span>
                       </button>
@@ -1543,7 +1543,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             >
               <div className="space-y-3">
                 <div>
-                  <label htmlFor={boxPickerId} className="mb-1.5 block text-xs font-medium text-[#ABC0D2]">
+                  <label htmlFor={boxPickerId} className="mb-1.5 block text-xs font-medium text-secondary">
                     {tx("Select Placed Box", "选择已装载箱号")}
                   </label>
                   <div className="flex flex-col gap-2 sm:flex-row">
@@ -1579,43 +1579,43 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                 </div>
 
                 {selectedBox ? (
-                  <div className="cc-num space-y-2 rounded-lg border border-[#38BDF8] bg-[#111927] p-3 text-xs">
+                  <div className="cc-num space-y-2 rounded-lg border border-accent bg-field p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-semibold text-[#ECF2F8]">
+                      <span className="font-mono font-semibold text-ink">
                         {selectedBox.box_id}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[#92A8BC]">
+                      <span className="inline-flex items-center gap-1.5 text-muted">
                         <span
                           title={`Original SKU swatch: ${selectedBox.color}`}
-                          className="h-2.5 w-2.5 rounded-sm border border-[#68869D]"
+                          className="h-2.5 w-2.5 rounded-sm border border-control-line"
                           style={{ backgroundColor: selectedBox.color }}
                         />
                         {tx(`Step #${selectedBox.step_number}`, `第 ${selectedBox.step_number} 步`, `第 ${selectedBox.step_number} 步`)}
                       </span>
                     </div>
-                    <div className="font-medium text-[#ABC0D2]">{selectedBox.name}</div>
-                    <dl className="grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-[#293B4D] pt-2">
+                    <div className="font-medium text-secondary">{selectedBox.name}</div>
+                    <dl className="grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-divider pt-2">
                       <div>
-                        <dt className="text-[#92A8BC]">{tx("Coords (cm)", "坐标 (cm)", "座標 (cm)")}</dt>
-                        <dd className="font-mono text-[#ECF2F8]">
+                        <dt className="text-muted">{tx("Coords (cm)", "坐标 (cm)", "座標 (cm)")}</dt>
+                        <dd className="font-mono text-ink">
                           ({selectedBox.x}, {selectedBox.y}, {selectedBox.z})
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#92A8BC]">{tx("Size (cm)", "尺寸 (cm)", "尺寸 (cm)")}</dt>
-                        <dd className="font-mono text-[#ECF2F8]">
+                        <dt className="text-muted">{tx("Size (cm)", "尺寸 (cm)", "尺寸 (cm)")}</dt>
+                        <dd className="font-mono text-ink">
                           {selectedBox.l}×{selectedBox.w}×{selectedBox.h}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#92A8BC]">{tx("Weight / Layer", "重量 / 层级", "重量 / 層級")}</dt>
-                        <dd className="font-mono text-[#ECF2F8]">
+                        <dt className="text-muted">{tx("Weight / Layer", "重量 / 层级", "重量 / 層級")}</dt>
+                        <dd className="font-mono text-ink">
                           {selectedBox.weight_kg} kg · L{selectedBox.stack_layer}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#92A8BC]">{tx("Flags", "约束属性", "約束屬性")}</dt>
-                        <dd className="text-[#ABC0D2]">
+                        <dt className="text-muted">{tx("Flags", "约束属性", "約束屬性")}</dt>
+                        <dd className="text-secondary">
                           {selectedBox.rotated
                             ? tx("Rot 90°", "旋转 90°", "旋轉 90°")
                             : tx("0°", "不旋转", "不旋轉")}
@@ -1623,8 +1623,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         </dd>
                       </div>
                       <div className="col-span-2">
-                        <dt className="text-[#92A8BC]">{tx("Supported By", "支撑箱体", "支撐箱體")}</dt>
-                        <dd className="mt-0.5 break-all font-mono text-[#ABC0D2]">
+                        <dt className="text-muted">{tx("Supported By", "支撑箱体", "支撐箱體")}</dt>
+                        <dd className="mt-0.5 break-all font-mono text-secondary">
                           {selectedBox.supported_by.length > 0
                             ? selectedBox.supported_by.join(", ")
                             : tx("Container floor", "箱底地板", "貨櫃地板")}
@@ -1633,7 +1633,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </dl>
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3 text-xs leading-5 text-[#92A8BC]">
+                  <div className="rounded-lg border border-divider bg-field p-3 text-xs leading-5 text-muted">
                     {tx(
                       "Click a box on the blueprint or choose one above to inspect its exact 3D coordinates, support chain, and weight.",
                       "在左侧蓝图点击任意货箱或从上方列表选择箱号，即可查看三维坐标、堆码支撑与重量明细。"
@@ -1650,8 +1650,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                 <span
                   className={`rounded border px-2 py-0.5 text-xs font-medium ${
                     plan.weight_balance.is_balanced
-                      ? "border-[#6CD5B1] bg-[#102621] text-[#6CD5B1]"
-                      : "border-[#F3BA69] bg-[#261E14] text-[#F3BA69]"
+                      ? "border-success bg-success-bg text-success"
+                      : "border-warning bg-warning-bg text-warning"
                   }`}
                 >
                   {plan.weight_balance.is_balanced
@@ -1661,17 +1661,17 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               }
             >
               <div className="cc-num space-y-3 text-xs">
-                <div className="rounded-lg border border-[#293B4D] bg-[#111927] px-3 py-2 font-mono text-[#ECF2F8]">
+                <div className="rounded-lg border border-divider bg-field px-3 py-2 font-mono text-ink">
                   CoG X:{plan.weight_balance.cog_x_cm} · Y:{plan.weight_balance.cog_y_cm} · Z:
                   {plan.weight_balance.cog_z_cm} cm
-                  <div className="mt-0.5 text-[#92A8BC]">
+                  <div className="mt-0.5 text-muted">
                     ΔX {plan.weight_balance.cog_x_dev_pct}% (±22%) · ΔY{" "}
                     {plan.weight_balance.cog_y_dev_pct}% (±14%)
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-1 flex justify-between text-[#ABC0D2]">
+                  <div className="mb-1 flex justify-between text-secondary">
                     <span>
                       {tx("Front", "前半")} {plan.weight_balance.front_share_pct.toFixed(1)}%
                     </span>
@@ -1680,17 +1680,17 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       {(100 - plan.weight_balance.front_share_pct).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="flex h-2 overflow-hidden rounded-full bg-[#172235]">
+                  <div className="flex h-2 overflow-hidden rounded-full bg-raised">
                     <div
-                      className="bg-[#38BDF8]"
+                      className="bg-accent"
                       style={{ width: `${plan.weight_balance.front_share_pct}%` }}
                     />
-                    <div className="flex-1 bg-[#68869D]" />
+                    <div className="flex-1 bg-control-line" />
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-1 flex justify-between text-[#ABC0D2]">
+                  <div className="mb-1 flex justify-between text-secondary">
                     <span>
                       {tx("Left", "左侧")} {plan.weight_balance.left_share_pct.toFixed(1)}%
                     </span>
@@ -1699,7 +1699,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       {(100 - plan.weight_balance.left_share_pct).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="flex h-2 overflow-hidden rounded-full bg-[#172235]">
+                  <div className="flex h-2 overflow-hidden rounded-full bg-raised">
                     <div
                       className="bg-[#68A8A7]"
                       style={{ width: `${plan.weight_balance.left_share_pct}%` }}
@@ -1711,8 +1711,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                 {/* Warnings / Unplaced */}
                 <div className="space-y-2 pt-1">
                   {plan.weight_balance.warnings.length === 0 && !plan.summary.has_unplaced ? (
-                    <div className="flex items-start gap-2 rounded-lg border border-[#6CD5B1] bg-[#102621] p-2.5 text-xs text-[#ECF2F8]">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#6CD5B1]" aria-hidden="true" />
+                    <div className="flex items-start gap-2 rounded-lg border border-success bg-success-bg p-2.5 text-xs text-ink">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                       <span>
                         {tx(
                           "All cargo placed with balanced CoG and zero stacking/ingress violations.",
@@ -1725,18 +1725,18 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       {plan.weight_balance.warnings.map((warn, i) => (
                         <div
                           key={i}
-                          className="flex items-start gap-2 rounded-lg border border-[#F3BA69] bg-[#261E14] p-2.5 text-xs text-[#ECF2F8]"
+                          className="flex items-start gap-2 rounded-lg border border-warning bg-warning-bg p-2.5 text-xs text-ink"
                         >
-                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F3BA69]" aria-hidden="true" />
+                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                           <span>{warn}</span>
                         </div>
                       ))}
                       {plan.unplaced_items.map((item) => (
                         <div
                           key={`${item.item_id}-${item.reason_code}`}
-                          className="flex items-start gap-2 rounded-lg border border-[#FF929C] bg-[#2B1720] p-2.5 text-xs text-[#ECF2F8]"
+                          className="flex items-start gap-2 rounded-lg border border-danger bg-danger-bg p-2.5 text-xs text-ink"
                         >
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF929C]" aria-hidden="true" />
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
                           <div>
                             <span className="font-mono font-semibold">{item.item_id}</span> (
                             {item.quantity} {item.package_type}): {item.reason}
@@ -1766,20 +1766,20 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             {plan.dunnage_recommendations.map((rec, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-[#293B4D] bg-[#111927] p-3 text-xs"
+                className="rounded-lg border border-divider bg-field p-3 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-[#ECF2F8]">
+                  <span className="font-mono font-semibold text-ink">
                     {rec.zone.replace(/_/g, " ").toUpperCase()}
                   </span>
-                  <span className="rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 font-mono text-xs text-[#F3BA69]">
+                  <span className="rounded border border-warning bg-warning-bg px-2 py-0.5 font-mono text-xs text-warning">
                     {rec.recommended_material.replace(/_/g, " ")}
                   </span>
                 </div>
-                <div className="cc-num mt-1 font-mono text-xs text-[#92A8BC]">
+                <div className="cc-num mt-1 font-mono text-xs text-muted">
                   Void: {rec.dimensions_cm.l} × {rec.dimensions_cm.w} × {rec.dimensions_cm.h} cm
                 </div>
-                <p className="mt-1.5 leading-5 text-[#ABC0D2]">{rec.ctu_guidance}</p>
+                <p className="mt-1.5 leading-5 text-secondary">{rec.ctu_guidance}</p>
               </div>
             ))}
           </div>
@@ -1797,7 +1797,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               {(["20GP", "40GP", "40HQ"] as const).map((ct) => (
                 <span
                   key={ct}
-                  className="rounded border border-[#293B4D] bg-[#111927] px-2.5 py-1 text-[#ABC0D2]"
+                  className="rounded border border-divider bg-field px-2.5 py-1 text-secondary"
                 >
                   {ct} {tx("Breakeven", "平衡点")}:{" "}
                   {comparison.breakeven_wm_thresholds[ct].toFixed(1)} W/M
@@ -1806,20 +1806,20 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             </div>
           }
         >
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#6CD5B1] bg-[#102621] p-3.5 text-xs">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success bg-success-bg p-3.5 text-xs">
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#6CD5B1]" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
               <div>
-                <div className="font-semibold text-[#ECF2F8]">
-                  <DollarSign className="mr-0.5 inline h-3.5 w-3.5 text-[#6CD5B1]" aria-hidden="true" />
+                <div className="font-semibold text-ink">
+                  <DollarSign className="mr-0.5 inline h-3.5 w-3.5 text-success" aria-hidden="true" />
                   {tx("Recommended Mode: ", "推荐模式：")}
                   {comparison.recommendation.mode} (
                   {formatMoney(comparison.recommendation.estimated_total_usd)})
                 </div>
-                <div className="mt-0.5 text-[#ABC0D2]">{comparison.recommendation.rationale}</div>
+                <div className="mt-0.5 text-secondary">{comparison.recommendation.rationale}</div>
               </div>
             </div>
-            <div className="cc-num font-mono text-xs text-[#ECF2F8]">
+            <div className="cc-num font-mono text-xs text-ink">
               {tx("Chargeable: ", "计费吨：")}
               {comparison.shipment_totals.chargeable_wm.toFixed(2)} W/M (
               {comparison.shipment_totals.chargeable_basis === "weight_ton"
@@ -1864,33 +1864,33 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B4D]">
+              <tbody className="divide-y divide-divider">
                 <tr>
-                  <th scope="row" className="px-3 py-2.5 text-left font-semibold text-[#ECF2F8]">
+                  <th scope="row" className="px-3 py-2.5 text-left font-semibold text-ink">
                     {tx("LCL Consolidation (CFS)", "LCL 拼箱 (CFS)")}
                     {comparison.recommendation.mode === "LCL" && (
-                      <span className="ml-2 rounded border border-[#6CD5B1] bg-[#102621] px-1.5 py-0.5 text-xs text-[#6CD5B1]">
+                      <span className="ml-2 rounded border border-success bg-success-bg px-1.5 py-0.5 text-xs text-success">
                         {tx("BEST", "推荐", "推薦")}
                       </span>
                     )}
                   </th>
-                  <td data-label={tx("3D Physical Fit", "3D 物理适配")} className="px-3 py-2.5 font-mono text-[#ABC0D2]">
+                  <td data-label={tx("3D Physical Fit", "3D 物理适配")} className="px-3 py-2.5 font-mono text-secondary">
                     {comparison.shipment_totals.total_units} pcs ·{" "}
                     {comparison.lcl_estimate.chargeable_wm.toFixed(2)} W/M
                   </td>
-                  <td data-label={tx("Vol / Wt Util", "容积 / 载重")} className="px-3 py-2.5 text-right text-[#92A8BC]">
+                  <td data-label={tx("Vol / Wt Util", "容积 / 载重")} className="px-3 py-2.5 text-right text-muted">
                     {tx("Shared box", "拼箱共享")}
                   </td>
-                  <td data-label={tx("Est. Total (USD)", "预估总价 (USD)")} className="px-3 py-2.5 text-right font-mono font-semibold text-[#ECF2F8]">
+                  <td data-label={tx("Est. Total (USD)", "预估总价 (USD)")} className="px-3 py-2.5 text-right font-mono font-semibold text-ink">
                     {formatMoney(comparison.lcl_estimate.estimated_total_usd)}
                   </td>
-                  <td data-label="USD / CBM" className="px-3 py-2.5 text-right font-mono text-[#ABC0D2]">
+                  <td data-label="USD / CBM" className="px-3 py-2.5 text-right font-mono text-secondary">
                     {formatMoney(comparison.lcl_estimate.cost_per_cbm_usd)}
                   </td>
-                  <td data-label={tx("Savings vs LCL", "较 LCL 节省")} className="px-3 py-2.5 text-right text-[#92A8BC]">
+                  <td data-label={tx("Savings vs LCL", "较 LCL 节省")} className="px-3 py-2.5 text-right text-muted">
                     {tx("Baseline", "基线")}
                   </td>
-                  <td data-label={tx("Action", "操作")} className="px-3 py-2.5 text-right text-xs text-[#92A8BC]">
+                  <td data-label={tx("Action", "操作")} className="px-3 py-2.5 text-right text-xs text-muted">
                     {tx("Reference", "参照")}
                   </td>
                 </tr>
@@ -1903,54 +1903,54 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   return (
                     <tr
                       key={opt.container_type}
-                      className={opt.container_type === containerType ? "bg-[#172235]" : ""}
+                      className={opt.container_type === containerType ? "bg-raised" : ""}
                     >
-                      <th scope="row" className="px-3 py-2.5 text-left font-semibold text-[#ECF2F8]">
+                      <th scope="row" className="px-3 py-2.5 text-left font-semibold text-ink">
                         <span className="font-mono">{opt.container_type}</span>{" "}
-                        <span className="font-normal text-[#92A8BC]">
+                        <span className="font-normal text-muted">
                           ({opt.containers_needed ? `${opt.containers_needed}×` : tx("Infeasible", "不可行")})
                         </span>
                         {isRec && (
-                          <span className="ml-2 rounded border border-[#6CD5B1] bg-[#102621] px-1.5 py-0.5 text-xs text-[#6CD5B1]">
+                          <span className="ml-2 rounded border border-success bg-success-bg px-1.5 py-0.5 text-xs text-success">
                             {tx("BEST", "推荐", "推薦")}
                           </span>
                         )}
                       </th>
                       <td data-label={tx("3D Physical Fit", "3D 物理适配")} className="px-3 py-2.5 text-xs">
                         {opt.fits_single_container ? (
-                          <span className="text-[#6CD5B1]">
+                          <span className="text-success">
                             100% ({opt.placed_units_single}/{opt.requested_units})
                           </span>
                         ) : !opt.feasible_for_cargo_dimensions ? (
-                          <span className="text-[#FF929C]">
+                          <span className="text-danger">
                             {tx("Door/Dim Exceeded", "超箱门尺寸")}
                           </span>
                         ) : (
-                          <span className="text-[#F3BA69]">
+                          <span className="text-warning">
                             {tx("Overflow", "溢出")} ({opt.placed_units_single}/
                             {opt.requested_units})
                           </span>
                         )}
                       </td>
-                      <td data-label={tx("Vol / Wt Util", "容积 / 载重")} className="px-3 py-2.5 text-right font-mono text-[#ABC0D2]">
+                      <td data-label={tx("Vol / Wt Util", "容积 / 载重")} className="px-3 py-2.5 text-right font-mono text-secondary">
                         {opt.volume_utilization_pct.toFixed(1)}% /{" "}
                         {opt.weight_utilization_pct.toFixed(1)}%
                       </td>
-                      <td data-label={tx("Est. Total (USD)", "预估总价 (USD)")} className="px-3 py-2.5 text-right font-mono font-semibold text-[#ECF2F8]">
+                      <td data-label={tx("Est. Total (USD)", "预估总价 (USD)")} className="px-3 py-2.5 text-right font-mono font-semibold text-ink">
                         {formatMoney(opt.estimated_total_usd)}
                       </td>
-                      <td data-label="USD / CBM" className="px-3 py-2.5 text-right font-mono text-[#ABC0D2]">
+                      <td data-label="USD / CBM" className="px-3 py-2.5 text-right font-mono text-secondary">
                         {formatMoney(opt.cost_per_cbm_usd)}
                       </td>
                       <td data-label={tx("Savings vs LCL", "较 LCL 节省")} className="px-3 py-2.5 text-right font-mono">
                         {opt.savings_vs_lcl_usd == null ? (
-                          <span className="text-[#92A8BC]">N/A</span>
+                          <span className="text-muted">N/A</span>
                         ) : opt.savings_vs_lcl_usd >= 0 ? (
-                          <span className="text-[#6CD5B1]">
+                          <span className="text-success">
                             +{formatMoney(opt.savings_vs_lcl_usd)}
                           </span>
                         ) : (
-                          <span className="text-[#FF929C]">
+                          <span className="text-danger">
                             -{formatMoney(Math.abs(opt.savings_vs_lcl_usd))}
                           </span>
                         )}
@@ -2003,7 +2003,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
         }
       >
         {loadingPresets ? (
-          <div className="py-8 text-center text-xs text-[#92A8BC]">
+          <div className="py-8 text-center text-xs text-muted">
             {tx("Loading synthetic consolidation presets…", "正在加载合成拼箱货单预设…")}
           </div>
         ) : (
@@ -2052,14 +2052,14 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B4D] text-xs">
+              <tbody className="divide-y divide-divider text-xs">
                 {items.map((item, idx) => (
                   <tr key={`${item.item_id}-${idx}`}>
                     <th scope="row" className="px-2.5 py-2 font-mono">
                       <div className="flex items-center gap-1.5">
                         <span
                           title={`CAD: ${cadColorMap[item.item_id] ?? ""} · Raw: ${item.color ?? "auto"}`}
-                          className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[#68869D]"
+                          className="h-2.5 w-2.5 shrink-0 rounded-sm border border-control-line"
                           style={{
                             backgroundColor:
                               cadColorMap[item.item_id] ??
@@ -2112,7 +2112,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           }
                           className="cc-control w-14 !min-h-[2rem] !px-1.5 text-center !text-xs"
                         />
-                        <span className="text-[#92A8BC]">×</span>
+                        <span className="text-muted">×</span>
                         <input
                           aria-label={`Width cm row ${idx + 1}`}
                           type="number"
@@ -2123,7 +2123,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           }
                           className="cc-control w-14 !min-h-[2rem] !px-1.5 text-center !text-xs"
                         />
-                        <span className="text-[#92A8BC]">×</span>
+                        <span className="text-muted">×</span>
                         <input
                           aria-label={`Height cm row ${idx + 1}`}
                           type="number"
@@ -2185,13 +2185,13 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       />
                     </td>
                     <td data-label={tx("Constraints", "约束")} className="px-2.5 py-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#ABC0D2]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
                         <label className="inline-flex items-center gap-1">
                           <input
                             type="checkbox"
                             checked={item.stackable}
                             onChange={(e) => updateItemField(idx, "stackable", e.target.checked)}
-                            className="accent-[#38BDF8]"
+                            className="accent-accent"
                           />
                           {tx("Stack", "堆码")}
                         </label>
@@ -2200,7 +2200,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                             type="checkbox"
                             checked={item.fragile}
                             onChange={(e) => updateItemField(idx, "fragile", e.target.checked)}
-                            className="accent-[#F3BA69]"
+                            className="accent-warning"
                           />
                           {tx("Fragile", "易碎")}
                         </label>
@@ -2211,7 +2211,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                             onChange={(e) =>
                               updateItemField(idx, "allow_rotation", e.target.checked)
                             }
-                            className="accent-[#38BDF8]"
+                            className="accent-accent"
                           />
                           {tx("Rot", "旋转")}
                         </label>
@@ -2247,7 +2247,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         type="button"
                         aria-label={`Delete SKU ${item.item_id}`}
                         onClick={() => handleDeleteRow(idx)}
-                        className="rounded-lg p-1.5 text-[#92A8BC] transition-colors hover:bg-[#2B1720] hover:text-[#FF929C]"
+                        className="rounded-lg p-1.5 text-muted transition-colors hover:bg-danger-bg hover:text-danger"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

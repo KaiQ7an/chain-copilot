@@ -34,6 +34,10 @@ export interface TranslationDict {
   navCopilotLabel: string;
   navCopilotDesc: string;
   languageLabel: string;
+  themeLabel: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
   backendApi: string;
   llmMode: string;
   ragEmbed: string;
@@ -171,6 +175,10 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     navCopilotLabel: "AI Copilot",
     navCopilotDesc: "Hybrid RAG SOP & Exception Assistant",
     languageLabel: "Language",
+    themeLabel: "Appearance",
+    themeSystem: "Auto",
+    themeLight: "Light",
+    themeDark: "Dark",
     backendApi: "Backend API",
     llmMode: "LLM Mode",
     ragEmbed: "RAG Embed",
@@ -320,6 +328,10 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     navCopilotLabel: "AI 异常决策助手",
     navCopilotDesc: "混合 RAG SOP 检索与确定性问答",
     languageLabel: "界面语言",
+    themeLabel: "界面外观",
+    themeSystem: "跟随系统",
+    themeLight: "浅色",
+    themeDark: "深色",
     backendApi: "后端接口",
     llmMode: "大模型模式",
     ragEmbed: "RAG 向量库",
@@ -468,6 +480,10 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     navCopilotLabel: "AI 異常決策助理",
     navCopilotDesc: "混合 RAG SOP 檢索與確定性問答",
     languageLabel: "介面語言",
+    themeLabel: "介面外觀",
+    themeSystem: "跟隨系統",
+    themeLight: "淺色",
+    themeDark: "深色",
     backendApi: "後端介面",
     llmMode: "LLM 模式",
     ragEmbed: "RAG 向量庫",
@@ -616,6 +632,10 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     navCopilotLabel: "AI 異常対応コパイロット",
     navCopilotDesc: "Hybrid RAG SOP 検索 & 多言語対話",
     languageLabel: "表示言語",
+    themeLabel: "外観",
+    themeSystem: "自動",
+    themeLight: "ライト",
+    themeDark: "ダーク",
     backendApi: "バックエンド API",
     llmMode: "LLM モード",
     ragEmbed: "RAG ベクトル",
@@ -764,6 +784,10 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     navCopilotLabel: "Copiloto AI",
     navCopilotDesc: "RAG Híbrido SOP y Asistente",
     languageLabel: "Idioma",
+    themeLabel: "Apariencia",
+    themeSystem: "Auto",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
     backendApi: "API Backend",
     llmMode: "Modo LLM",
     ragEmbed: "Vectores RAG",

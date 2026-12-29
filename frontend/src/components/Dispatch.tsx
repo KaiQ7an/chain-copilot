@@ -154,14 +154,14 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
       </form>
 
       {error && (
-        <p role="alert" className="mt-3 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]">
+        <p role="alert" className="mt-3 rounded-lg border border-danger bg-danger-bg p-3 text-xs text-ink">
           {error}
         </p>
       )}
 
       {result && (
         <div className="mt-4 space-y-4 text-xs">
-          <div className="cc-num rounded-lg border border-[#293B4D] bg-[#111927] px-3 py-2 font-mono text-[#ABC0D2]">
+          <div className="cc-num rounded-lg border border-divider bg-field px-3 py-2 font-mono text-secondary">
             {result.day} · {result.orders} {tx("orders", "单", "單")} ·{" "}
             {money(result.config.budget_cents)} · Same Day ×{" "}
             {result.config.tiers["Same Day"].slots} · 15% × Sales · 3 / market
@@ -188,12 +188,12 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+              <tbody className="divide-y divide-divider font-mono text-xs">
                 {keys.map((k, i) => {
                   const p = result[k];
                   const selected = k === key;
                   return (
-                    <tr key={k} className={selected ? "bg-[#172235]" : ""}>
+                    <tr key={k} className={selected ? "bg-raised" : ""}>
                       <th scope="row" className="px-3 py-2 text-left font-sans">
                         <button
                           type="button"
@@ -202,8 +202,8 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
                           onClick={() => setKey(k)}
                           className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                             selected
-                              ? "border-[#38BDF8] bg-[#111927] text-[#ECF2F8]"
-                              : "border-[#293B4D] bg-[#0D131F] text-[#ABC0D2] hover:border-[#68869D]"
+                              ? "border-accent bg-field text-ink"
+                              : "border-divider bg-surface text-secondary hover:border-control-line"
                           }`}
                         >
                           {labels[i]}
@@ -211,16 +211,16 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
                       </th>
                       <td
                         className={`px-3 py-2 text-left font-sans font-medium ${
-                          p.complete ? "text-[#6CD5B1]" : "text-[#F3BA69]"
+                          p.complete ? "text-success" : "text-warning"
                         }`}
                       >
                         {p.complete ? tx("Complete", "完成", "完成") : tx("Stopped", "中止", "中止")}
                       </td>
-                      <td className="px-3 py-2 text-right text-[#ABC0D2]">
+                      <td className="px-3 py-2 text-right text-secondary">
                         {money(p.committed_cents)}
                       </td>
-                      <td className="px-3 py-2 text-right text-[#ABC0D2]">{pct(p.mean_risk)}</td>
-                      <td className="px-3 py-2 text-right font-semibold text-[#ECF2F8]">
+                      <td className="px-3 py-2 text-right text-secondary">{pct(p.mean_risk)}</td>
+                      <td className="px-3 py-2 text-right font-semibold text-ink">
                         {money(p.loss_cents)}
                       </td>
                     </tr>
@@ -234,47 +234,47 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
             {result[key].waves.map((w) => (
               <div
                 key={w.end}
-                className="cc-num space-y-1.5 rounded-lg border border-[#293B4D] bg-[#111927] p-3.5 text-xs"
+                className="cc-num space-y-1.5 rounded-lg border border-divider bg-field p-3.5 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <b className="font-mono text-[#ECF2F8]">
+                  <b className="font-mono text-ink">
                     {key === "oracle" ? "24h" : `${String(w.end).padStart(2, "0")}:59`} ·{" "}
                     {w.orders} {tx("orders", "单", "單")}
                   </b>
                   <span
                     className={`rounded border px-1.5 py-0.5 font-mono text-xs ${
                       w.status === "OPTIMAL"
-                        ? "border-[#6CD5B1] bg-[#102621] text-[#6CD5B1]"
-                        : "border-[#FF929C] bg-[#2B1720] text-[#FF929C]"
+                        ? "border-success bg-success-bg text-success"
+                        : "border-danger bg-danger-bg text-danger"
                     }`}
                   >
                     {w.status}
                   </span>
                 </div>
-                <div className="font-mono text-[#ABC0D2]">
+                <div className="font-mono text-secondary">
                   {money(w.budget_before)} → {money(w.budget_after)}
                 </div>
-                <div className="font-mono text-[#92A8BC]">
+                <div className="font-mono text-muted">
                   Same Day {w.slots_before["Same Day"]} → {w.slots_after?.["Same Day"] ?? "—"} ·{" "}
                   {tx("Held", "预留", "預留")} {w.reserved}
                 </div>
                 {w.reason?.map((r) => (
-                  <p className="text-[#F3BA69]" key={r}>
+                  <p className="text-warning" key={r}>
                     {r}
                   </p>
                 ))}
                 {w.decisions.length > 0 && (
-                  <details className="cc-details border-t border-[#293B4D] pt-2">
-                    <summary className="font-medium text-[#38BDF8]">
+                  <details className="cc-details border-t border-divider pt-2">
+                    <summary className="font-medium text-accent">
                       {tx("Inspect bookings", "逐单核对", "逐單核對")} ({w.decisions.length})
                     </summary>
                     <div className="mt-2 max-h-60 space-y-1.5 overflow-auto">
                       {w.decisions.map((a) => (
                         <p
-                          className="rounded border border-[#293B4D] bg-[#0D131F] p-2 font-mono text-xs text-[#ABC0D2]"
+                          className="rounded border border-divider bg-surface p-2 font-mono text-xs text-secondary"
                           key={a.id}
                         >
-                          <span className="font-semibold text-[#ECF2F8]">{a.id}</span> · SLA{" "}
+                          <span className="font-semibold text-ink">{a.id}</span> · SLA{" "}
                           {a.promise_days}d · {money(a.fee)}
                           <br />
                           {a.original} → {a.selected}
