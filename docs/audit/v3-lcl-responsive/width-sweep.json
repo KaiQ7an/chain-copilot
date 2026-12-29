@@ -1,0 +1,3712 @@
+{
+  "metrics": [
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 360,
+      "enabled": 95,
+      "main": [
+        360,
+        360
+      ],
+      "chart": [
+        294,
+        722
+      ],
+      "columns": [
+        328
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 375,
+      "enabled": 95,
+      "main": [
+        375,
+        375
+      ],
+      "chart": [
+        309,
+        722
+      ],
+      "columns": [
+        343
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 412,
+      "enabled": 95,
+      "main": [
+        412,
+        412
+      ],
+      "chart": [
+        346,
+        722
+      ],
+      "columns": [
+        380
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 480,
+      "enabled": 95,
+      "main": [
+        480,
+        480
+      ],
+      "chart": [
+        414,
+        722
+      ],
+      "columns": [
+        448
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 500,
+      "enabled": 95,
+      "main": [
+        500,
+        500
+      ],
+      "chart": [
+        434,
+        722
+      ],
+      "columns": [
+        468
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 560,
+      "enabled": 95,
+      "main": [
+        560,
+        560
+      ],
+      "chart": [
+        494,
+        722
+      ],
+      "columns": [
+        528
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 620,
+      "enabled": 95,
+      "main": [
+        620,
+        620
+      ],
+      "chart": [
+        554,
+        722
+      ],
+      "columns": [
+        588
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 639,
+      "enabled": 95,
+      "main": [
+        639,
+        639
+      ],
+      "chart": [
+        573,
+        722
+      ],
+      "columns": [
+        607
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 667,
+      "enabled": 95,
+      "main": [
+        667,
+        667
+      ],
+      "chart": [
+        593,
+        722
+      ],
+      "columns": [
+        635
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 678,
+      "enabled": 95,
+      "main": [
+        678,
+        678
+      ],
+      "chart": [
+        604,
+        722
+      ],
+      "columns": [
+        646
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 679,
+      "enabled": 95,
+      "main": [
+        679,
+        679
+      ],
+      "chart": [
+        605,
+        722
+      ],
+      "columns": [
+        647
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 740,
+      "enabled": 95,
+      "main": [
+        740,
+        740
+      ],
+      "chart": [
+        666,
+        722
+      ],
+      "columns": [
+        708
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 767,
+      "enabled": 95,
+      "main": [
+        767,
+        767
+      ],
+      "chart": [
+        693,
+        722
+      ],
+      "columns": [
+        735
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 820,
+      "enabled": 95,
+      "main": [
+        820,
+        820
+      ],
+      "chart": [
+        738,
+        738
+      ],
+      "columns": [
+        780
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 960,
+      "enabled": 95,
+      "main": [
+        960,
+        960
+      ],
+      "chart": [
+        878,
+        878
+      ],
+      "columns": [
+        920
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 991,
+      "enabled": 95,
+      "main": [
+        991,
+        991
+      ],
+      "chart": [
+        909,
+        909
+      ],
+      "columns": [
+        951
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1023,
+      "enabled": 95,
+      "main": [
+        1023,
+        1023
+      ],
+      "chart": [
+        654,
+        722
+      ],
+      "columns": [
+        696.234,
+        270.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1030,
+      "enabled": 95,
+      "main": [
+        814,
+        814
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1180,
+      "enabled": 95,
+      "main": [
+        964,
+        964
+      ],
+      "chart": [
+        866,
+        866
+      ],
+      "columns": [
+        908
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1200,
+      "enabled": 95,
+      "main": [
+        984,
+        984
+      ],
+      "chart": [
+        886,
+        886
+      ],
+      "columns": [
+        928
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1231,
+      "enabled": 95,
+      "main": [
+        1015,
+        1015
+      ],
+      "chart": [
+        917,
+        917
+      ],
+      "columns": [
+        959
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1280,
+      "enabled": 95,
+      "main": [
+        1064,
+        1064
+      ],
+      "chart": [
+        672,
+        722
+      ],
+      "columns": [
+        714.234,
+        277.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1290,
+      "enabled": 95,
+      "main": [
+        1074,
+        1074
+      ],
+      "chart": [
+        679,
+        722
+      ],
+      "columns": [
+        721.438,
+        280.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1337,
+      "enabled": 95,
+      "main": [
+        1121,
+        1121
+      ],
+      "chart": [
+        713,
+        722
+      ],
+      "columns": [
+        755.266,
+        293.719
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1339,
+      "enabled": 95,
+      "main": [
+        1123,
+        1123
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        756.719,
+        294.281
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1341,
+      "enabled": 95,
+      "main": [
+        1125,
+        1125
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758.156,
+        294.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1405,
+      "enabled": 95,
+      "main": [
+        1189,
+        1189
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        804.234,
+        312.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1515,
+      "enabled": 95,
+      "main": [
+        1299,
+        1299
+      ],
+      "chart": [
+        841,
+        841
+      ],
+      "columns": [
+        883.438,
+        343.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1516,
+      "enabled": 95,
+      "main": [
+        1300,
+        1300
+      ],
+      "chart": [
+        842,
+        842
+      ],
+      "columns": [
+        884.156,
+        343.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1536,
+      "enabled": 95,
+      "main": [
+        1320,
+        1320
+      ],
+      "chart": [
+        857,
+        857
+      ],
+      "columns": [
+        898.547,
+        349.438
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 1,
+      "w": 1920,
+      "enabled": 95,
+      "main": [
+        1704,
+        1704
+      ],
+      "chart": [
+        1133,
+        1133
+      ],
+      "columns": [
+        1175.03,
+        456.969
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 2,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 320,
+      "enabled": 91,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 390,
+      "enabled": 91,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 640,
+      "enabled": 91,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 680,
+      "enabled": 91,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 768,
+      "enabled": 91,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1024,
+      "enabled": 91,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1232,
+      "enabled": 91,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1340,
+      "enabled": 91,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1366,
+      "enabled": 91,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1403,
+      "enabled": 91,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1404,
+      "enabled": 91,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "en",
+      "preset": 3,
+      "w": 1440,
+      "enabled": 91,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 360,
+      "enabled": 95,
+      "main": [
+        360,
+        360
+      ],
+      "chart": [
+        294,
+        722
+      ],
+      "columns": [
+        328
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 375,
+      "enabled": 95,
+      "main": [
+        375,
+        375
+      ],
+      "chart": [
+        309,
+        722
+      ],
+      "columns": [
+        343
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 412,
+      "enabled": 95,
+      "main": [
+        412,
+        412
+      ],
+      "chart": [
+        346,
+        722
+      ],
+      "columns": [
+        380
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 480,
+      "enabled": 95,
+      "main": [
+        480,
+        480
+      ],
+      "chart": [
+        414,
+        722
+      ],
+      "columns": [
+        448
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 500,
+      "enabled": 95,
+      "main": [
+        500,
+        500
+      ],
+      "chart": [
+        434,
+        722
+      ],
+      "columns": [
+        468
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 560,
+      "enabled": 95,
+      "main": [
+        560,
+        560
+      ],
+      "chart": [
+        494,
+        722
+      ],
+      "columns": [
+        528
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 620,
+      "enabled": 95,
+      "main": [
+        620,
+        620
+      ],
+      "chart": [
+        554,
+        722
+      ],
+      "columns": [
+        588
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 639,
+      "enabled": 95,
+      "main": [
+        639,
+        639
+      ],
+      "chart": [
+        573,
+        722
+      ],
+      "columns": [
+        607
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 667,
+      "enabled": 95,
+      "main": [
+        667,
+        667
+      ],
+      "chart": [
+        593,
+        722
+      ],
+      "columns": [
+        635
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 678,
+      "enabled": 95,
+      "main": [
+        678,
+        678
+      ],
+      "chart": [
+        604,
+        722
+      ],
+      "columns": [
+        646
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 679,
+      "enabled": 95,
+      "main": [
+        679,
+        679
+      ],
+      "chart": [
+        605,
+        722
+      ],
+      "columns": [
+        647
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 740,
+      "enabled": 95,
+      "main": [
+        740,
+        740
+      ],
+      "chart": [
+        666,
+        722
+      ],
+      "columns": [
+        708
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 767,
+      "enabled": 95,
+      "main": [
+        767,
+        767
+      ],
+      "chart": [
+        693,
+        722
+      ],
+      "columns": [
+        735
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 820,
+      "enabled": 95,
+      "main": [
+        820,
+        820
+      ],
+      "chart": [
+        738,
+        738
+      ],
+      "columns": [
+        780
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 960,
+      "enabled": 95,
+      "main": [
+        960,
+        960
+      ],
+      "chart": [
+        878,
+        878
+      ],
+      "columns": [
+        920
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 991,
+      "enabled": 95,
+      "main": [
+        991,
+        991
+      ],
+      "chart": [
+        909,
+        909
+      ],
+      "columns": [
+        951
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1023,
+      "enabled": 95,
+      "main": [
+        1023,
+        1023
+      ],
+      "chart": [
+        654,
+        722
+      ],
+      "columns": [
+        696.234,
+        270.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1030,
+      "enabled": 95,
+      "main": [
+        814,
+        814
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1180,
+      "enabled": 95,
+      "main": [
+        964,
+        964
+      ],
+      "chart": [
+        866,
+        866
+      ],
+      "columns": [
+        908
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1200,
+      "enabled": 95,
+      "main": [
+        984,
+        984
+      ],
+      "chart": [
+        886,
+        886
+      ],
+      "columns": [
+        928
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1231,
+      "enabled": 95,
+      "main": [
+        1015,
+        1015
+      ],
+      "chart": [
+        917,
+        917
+      ],
+      "columns": [
+        959
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1280,
+      "enabled": 95,
+      "main": [
+        1064,
+        1064
+      ],
+      "chart": [
+        672,
+        722
+      ],
+      "columns": [
+        714.234,
+        277.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1290,
+      "enabled": 95,
+      "main": [
+        1074,
+        1074
+      ],
+      "chart": [
+        679,
+        722
+      ],
+      "columns": [
+        721.438,
+        280.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1337,
+      "enabled": 95,
+      "main": [
+        1121,
+        1121
+      ],
+      "chart": [
+        713,
+        722
+      ],
+      "columns": [
+        755.266,
+        293.719
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1339,
+      "enabled": 95,
+      "main": [
+        1123,
+        1123
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        756.719,
+        294.281
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1341,
+      "enabled": 95,
+      "main": [
+        1125,
+        1125
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758.156,
+        294.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1405,
+      "enabled": 95,
+      "main": [
+        1189,
+        1189
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        804.234,
+        312.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1515,
+      "enabled": 95,
+      "main": [
+        1299,
+        1299
+      ],
+      "chart": [
+        841,
+        841
+      ],
+      "columns": [
+        883.438,
+        343.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1516,
+      "enabled": 95,
+      "main": [
+        1300,
+        1300
+      ],
+      "chart": [
+        842,
+        842
+      ],
+      "columns": [
+        884.156,
+        343.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1536,
+      "enabled": 95,
+      "main": [
+        1320,
+        1320
+      ],
+      "chart": [
+        857,
+        857
+      ],
+      "columns": [
+        898.547,
+        349.438
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 1,
+      "w": 1920,
+      "enabled": 95,
+      "main": [
+        1704,
+        1704
+      ],
+      "chart": [
+        1133,
+        1133
+      ],
+      "columns": [
+        1175.03,
+        456.969
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 2,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 320,
+      "enabled": 91,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 390,
+      "enabled": 91,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 640,
+      "enabled": 91,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 680,
+      "enabled": 91,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 768,
+      "enabled": 91,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1024,
+      "enabled": 91,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1232,
+      "enabled": 91,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1340,
+      "enabled": 91,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1366,
+      "enabled": 91,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1403,
+      "enabled": 91,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1404,
+      "enabled": 91,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-CN",
+      "preset": 3,
+      "w": 1440,
+      "enabled": 91,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 360,
+      "enabled": 95,
+      "main": [
+        360,
+        360
+      ],
+      "chart": [
+        294,
+        722
+      ],
+      "columns": [
+        328
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 375,
+      "enabled": 95,
+      "main": [
+        375,
+        375
+      ],
+      "chart": [
+        309,
+        722
+      ],
+      "columns": [
+        343
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 412,
+      "enabled": 95,
+      "main": [
+        412,
+        412
+      ],
+      "chart": [
+        346,
+        722
+      ],
+      "columns": [
+        380
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 480,
+      "enabled": 95,
+      "main": [
+        480,
+        480
+      ],
+      "chart": [
+        414,
+        722
+      ],
+      "columns": [
+        448
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 500,
+      "enabled": 95,
+      "main": [
+        500,
+        500
+      ],
+      "chart": [
+        434,
+        722
+      ],
+      "columns": [
+        468
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 560,
+      "enabled": 95,
+      "main": [
+        560,
+        560
+      ],
+      "chart": [
+        494,
+        722
+      ],
+      "columns": [
+        528
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 620,
+      "enabled": 95,
+      "main": [
+        620,
+        620
+      ],
+      "chart": [
+        554,
+        722
+      ],
+      "columns": [
+        588
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 639,
+      "enabled": 95,
+      "main": [
+        639,
+        639
+      ],
+      "chart": [
+        573,
+        722
+      ],
+      "columns": [
+        607
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 667,
+      "enabled": 95,
+      "main": [
+        667,
+        667
+      ],
+      "chart": [
+        593,
+        722
+      ],
+      "columns": [
+        635
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 678,
+      "enabled": 95,
+      "main": [
+        678,
+        678
+      ],
+      "chart": [
+        604,
+        722
+      ],
+      "columns": [
+        646
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 679,
+      "enabled": 95,
+      "main": [
+        679,
+        679
+      ],
+      "chart": [
+        605,
+        722
+      ],
+      "columns": [
+        647
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 740,
+      "enabled": 95,
+      "main": [
+        740,
+        740
+      ],
+      "chart": [
+        666,
+        722
+      ],
+      "columns": [
+        708
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 767,
+      "enabled": 95,
+      "main": [
+        767,
+        767
+      ],
+      "chart": [
+        693,
+        722
+      ],
+      "columns": [
+        735
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 820,
+      "enabled": 95,
+      "main": [
+        820,
+        820
+      ],
+      "chart": [
+        738,
+        738
+      ],
+      "columns": [
+        780
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 960,
+      "enabled": 95,
+      "main": [
+        960,
+        960
+      ],
+      "chart": [
+        878,
+        878
+      ],
+      "columns": [
+        920
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 991,
+      "enabled": 95,
+      "main": [
+        991,
+        991
+      ],
+      "chart": [
+        909,
+        909
+      ],
+      "columns": [
+        951
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1023,
+      "enabled": 95,
+      "main": [
+        1023,
+        1023
+      ],
+      "chart": [
+        654,
+        722
+      ],
+      "columns": [
+        696.234,
+        270.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1030,
+      "enabled": 95,
+      "main": [
+        814,
+        814
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1180,
+      "enabled": 95,
+      "main": [
+        964,
+        964
+      ],
+      "chart": [
+        866,
+        866
+      ],
+      "columns": [
+        908
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1200,
+      "enabled": 95,
+      "main": [
+        984,
+        984
+      ],
+      "chart": [
+        886,
+        886
+      ],
+      "columns": [
+        928
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1231,
+      "enabled": 95,
+      "main": [
+        1015,
+        1015
+      ],
+      "chart": [
+        917,
+        917
+      ],
+      "columns": [
+        959
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1280,
+      "enabled": 95,
+      "main": [
+        1064,
+        1064
+      ],
+      "chart": [
+        672,
+        722
+      ],
+      "columns": [
+        714.234,
+        277.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1290,
+      "enabled": 95,
+      "main": [
+        1074,
+        1074
+      ],
+      "chart": [
+        679,
+        722
+      ],
+      "columns": [
+        721.438,
+        280.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1337,
+      "enabled": 95,
+      "main": [
+        1121,
+        1121
+      ],
+      "chart": [
+        713,
+        722
+      ],
+      "columns": [
+        755.266,
+        293.719
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1339,
+      "enabled": 95,
+      "main": [
+        1123,
+        1123
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        756.719,
+        294.281
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1341,
+      "enabled": 95,
+      "main": [
+        1125,
+        1125
+      ],
+      "chart": [
+        716,
+        722
+      ],
+      "columns": [
+        758.156,
+        294.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1405,
+      "enabled": 95,
+      "main": [
+        1189,
+        1189
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        804.234,
+        312.766
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1515,
+      "enabled": 95,
+      "main": [
+        1299,
+        1299
+      ],
+      "chart": [
+        841,
+        841
+      ],
+      "columns": [
+        883.438,
+        343.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1516,
+      "enabled": 95,
+      "main": [
+        1300,
+        1300
+      ],
+      "chart": [
+        842,
+        842
+      ],
+      "columns": [
+        884.156,
+        343.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1536,
+      "enabled": 95,
+      "main": [
+        1320,
+        1320
+      ],
+      "chart": [
+        857,
+        857
+      ],
+      "columns": [
+        898.547,
+        349.438
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 1,
+      "w": 1920,
+      "enabled": 95,
+      "main": [
+        1704,
+        1704
+      ],
+      "chart": [
+        1133,
+        1133
+      ],
+      "columns": [
+        1175.03,
+        456.969
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 320,
+      "enabled": 95,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 390,
+      "enabled": 95,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 640,
+      "enabled": 95,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 680,
+      "enabled": 95,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 768,
+      "enabled": 95,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1024,
+      "enabled": 95,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1232,
+      "enabled": 95,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1340,
+      "enabled": 95,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1366,
+      "enabled": 95,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1403,
+      "enabled": 95,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1404,
+      "enabled": 95,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 2,
+      "w": 1440,
+      "enabled": 95,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 320,
+      "enabled": 91,
+      "main": [
+        320,
+        320
+      ],
+      "chart": [
+        254,
+        722
+      ],
+      "columns": [
+        288
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 390,
+      "enabled": 91,
+      "main": [
+        390,
+        390
+      ],
+      "chart": [
+        324,
+        722
+      ],
+      "columns": [
+        358
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 640,
+      "enabled": 91,
+      "main": [
+        640,
+        640
+      ],
+      "chart": [
+        566,
+        722
+      ],
+      "columns": [
+        608
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 680,
+      "enabled": 91,
+      "main": [
+        680,
+        680
+      ],
+      "chart": [
+        606,
+        722
+      ],
+      "columns": [
+        648
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 768,
+      "enabled": 91,
+      "main": [
+        768,
+        768
+      ],
+      "chart": [
+        686,
+        722
+      ],
+      "columns": [
+        728
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1024,
+      "enabled": 91,
+      "main": [
+        808,
+        808
+      ],
+      "chart": [
+        710,
+        722
+      ],
+      "columns": [
+        752
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1232,
+      "enabled": 91,
+      "main": [
+        1016,
+        1016
+      ],
+      "chart": [
+        638,
+        722
+      ],
+      "columns": [
+        679.672,
+        264.312
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1340,
+      "enabled": 91,
+      "main": [
+        1124,
+        1124
+      ],
+      "chart": [
+        715,
+        722
+      ],
+      "columns": [
+        757.438,
+        294.562
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1366,
+      "enabled": 91,
+      "main": [
+        1150,
+        1150
+      ],
+      "chart": [
+        734,
+        734
+      ],
+      "columns": [
+        776.156,
+        301.828
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1403,
+      "enabled": 91,
+      "main": [
+        1187,
+        1187
+      ],
+      "chart": [
+        761,
+        761
+      ],
+      "columns": [
+        802.797,
+        312.188
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1404,
+      "enabled": 91,
+      "main": [
+        1188,
+        1188
+      ],
+      "chart": [
+        762,
+        762
+      ],
+      "columns": [
+        803.516,
+        312.484
+      ],
+      "issues": {}
+    },
+    {
+      "lang": "zh-TW",
+      "preset": 3,
+      "w": 1440,
+      "enabled": 91,
+      "main": [
+        1224,
+        1224
+      ],
+      "chart": [
+        787,
+        787
+      ],
+      "columns": [
+        829.438,
+        322.562
+      ],
+      "issues": {}
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "failedRequests": []
+}

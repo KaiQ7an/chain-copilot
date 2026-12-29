@@ -1,47 +1,168 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #060911;
-  --bg-surface: #0f1623;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --accent-sky: #38bdf8;
-  --accent-emerald: #34d399;
+  /* Four-tier solid maritime surface ladder */
+  --canvas: #070b12;
+  --surface: #0d131f;
+  --field: #111927;
+  --raised: #172235;
+  /* Structural borders */
+  --divider: #293b4d;
+  --control-line: #68869d;
+  /* Text hierarchy (WCAG AA+ on surface/raised) */
+  --ink: #ecf2f8;
+  --secondary: #abc0d2;
+  --muted: #92a8bc;
+  /* Single primary interactive accent */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  /* Operational semantics (status & risk only) */
+  --success: #6cd5b1;
+  --warning: #f3ba69;
+  --danger: #ff929c;
+  /* Plot & CAD surfaces */
+  --plot: #070c16;
+  --grid: #263547;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
-  background: radial-gradient(circle at top left, rgba(14, 165, 233, 0.08), transparent 40%),
-    radial-gradient(circle at top right, rgba(99, 102, 241, 0.06), transparent 38%),
-    var(--bg-canvas);
+  background-color: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Global accessible focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Aligned tabular numerals across KPIs, tables, and numeric readouts */
+.cc-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Standardized form control surface (height 36px, clear WCAG >=3:1 boundary) */
+.cc-control {
+  min-height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--control-line);
+  background-color: var(--field);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  padding: 0.375rem 0.75rem;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.cc-control:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.cc-control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+select.cc-control {
+  padding-right: 2rem;
+}
+
+/* Unified primary & secondary buttons */
+.cc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background-color: var(--accent);
+  color: var(--canvas);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.cc-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.cc-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--control-line);
+  background-color: var(--field);
+  color: var(--ink);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.cc-btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: var(--raised);
+}
+
+.cc-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .cc-btn-primary,
+  .cc-btn-secondary,
+  .cc-control {
+    min-height: 2.75rem;
+  }
 }
 
 /* Custom accessible scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  scrollbar-color: rgba(104, 134, 157, 0.45) transparent;
 }
 
 /* Responsive Data Table (container-query stacked layout + sticky headers) */
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
-  max-block-size: min(460px, 70vh);
+  max-block-size: min(480px, 70vh);
   container-type: inline-size;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--divider);
+  background-color: var(--surface);
 }
 
-.table-wrapper:focus-visible {
-  outline: 2px solid var(--accent-sky);
-  outline-offset: 2px;
+.table-wrapper-matrix {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--divider);
+  background-color: var(--surface);
 }
 
 .cc-table {
@@ -49,20 +170,42 @@ body,
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.8125rem;
+  line-height: 1.25rem;
 }
 
 .cc-table thead {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: #0d1421;
+  background-color: var(--field);
+}
+
+.cc-table thead th {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--divider);
+}
+
+.cc-table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  background-color: var(--field);
 }
 
 .cc-table tbody th {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: #0f1623;
+  background-color: var(--surface);
+}
+
+.cc-table tbody tr:hover td,
+.cc-table tbody tr:hover th {
+  background-color: var(--raised);
 }
 
 @container (width < 600px) {
@@ -81,18 +224,18 @@ body,
 
   .cc-table tr {
     margin-block-end: 0.75rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 0.75rem;
+    border: 1px solid var(--divider);
+    border-radius: 0.5rem;
     overflow: hidden;
-    background: #0f1623;
+    background-color: var(--surface);
   }
 
   .cc-table tbody th {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background: #141d2f;
-    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--field);
+    border-bottom: 1px solid var(--divider);
   }
 
   .cc-table td {
@@ -101,25 +244,27 @@ body,
     align-items: center;
     gap: 0.75rem;
     padding: 0.5rem 0.75rem;
+    text-align: right;
   }
 
   .cc-table td[data-label]::before {
     content: attr(data-label);
-    color: #94a3b8;
+    color: var(--muted);
     font-size: 0.75rem;
     font-weight: 500;
+    text-align: left;
   }
 }
 
-/* Brand-Consistent Accessible Range Slider (WebKit + Firefox + fallbacks) */
+/* Brand-Consistent Accessible Range Slider (WebKit + Firefox, WCAG >=3:1 track contrast) */
 input[type="range"].cc-slider {
   --slider-track-size: 0.45rem;
-  --slider-thumb-size: 1.15rem;
+  --slider-thumb-size: 1.1rem;
   --slider-track-radius: 999px;
   --slider-thumb-radius: 50%;
-  --slider-track-color: rgba(148, 163, 184, 0.28);
-  --slider-fill-color: #38bdf8;
-  --slider-thumb-color: #e0f2fe;
+  --slider-track-color: var(--control-line);
+  --slider-fill-color: var(--accent);
+  --slider-thumb-color: var(--ink);
   --slider-direction: to right;
   --attr-min: 0;
   --attr-max: 100;
@@ -163,10 +308,9 @@ input[type="range"].cc-slider::-webkit-slider-thumb {
   inline-size: var(--slider-thumb-size);
   block-size: var(--slider-thumb-size);
   margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
-  border: 2px solid #0284c7;
+  border: 2px solid var(--accent);
   border-radius: var(--slider-thumb-radius);
   background: var(--slider-thumb-color);
-  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
 }
 
 input[type="range"].cc-slider::-moz-range-track {
@@ -184,15 +328,9 @@ input[type="range"].cc-slider::-moz-range-progress {
 input[type="range"].cc-slider::-moz-range-thumb {
   inline-size: var(--slider-thumb-size);
   block-size: var(--slider-thumb-size);
-  border: 2px solid #0284c7;
+  border: 2px solid var(--accent);
   border-radius: var(--slider-thumb-radius);
   background: var(--slider-thumb-color);
-}
-
-input[type="range"].cc-slider:focus-visible {
-  outline: 2px solid var(--slider-fill-color);
-  outline-offset: 4px;
-  border-radius: 0.375rem;
 }
 
 /* Native <details> Accordion styling with animated chevron marker */
@@ -217,7 +355,7 @@ details.cc-details > summary::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     no-repeat center / contain;
   rotate: -90deg;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 details.cc-details[open] > summary::before {
@@ -226,35 +364,102 @@ details.cc-details[open] > summary::before {
 
 @media (prefers-reduced-motion: no-preference) {
   details.cc-details > summary::before {
-    transition: rotate 0.2s ease;
-  }
-  details.cc-details::details-content {
-    transition: block-size, content-visibility, display;
-    transition-duration: 0.22s;
-    transition-timing-function: ease-in-out;
-    transition-behavior: allow-discrete;
+    transition: rotate 140ms ease;
   }
 }
 
-details.cc-details::details-content {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  contain: layout;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-details.cc-details:not([open])::details-content {
-  block-size: 0;
+/* Content-width container query for LCL 72/28 blueprint + inspector split */
+.lcl-workspace-container {
+  container-type: inline-size;
 }
 
-/* Crisp Markdown Styling inside Copilot Messages */
+.lcl-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.lcl-workspace-grid > * {
+  min-inline-size: 0;
+}
+
+@container (width >= 960px) {
+  .lcl-workspace-grid {
+    grid-template-columns: minmax(0, 72fr) minmax(260px, 28fr);
+  }
+}
+
+/* Keep all editable fields in view. Only the blueprint needs horizontal panning. */
+@container (width < 68rem) {
+  .lcl-manifest,
+  .lcl-manifest tbody {
+    display: block;
+  }
+
+  .lcl-manifest thead {
+    display: none;
+  }
+
+  .lcl-manifest tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .lcl-manifest tbody th {
+    grid-column: 1 / -1;
+    top: 0;
+  }
+
+  .lcl-manifest td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem 0.75rem;
+  }
+
+  .lcl-manifest td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+@container (68rem <= width < 75rem) {
+  .lcl-manifest :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+}
+
+/* Crisp Markdown Styling inside Copilot Messages (<=72ch reading column) */
+.cc-prose {
+  max-width: 72ch;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.57;
+}
 .cc-prose p {
   margin-bottom: 0.55rem;
-  line-height: 1.6;
+}
+.cc-prose p:last-child {
+  margin-bottom: 0;
 }
 .cc-prose h3 {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--ink);
   margin-top: 0.85rem;
   margin-bottom: 0.35rem;
 }
@@ -274,19 +479,19 @@ details.cc-details:not([open])::details-content {
 }
 .cc-prose code {
   font-family: var(--font-mono);
-  font-size: 0.78em;
-  background: rgba(56, 189, 248, 0.12);
-  color: #7dd3fc;
+  font-size: 0.8125rem;
+  background-color: var(--raised);
+  color: var(--accent-hover);
   padding: 0.1rem 0.32rem;
   border-radius: 0.25rem;
 }
 .cc-prose strong {
-  color: #f8fafc;
+  color: var(--ink);
   font-weight: 600;
 }
 .cc-prose blockquote {
-  border-left: 2px solid rgba(56, 189, 248, 0.45);
+  border-left: 2px solid var(--control-line);
   padding-left: 0.75rem;
-  color: #94a3b8;
+  color: var(--secondary);
   margin-top: 0.5rem;
 }

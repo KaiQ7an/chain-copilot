@@ -1,14 +1,19 @@
+import { ApiClientError, auditMetadata, sanitizeAuditPath, sanitizeCaughtError } from "../api";
 import { useEffect, useId, useMemo, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { useI18n } from "../i18n";
+import { CHART_AXIS_TICK, CHART_COLORS, CHART_TOOLTIP_STYLE } from "./chartTheme";
+import { FieldControl, Panel, PanelSkeleton } from "./ui";
 
 interface RemediationAudit {
   experiment_version?: string;
@@ -94,69 +99,148 @@ const ACTION_LABELS: Record<string, { en: string; zh: string }> = {
 };
 
 const SCENARIO_LABELS: Record<string, { en: string; zh: string }> = {
-  nominal: { en: "Nominal (Baseline)", zh: "常规基准 (Nominal)" },
-  demand_surge: { en: "Demand Surge (1.56×/2.20×)", zh: "需求暴涨 (Demand Surge)" },
-  slot_reduction: { en: "Slot Reduction (-50%)", zh: "舱位缩减 (Slot Reduction)" },
-  freight_rate_spike: { en: "Freight Rate Spike", zh: "运价飙升 (Rate Spike)" },
-  sailing_cancellation: { en: "Sailing Cancellation", zh: "航次取消 (Cancellation)" },
+  nominal: { en: "Nominal (Baseline)", zh: "常规基准" },
+  demand_surge: { en: "Demand Surge (1.56×/2.20×)", zh: "需求激增 (1.56×/2.20×)" },
+  slot_reduction: { en: "Slot Reduction (-50%)", zh: "舱位缩减 (-50%)" },
+  freight_rate_spike: { en: "Freight Rate Spike", zh: "运价飙升" },
+  sailing_cancellation: { en: "Sailing Cancellation", zh: "航次取消" },
 };
 
-const DARK_TOOLTIP = {
-  contentStyle: {
-    backgroundColor: "#020617",
-    borderColor: "#475569",
-    borderRadius: 8,
-    fontSize: 11,
-    color: "#f8fafc",
-  },
-  labelStyle: { color: "#7dd3fc", fontWeight: 600 },
-  itemStyle: { color: "#f8fafc" },
+const POLICY_LABELS: Record<string, { en: string; zh: string }> = {
+  baseline_no_remediation: { en: "No Remediation (Baseline)", zh: "无补救基线" },
+  static_heuristic_remediation: { en: "Static Heuristic", zh: "固定顺序启发式" },
+  risk_neutral_expected: { en: "Risk-Neutral Expected", zh: "风险中性期望优化" },
+  cvar95_balanced: { en: "CVaR95 Balanced", zh: "CVaR95 均衡风险厌恶" },
+  cvar95_conservative: { en: "CVaR95 Conservative", zh: "CVaR95 保守风险厌恶" },
+  validation_selected: { en: "Validation-Selected Policy", zh: "验证集选定策略" },
 };
 
-export function RemediationStressPanel({ zh }: { zh: boolean }) {
+function formatPolicyName(
+  key: string,
+  tx: (en: string, cn: string, tw?: string) => string
+): string {
+  const found = POLICY_LABELS[key];
+  if (found) return tx(found.en, found.zh);
+  return key;
+}
+
+function readableSourceLabel(src: string | undefined, isZhCN: boolean, isZhTW: boolean): string {
+  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  if (!src) return tx("Audit Source", "审计来源", "審計來源");
+  if (src === "frozen_docs_audit" || src === "frozen") {
+    return tx("Frozen Audit", "已冻结审计", "已凍結審計");
+  }
+  if (src === "rebuilt_artifacts_dir" || src === "rebuilt") {
+    return tx("Rebuilt Artifacts", "本地重建产物", "本地重建產物");
+  }
+  if (src === "auto") return tx("Auto Resolved", "自动解析", "自動解析");
+  return tx("Audit Snapshot", "审计快照", "審計快照");
+}
+
+function readableParamSource(src: string | undefined, isZhCN: boolean, isZhTW: boolean): string {
+  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  if (!src) return tx("Sample Parameters", "示例参数", "示例參數");
+  if (src === "illustrative_tianjin_europe_sample") {
+    return tx("Sample Tianjin–Europe Rates", "天津–欧洲示例费率", "天津–歐洲示例費率");
+  }
+  return tx("Sample Business Parameters", "示例业务参数", "示例業務參數");
+}
+
+export function RemediationStressPanel({
+  zh: _zh,
+  selectedScenario,
+  onScenarioChange,
+}: {
+  zh: boolean;
+  selectedScenario?: string;
+  onScenarioChange?: (scenario: string) => void;
+}) {
+  const { lang, tx } = useI18n();
+  const isZhCN = lang === "zh-CN";
+  const isZhTW = lang === "zh-TW";
+
+  const modeId = useId();
+  const sourceId = useId();
   const shockId = useId();
   const sevId = useId();
   const alphaId = useId();
 
   const [rem, setRem] = useState<RemediationAudit | null>(null);
   const [cvar, setCvar] = useState<CvarStressAudit | null>(null);
+  const [cvarLoading, setCvarLoading] = useState(true);
   const [mode, setMode] = useState("isolated");
   const [source, setSource] = useState("frozen");
   const [auditError, setAuditError] = useState("");
   const [simError, setSimError] = useState("");
-  const [scenario, setScenario] = useState<string>("demand_surge");
+  const [localScenario, setLocalScenario] = useState<string>(selectedScenario ?? "demand_surge");
 
+  // Independent 37-day explorer controls (strictly decoupled from matrix scenario!)
   const [simShock, setSimShock] = useState<string>("demand_surge");
   const [simSev, setSimSev] = useState<string>("1.0");
   const [simAlpha, setSimAlpha] = useState<string>("0.5");
   const [simRes, setSimRes] = useState<CustomSimResult | null>(null);
+  const [simRunMode, setSimRunMode] = useState<string>("isolated");
   const [simBusy, setSimBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/api/remediation/summary").then((r) => r.ok ? r.json() : null)
-      .then(setRem).catch(() => {});
+    if (selectedScenario) setLocalScenario(selectedScenario);
+  }, [selectedScenario]);
+
+  const scenario = selectedScenario ?? localScenario;
+  const setScenario = (next: string) => {
+    setLocalScenario(next);
+    onScenarioChange?.(next);
+  };
+
+  useEffect(() => {
+    fetch("/api/remediation/summary")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setRem)
+      .catch(() => {});
   }, []);
+
   useEffect(() => {
     const controller = new AbortController();
-    setCvar(null); setAuditError(""); setSimRes(null); setSimError("");
-    fetch(`/api/${mode === "isolated" ? "cvar-isolation" : "cvar-stress"}/summary?source=${source}`, { signal: controller.signal })
-      .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.json(); })
-      .then(setCvar).catch((e) => { if (e.name !== "AbortError") setAuditError(String(e)); });
+    setCvar(null);
+    setCvarLoading(true);
+    setAuditError("");
+    setSimRes(null);
+    setSimError("");
+    fetch(
+      `/api/${mode === "isolated" ? "cvar-isolation" : "cvar-stress"}/summary?source=${source}`,
+      { signal: controller.signal }
+    )
+      .then(async (r) => {
+        if (!r.ok) {
+          const text = await r.text().catch(() => r.statusText);
+          throw new ApiClientError(r.status, text, lang);
+        }
+        return r.json();
+      })
+      .then(setCvar)
+      .catch((e) => {
+        if (e instanceof Error && e.name === "AbortError") return;
+        setAuditError(sanitizeCaughtError(e, lang));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCvarLoading(false);
+      });
     return () => controller.abort();
-  }, [mode, source]);
+  }, [mode, source, lang]);
 
   const actionChartData = useMemo(() => {
     if (!rem) return [];
     return (["A", "B", "C", "D", "E", "F"] as const).map((code) => ({
       code,
-      label: zh ? ACTION_LABELS[code].zh : ACTION_LABELS[code].en,
+      label: tx(ACTION_LABELS[code].en, ACTION_LABELS[code].zh),
       orders: rem.action_counts[code] ?? 0,
     }));
-  }, [rem, zh]);
+  }, [rem, lang]);
 
   async function runCustomStress() {
     setSimBusy(true);
-    setSimRes(null); setSimError("");
+    setSimRes(null);
+    setSimError("");
     try {
       const qs = new URLSearchParams({
         shock_type: simShock,
@@ -165,308 +249,616 @@ export function RemediationStressPanel({ zh }: { zh: boolean }) {
         mode,
       });
       const res = await fetch(`/api/cvar-stress/simulate?${qs.toString()}`);
-      if (!res.ok) throw new Error(await res.text());
-      setSimRes(await res.json());
+      if (!res.ok) {
+        const text = await res.text().catch(() => res.statusText);
+        throw new ApiClientError(res.status, text, lang);
+      }
+      const body = (await res.json()) as CustomSimResult;
+      setSimRes(body);
+      setSimRunMode(mode);
     } catch (e) {
-      setSimError(String(e));
+      setSimError(sanitizeCaughtError(e, lang));
     } finally {
       setSimBusy(false);
     }
   }
 
-  const scenarioMatrix = cvar?.matrix?.[scenario] ?? {};
+  const availableScenarios = cvar ? Object.keys(cvar.matrix) : [];
+  const activeScenarioKey =
+    availableScenarios.length > 0 && !cvar?.matrix[scenario]
+      ? availableScenarios[0]
+      : scenario;
+  const scenarioMatrix = cvar?.matrix?.[activeScenarioKey] ?? {};
+
+  const simParamsChanged =
+    simRes != null &&
+    (simRes.shock_type !== simShock ||
+      Number(simRes.severity) !== Number(simSev) ||
+      Number(simRes.cvar_alpha) !== Number(simAlpha) ||
+      simRunMode !== mode);
+
+  const modeTitleLabel =
+    mode === "isolated"
+      ? tx("Isolated Retrospective", "严格隔离历史重分析", "嚴格隔離歷史重分析")
+      : tx("Legacy Test-Informed Simulation", "历史测试模拟", "歷史測試模擬");
+
+  const activeScenarioDisplay = SCENARIO_LABELS[activeScenarioKey]
+    ? tx(SCENARIO_LABELS[activeScenarioKey].en, SCENARIO_LABELS[activeScenarioKey].zh)
+    : activeScenarioKey;
+
+  const cleanResolvedPath = sanitizeAuditPath(cvar?.resolved_path);
 
   return (
-    <section
-      className="space-y-5 rounded-2xl border border-cyan-900/70 bg-slate-900/90 p-5 text-sm text-slate-200"
-      data-testid="remediation-cvar"
-    >
-      <div className="flex flex-wrap gap-3">
-        <label>Audit mode <select className="bg-slate-900 text-sky-200" aria-label="Audit mode" value={mode} disabled={simBusy} onChange={(e) => setMode(e.target.value)}>
-          <option value="isolated">隔离历史重分析 / Isolated retrospective</option>
-          <option value="legacy">历史模拟 / Legacy test-informed simulation</option>
-        </select></label>
-        <label>Artifact source <select className="bg-slate-900 text-sky-200" aria-label="Artifact source" value={source} onChange={(e) => setSource(e.target.value)}>
-          <option value="frozen">Frozen</option><option value="rebuilt">Rebuilt</option><option value="auto">Auto (explicit resolution)</option>
-        </select></label>
-      </div>
-      {auditError && <p role="alert" className="text-rose-300">{auditError} — No legacy fallback.</p>}
-      {cvar && <div data-testid="audit-provenance" className="text-xs text-amber-200">
-        <p>{cvar.audit_mode} · {cvar.load_source} · {cvar.scope}</p>
-        <p className="break-all">{cvar.resolved_path}</p>
-        {cvar.selected && <p>Validation-selected α={cvar.selected.alpha}. 相同预订，风险权重无额外增益 / Identical bookings; no added benefit from risk weights.</p>}
-        {cvar.splits && Object.entries(cvar.splits).map(([name, split]) => <p key={name}>{name}: {split.first_day} → {split.last_day}, {split.days} days / {split.orders} orders</p>)}
-        <p>公开 DataCo 历史重分析；示例成本，非企业收益或全新外部验证。Fulfillment is not on-time delivery; margin change is percentage points.</p>
-        {mode === "isolated" && <p>取消航班下锁定策略成本高于启发式；需求激增下毛利仍为负 / Locked policy loses to the heuristic on cancellation costs; surge margin remains negative.</p>}
-      </div>}
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            {zh
-              ? "V2.4 P1 & P2：6 种货代异常补救决策 (A–F) 与 CVaR95 极端压力测试"
-              : "V2.4 P1 & P2: 6-Action Freight Remediation (A–F) & CVaR95 Stress Testing"}
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">
-            {zh
-              ? "基于天津→欧洲货代示例业务参数（明确标注为模拟参数，非 DSV 授权运价），对全部 147 天 / 9,766 单进行正常分配、6 种补救动作（A–F）与未解决订单全量核算，并基于 Rockafellar-Uryasev CVaR95 评估需求暴涨、舱位缩减、运价飙升与航次取消场景。"
-              : "Models Tianjin-to-Europe freight exception remediation across all 147 days / 9,766 orders with clearly labeled sample business parameters (not authorized DSV rates), covering all 6 actions (A–F), Buy/Sell Rates, Gross Margin, CBM, and Approval Authority, plus Rockafellar-Uryasev CVaR95 stress tests."}
-          </p>
-        </div>
-        {rem && (
-          <span className="rounded-lg border border-amber-500/35 bg-amber-500/12 px-2.5 py-1 font-mono text-[10px] text-amber-200">
-            SAMPLE PARAMS · {rem.parameter_source} · {rem.load_source}
-          </span>
+    <div className="space-y-5" data-testid="remediation-cvar">
+      {/* 1. Header + Styled Audit Mode & Source Controls + Always-Visible Findings + P2 Matrix FIRST */}
+      <Panel
+        title={tx(
+          `CVaR95 Extreme Stress Matrix (${modeTitleLabel} · ${activeScenarioDisplay})`,
+          `CVaR95 极端压力测试矩阵（${modeTitleLabel} · ${activeScenarioDisplay}）`,
+          `CVaR95 極端壓力測試矩陣（${modeTitleLabel} · ${activeScenarioDisplay}）`
         )}
-      </div>
+        subtitle={tx(
+          "147-day retrospective public DataCo stress audit using sample freight cost parameters (not corporate P&L or fresh external validation).",
+          "147 天公开 DataCo 历史重分析，使用示例货代成本参数（非企业收益或全新外部验证）。",
+          "147 天公開 DataCo 歷史重分析，使用示例貨代成本參數（非企業收益或全新外部驗證）。"
+        )}
+        right={
+          <div className="flex flex-wrap items-end gap-3">
+            <FieldControl id={modeId} label={tx("Audit Mode", "审计模式", "審計模式")}>
+              <select
+                id={modeId}
+                aria-label="Audit mode"
+                className="cc-control"
+                value={mode}
+                disabled={simBusy}
+                onChange={(e) => setMode(e.target.value)}
+              >
+                <option value="isolated">
+                  {tx("Isolated retrospective", "严格隔离历史重分析", "嚴格隔離歷史重分析")}
+                </option>
+                <option value="legacy">
+                  {tx(
+                    "Legacy test-informed simulation",
+                    "历史测试模拟（Legacy）",
+                    "歷史測試模擬（Legacy）"
+                  )}
+                </option>
+              </select>
+            </FieldControl>
 
-      {/* P1 Freight Remediation */}
+            <FieldControl id={sourceId} label={tx("Artifact Source", "审计来源", "審計來源")}>
+              <select
+                id={sourceId}
+                aria-label="Artifact source"
+                className="cc-control"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+              >
+                <option value="frozen">
+                  {tx("Frozen (docs/audit)", "已冻结审计 (Frozen)", "已凍結審計 (Frozen)")}
+                </option>
+                <option value="rebuilt">
+                  {tx("Rebuilt ($ARTIFACTS_DIR)", "本地重建 (Rebuilt)", "本地重建 (Rebuilt)")}
+                </option>
+                <option value="auto">
+                  {tx("Auto (explicit resolution)", "自动解析 (Auto)", "自動解析 (Auto)")}
+                </option>
+              </select>
+            </FieldControl>
+          </div>
+        }
+      >
+        {auditError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+          >
+            {auditError} — {tx("No legacy fallback.", "不会回退到 Legacy 模拟。", "不會回退至 Legacy 模擬。")}
+          </div>
+        )}
+
+        {/* 2. Always-Visible Evidence Boundary & Key Negative Findings (path & splits collapsible inside) */}
+        {cvar && (
+          <div
+            data-testid="audit-provenance"
+            className="mb-4 rounded-xl border border-[#F3BA69] bg-[#261E14] p-3.5 text-xs text-[#ECF2F8]"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F3BA69]" aria-hidden="true" />
+                <div className="min-w-0 space-y-1">
+                  <div className="font-semibold text-[#F3BA69]">
+                    {mode === "isolated"
+                      ? tx(
+                          "Isolated Audit Findings & Methodological Boundaries",
+                          "隔离审计核心发现与口径边界（常显）",
+                          "隔離審計核心發現與口徑邊界（常顯）"
+                        )
+                      : tx(
+                          "Legacy Simulation Disclosure (Test-Informed Reference)",
+                          "历史测试模拟口径警示（Legacy · 含测试期信息）",
+                          "歷史測試模擬口徑警示（Legacy · 含測試期資訊）"
+                        )}
+                  </div>
+                  <p className="leading-5 text-[#ECF2F8]">
+                    {tx(
+                      "Retrospective public DataCo reanalysis with illustrative costs (not realized enterprise profit). Fulfillment is not on-time delivery; margin delta is in percentage points (pp).",
+                      "公开 DataCo 历史重分析；示例业务成本，非真实企业收益。履约率 (Fulfillment) 不等于准时签收，毛利变动单位为百分点 (pp)。",
+                      "公開 DataCo 歷史重分析；示例業務成本，非真實企業收益。履約率 (Fulfillment) 不等於準時簽收，毛利變動單位為百分點 (pp)。"
+                    )}
+                  </p>
+                  {mode === "isolated" && (
+                    <p className="leading-5 text-[#F3BA69]">
+                      {cvar.selected && (
+                        <>
+                          {tx(
+                            `Validation-selected α=${cvar.selected.alpha} (identical bookings; no added benefit from risk weights). `,
+                            `验证集选定 α=${cvar.selected.alpha}（与基线预订完全一致，风险权重无额外增益）；`,
+                            `驗證集選定 α=${cvar.selected.alpha}（與基線預訂完全一致，風險權重無額外增益）；`
+                          )}
+                        </>
+                      )}
+                      {tx(
+                        "Under sailing cancellation, the locked policy costs more than the static heuristic; under demand surge, net margin remains negative.",
+                        "航次取消冲击下，锁定策略成本高于固定启发式；需求激增下净毛利仍为负。",
+                        "航次取消衝擊下，鎖定策略成本高於固定啟發式；需求激增下淨毛利仍為負。"
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <span
+                title={auditMetadata(cvar.load_source ?? source)}
+                className="shrink-0 rounded border border-[#293B4D] bg-[#0D131F] px-2.5 py-0.5 text-xs font-medium text-[#ABC0D2]"
+              >
+                {readableSourceLabel(cvar.load_source ?? source, isZhCN, isZhTW)}
+              </span>
+            </div>
+
+            <details className="cc-details mt-2.5 border-t border-[#293B4D] pt-2 text-xs text-[#ABC0D2]">
+              <summary className="font-medium text-[#ECF2F8]">
+                {tx(
+                  "Expand audit artifact path & chronological split details",
+                  "展开审计文件来源与时间切分明细",
+                  "展開審計檔案來源與時間切分明細"
+                )}
+              </summary>
+              <div className="mt-2 space-y-1 font-mono text-xs text-[#ABC0D2]">
+                <div>
+                  mode: {auditMetadata(cvar.audit_mode)} · source: {auditMetadata(cvar.load_source)} · scope: {auditMetadata(cvar.scope)}
+                </div>
+                {cleanResolvedPath ? (
+                  <div className="break-all">path: {cleanResolvedPath}</div>
+                ) : (
+                  <div>
+                    source_category: {readableSourceLabel(cvar.load_source ?? source, isZhCN, isZhTW)}
+                  </div>
+                )}
+                {cvar.splits &&
+                  Object.entries(cvar.splits).map(([name, split]) => (
+                    <div key={name}>
+                      {name}: {split.first_day} → {split.last_day} ({split.days} days /{" "}
+                      {split.orders.toLocaleString()} orders)
+                    </div>
+                  ))}
+              </div>
+            </details>
+          </div>
+        )}
+
+        {/* 3. Five-Scenario Selector + P2 Stress Matrix (Visible Above the Fold) */}
+        {cvarLoading ? (
+          <PanelSkeleton
+            label={tx(
+              "Loading 147-day CVaR95 stress matrix…",
+              "正在加载 147 天 CVaR95 压力矩阵…",
+              "正在載入 147 天 CVaR95 壓力矩陣…"
+            )}
+            minHeightClass="min-h-[260px]"
+            rows={5}
+          />
+        ) : cvar ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label={tx("Stress scenarios", "极端冲击场景", "極端衝擊場景")}
+              >
+                {availableScenarios.map((sn) => {
+                  const active = activeScenarioKey === sn;
+                  return (
+                    <button
+                      key={sn}
+                      type="button"
+                      onClick={() => setScenario(sn)}
+                      aria-pressed={active}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-[#38BDF8] bg-[#172235] text-[#ECF2F8]"
+                          : "border-[#293B4D] bg-[#111927] text-[#ABC0D2] hover:border-[#68869D]"
+                      }`}
+                    >
+                      {SCENARIO_LABELS[sn]
+                        ? tx(SCENARIO_LABELS[sn].en, SCENARIO_LABELS[sn].zh)
+                        : sn}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="cc-num font-mono text-xs text-[#92A8BC]">
+                {cvar.days_evaluated}d · {Object.keys(scenarioMatrix).length}{" "}
+                {tx("policies", "个策略", "個策略")}
+              </span>
+            </div>
+
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={tx(
+                "CVaR95 policy stress comparison matrix",
+                "CVaR95 策略压力比较矩阵",
+                "CVaR95 策略壓力比較矩陣"
+              )}
+              className="table-wrapper-matrix"
+            >
+              <table className="cc-table cc-num min-w-[780px]">
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left">
+                      {tx("Policy", "策略", "策略")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("Mean Cost/d", "日均成本", "日均成本")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("P95 Cost/d", "P95 成本/d", "P95 成本/d")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      CVaR95/d
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("Unfulfilled %", "未履约率", "未履約率")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("Fulfilled %", "履约率", "履約率")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("Net Margin %", "净毛利率", "淨毛利率")}
+                    </th>
+                    <th scope="col" className="text-right">
+                      {tx("Gross Margin Δ", "毛利变化 (pp)", "毛利變化 (pp)")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#293B4D] font-mono text-xs">
+                  {Object.entries(scenarioMatrix).map(([pname, cell]) => {
+                    const isValSelected = pname === "validation_selected";
+                    return (
+                      <tr key={pname}>
+                        <th
+                          scope="row"
+                          title={pname}
+                          className="px-3 py-2.5 text-left font-sans font-medium text-[#ECF2F8]"
+                        >
+                          <span>{formatPolicyName(pname, tx)}</span>
+                          {isValSelected && (
+                            <span className="ml-2 rounded border border-[#68869D] bg-[#172235] px-1.5 py-0.5 font-mono text-xs text-[#ABC0D2]">
+                              VAL α={cvar.selected?.alpha ?? 0}
+                            </span>
+                          )}
+                        </th>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ECF2F8]">
+                          $
+                          {cell.mean_total_cost_usd.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                          $
+                          {cell.p95_total_cost_usd.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap text-[#ECF2F8]">
+                          $
+                          {cell.cvar95_total_cost_usd.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                          {(cell.unfulfilled_order_ratio * 100).toFixed(2)}%
+                        </td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                          {((1 - cell.unfulfilled_order_ratio) * 100).toFixed(2)}%
+                        </td>
+                        <td
+                          className={`px-3 py-2.5 text-right whitespace-nowrap ${
+                            (cell.net_gross_margin_pct ?? 0) < 0
+                              ? "text-[#FF929C]"
+                              : "text-[#ECF2F8]"
+                          }`}
+                        >
+                          {cell.net_gross_margin_pct != null
+                            ? `${cell.net_gross_margin_pct.toFixed(2)}%`
+                            : "—"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-[#ABC0D2]">
+                          {cell.gross_margin_change_pct.toFixed(2)} pp
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : null}
+      </Panel>
+
+      {/* 4. P1 6-Action Freight Remediation Summary & Action Distribution (Own Provenance Label) */}
       {rem && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 text-xs">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
-              <div className="text-[11px] text-slate-400">
-                {zh ? "全量 147 天履约覆盖" : "Full 147-Day Fulfillment"}
+        <Panel
+          title={tx(
+            "P1 6-Action Freight Remediation Summary (Actions A–F · 147-Day Nominal)",
+            "P1 六类货代异常补救决策分布 (A–F · 147 天常规基准)",
+            "P1 六類貨代異常補救決策分佈 (A–F · 147 天常規基準)"
+          )}
+          subtitle={tx(
+            "Models 9,766 orders with sample Tianjin–Europe parameters (reported separately from the P2 stress matrix above).",
+            "基于天津→欧洲示例参数核算 9,766 单（与上方 P2 冲击矩阵分属独立审计表，不代表上方所选冲击结果）。",
+            "基於天津→歐洲示例參數核算 9,766 單（與上方 P2 衝擊矩陣分屬獨立審計表，不代表上方所選衝擊結果）。"
+          )}
+          right={
+            <span
+              title={`${auditMetadata(rem.parameter_source)} · ${auditMetadata(rem.load_source)}`}
+              className="rounded border border-[#293B4D] bg-[#111927] px-2.5 py-1 text-xs text-[#ABC0D2]"
+            >
+              {readableParamSource(rem.parameter_source, isZhCN, isZhTW)} ·{" "}
+              {readableSourceLabel(rem.load_source, isZhCN, isZhTW)}
+            </span>
+          }
+        >
+          <div className="cc-num mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 text-xs">
+            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
+              <div className="text-[#92A8BC]">
+                {tx("Full 147-Day Fulfillment", "全量 147 天履约覆盖", "全量 147 天履約覆蓋")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-emerald-300">
-                {rem.summary.fulfillment_rate_pct.toFixed(2)}% ({rem.days_evaluated}d, {rem.skipped_days} skipped)
+              <div className="mt-1 font-mono text-base font-semibold text-[#ECF2F8]">
+                {rem.summary.fulfillment_rate_pct.toFixed(2)}% ({rem.days_evaluated}d,{" "}
+                {rem.skipped_days} skipped)
               </div>
-              <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+              <div className="mt-1 font-mono text-xs text-[#92A8BC]">
                 Normal {rem.summary.normal_count.toLocaleString()} · Remediated{" "}
-                {rem.summary.remediated_count.toLocaleString()} · Unresolved {rem.summary.unresolved_count}
+                {rem.summary.remediated_count.toLocaleString()} · Unresolved{" "}
+                {rem.summary.unresolved_count}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
-              <div className="text-[11px] text-slate-400">
-                {zh ? "较无补救基线总成本节省" : "Total Cost Savings vs No-Remediation"}
+            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
+              <div className="text-[#92A8BC]">
+                {tx(
+                  "Total Cost Savings vs No-Remediation",
+                  "较无补救基线总成本节省",
+                  "較無補救基線總成本節省"
+                )}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-sky-300">
+              <div className="mt-1 font-mono text-base font-semibold text-[#6CD5B1]">
                 +${rem.baseline_comparison.optimal_vs_no_remediation.total_cost_savings_usd.toLocaleString()}
               </div>
-              <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                Fulfillment +{rem.baseline_comparison.optimal_vs_no_remediation.fulfillment_rate_gain_pct.toFixed(2)} pp
+              <div className="mt-1 font-mono text-xs text-[#ABC0D2]">
+                Fulfillment +
+                {rem.baseline_comparison.optimal_vs_no_remediation.fulfillment_rate_gain_pct.toFixed(
+                  2
+                )}{" "}
+                pp
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
-              <div className="text-[11px] text-slate-400">
-                {zh ? "净毛利 & 毛利率变化" : "Net Gross Profit & Margin"}
+            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
+              <div className="text-[#92A8BC]">
+                {tx("Net Gross Profit & Margin", "净毛利与毛利率变化", "淨毛利與毛利率變化")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-white">
-                ${rem.summary.net_gross_profit_usd.toLocaleString()} ({rem.summary.gross_margin_pct.toFixed(2)}%)
+              <div className="mt-1 font-mono text-base font-semibold text-[#ECF2F8]">
+                ${rem.summary.net_gross_profit_usd.toLocaleString()} (
+                {rem.summary.gross_margin_pct.toFixed(2)}%)
               </div>
-              <div className="mt-0.5 font-mono text-[10px] text-emerald-300">
-                Margin gain vs no-remediation: +
-                {rem.baseline_comparison.optimal_vs_no_remediation.gross_margin_gain_pct.toFixed(2)} pp
+              <div className="mt-1 font-mono text-xs text-[#6CD5B1]">
+                +{rem.baseline_comparison.optimal_vs_no_remediation.gross_margin_gain_pct.toFixed(2)}{" "}
+                pp vs no-remediation
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
-              <div className="text-[11px] text-slate-400">
-                {zh ? "审批权限分布 (3,193 补救单)" : "Approval Authority (3,193 Remediated)"}
+            <div className="rounded-lg border border-[#293B4D] bg-[#111927] p-3">
+              <div className="text-[#92A8BC]">
+                {tx(
+                  `Approval Authority (${rem.summary.remediated_count.toLocaleString()} Remediated)`,
+                  `审批权限分布 (${rem.summary.remediated_count.toLocaleString()} 补救单)`,
+                  `審批權限分佈 (${rem.summary.remediated_count.toLocaleString()} 補救單)`
+                )}
               </div>
-              <div className="mt-1 space-y-0.5 font-mono text-[10px] text-slate-300">
+              <div className="mt-1 space-y-0.5 font-mono text-xs text-[#ABC0D2]">
                 {Object.entries(rem.approval_counts).map(([role, cnt]) => (
-                  <div key={role} className="flex justify-between">
-                    <span className="truncate pr-2">{role}</span>
-                    <span className="text-sky-300">{cnt}</span>
+                  <div key={role} className="flex justify-between gap-2">
+                    <span className="truncate">{role}</span>
+                    <span className="text-[#ECF2F8]">{cnt}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-4">
-            <h3 className="mb-2 text-xs font-semibold text-slate-100">
-              {zh ? "P1 六类货代补救动作分布 (A–F)" : "P1 Remediation Action Distribution (Actions A–F)"}
-            </h3>
-            <div className="h-44 w-full">
+          <div className="rounded-lg border border-[#293B4D] bg-[#070C16] p-3">
+            <div className="mb-2 text-xs font-medium text-[#ABC0D2]">
+              {tx(
+                "Remediated Orders by Action (Zero Baseline)",
+                "补救订单动作分布（零基线，直接标值）",
+                "補救訂單動作分佈（零基線，直接標值）"
+              )}
+            </div>
+            <div className="h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={actionChartData} margin={{ top: 6, right: 16, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                  <XAxis dataKey="label" tick={{ fill: "#cbd5e1", fontSize: 10 }} />
-                  <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} />
-                  <Tooltip {...DARK_TOOLTIP} />
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                <BarChart data={actionChartData} margin={{ top: 18, right: 16, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+                  <XAxis dataKey="label" tick={CHART_AXIS_TICK} />
+                  <YAxis domain={[0, "auto"]} tick={CHART_AXIS_TICK} />
+                  <Tooltip {...CHART_TOOLTIP_STYLE} />
                   <Bar
                     dataKey="orders"
-                    name={zh ? "补救订单数" : "Remediated Orders"}
-                    fill="#38bdf8"
-                    radius={[4, 4, 0, 0]}
-                  />
+                    name={tx("Remediated Orders", "补救订单数", "補救訂單數")}
+                    fill={CHART_COLORS.accent}
+                    radius={[3, 3, 0, 0]}
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      dataKey="orders"
+                      position="top"
+                      fill={CHART_COLORS.tickInk}
+                      fontSize={12}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
-        </div>
+        </Panel>
       )}
 
-      {/* P2 CVaR95 & Extreme Stress Testing */}
-      {cvar && (
-        <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-950/75 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-slate-100">
-              {zh
-                ? "P2 CVaR95 风险厌恶优化与极端压力场景矩阵 (147 天)"
-                : "P2 CVaR95 Risk-Averse Optimization & Extreme Stress Matrix (147 Days)"}
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {Object.keys(cvar.matrix).map((sn) => (
-                <button
-                  key={sn}
-                  type="button"
-                  onClick={() => setScenario(sn)}
-                  aria-pressed={scenario === sn}
-                  className={`rounded-md border px-2 py-1 text-[10px] font-medium ${
-                    scenario === sn
-                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                      : "border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200"
-                  }`}
+      {/* 5. Independent 37-Day Exploratory Custom Stress Simulator */}
+      <Panel
+        title={tx(
+          "Independent 37-Day Custom Stress Explorer",
+          "独立 37 天自定义压力探索（不更新 147 天审计）",
+          "獨立 37 天自訂壓力探索（不更新 147 天審計）"
+        )}
+        subtitle={tx(
+          `Exploratory mode: ${modeTitleLabel}. Custom shock, severity, and α run on an isolated 37-day slice without updating the 147-day audit or validation selection.`,
+          `当前探索模式：${modeTitleLabel}。自定义冲击、强度与 α 仅用于 37 天切片探索，不改变上方 147 天冻结审计或验证集选型。`,
+          `目前探索模式：${modeTitleLabel}。自訂衝擊、強度與 α 僅用於 37 天切片探索，不改變上方 147 天凍結審計或驗證集選型。`
+        )}
+      >
+        {simError && (
+          <p
+            role="alert"
+            className="mb-3 rounded-lg border border-[#FF929C] bg-[#2B1720] p-3 text-xs text-[#ECF2F8]"
+          >
+            {simError}
+          </p>
+        )}
+
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runCustomStress();
+          }}
+        >
+          <FieldControl id={shockId} label={tx("Shock Type", "冲击类型", "衝擊類型")}>
+            <select
+              id={shockId}
+              value={simShock}
+              onChange={(e) => setSimShock(e.target.value)}
+              className="cc-control"
+            >
+              <option value="demand_surge">
+                {tx("Demand surge (demand_surge)", "需求激增 (demand_surge)", "需求激增 (demand_surge)")}
+              </option>
+              <option value="slot_reduction">
+                {tx("Slot reduction (slot_reduction)", "舱位缩减 (slot_reduction)", "艙位縮減 (slot_reduction)")}
+              </option>
+              <option value="freight_rate_spike">
+                {tx("Freight rate spike (freight_rate_spike)", "运价飙升 (freight_rate_spike)", "運價飆升 (freight_rate_spike)")}
+              </option>
+              <option value="sailing_cancellation">
+                {tx("Sailing cancellation (sailing_cancellation)", "航次取消 (sailing_cancellation)", "航次取消 (sailing_cancellation)")}
+              </option>
+            </select>
+          </FieldControl>
+
+          <FieldControl id={sevId} label={tx("Severity (0.25–2.0)", "冲击强度 (0.25–2.0)", "衝擊強度 (0.25–2.0)")}>
+            <input
+              id={sevId}
+              type="number"
+              step="0.25"
+              min="0.25"
+              max="2.0"
+              value={simSev}
+              onChange={(e) => setSimSev(e.target.value)}
+              className="cc-control w-28 font-mono"
+            />
+          </FieldControl>
+
+          <FieldControl id={alphaId} label="CVaR α (0–1)">
+            <input
+              id={alphaId}
+              type="number"
+              step="0.1"
+              min="0"
+              max="1"
+              value={simAlpha}
+              onChange={(e) => setSimAlpha(e.target.value)}
+              className="cc-control w-24 font-mono"
+            />
+          </FieldControl>
+
+          <button
+            type="submit"
+            disabled={simBusy}
+            data-testid="run-cvar-sim"
+            className="cc-btn-primary"
+          >
+            {simBusy ? "…" : tx("Simulate Stress", "运行 37 天探索仿真", "執行 37 天探索模擬")}
+          </button>
+        </form>
+
+        {simRes && (
+          <div className="mt-4 space-y-3" data-testid="cvar-sim-result">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#ABC0D2]">
+              <span className="font-mono">
+                {tx("Executed params: ", "实测运行参数：", "實測執行參數：")}
+                shock={simRes.shock_type} · severity={simRes.severity} · α={simRes.cvar_alpha} ·{" "}
+                {simRes.days_evaluated}d ({simRunMode})
+              </span>
+              {simParamsChanged && (
+                <span className="rounded border border-[#F3BA69] bg-[#261E14] px-2 py-0.5 text-xs text-[#F3BA69]">
+                  {tx("Inputs edited · stale result", "参数已修改 · 结果待重算", "參數已修改 · 結果待重算")}
+                </span>
+              )}
+            </div>
+
+            <div className="cc-num grid grid-cols-1 gap-3 sm:grid-cols-3 font-mono text-xs">
+              {(
+                [
+                  [tx("No Remediation", "无补救基线", "無補救基線"), simRes.baseline_no_remediation],
+                  [tx("Static Heuristic", "固定启发式", "固定啟發式"), simRes.static_heuristic_remediation],
+                  [
+                    `${tx("Custom CVaR", "自定义 CVaR", "自訂 CVaR")} (α=${simRes.cvar_alpha})`,
+                    simRes.custom_cvar_policy,
+                  ],
+                ] as const
+              ).map(([lbl, c]) => (
+                <div
+                  key={lbl}
+                  className="rounded-lg border border-[#293B4D] bg-[#111927] p-3"
                 >
-                  {zh ? SCENARIO_LABELS[sn]?.zh ?? sn : SCENARIO_LABELS[sn]?.en ?? sn}
-                </button>
+                  <div className="font-sans font-semibold text-[#ECF2F8]">{lbl}</div>
+                  <div className="mt-1.5 text-[#ECF2F8]">
+                    Mean ${c.mean_total_cost_usd.toFixed(0)} ·{" "}
+                    <strong>CVaR95 ${c.cvar95_total_cost_usd.toFixed(0)}</strong>
+                  </div>
+                  <div className="mt-1 text-[#ABC0D2]">
+                    Unfulfilled {(c.unfulfilled_order_ratio * 100).toFixed(2)}% · Margin Δ{" "}
+                    {c.gross_margin_change_pct.toFixed(2)} pp
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
-                <tr>
-                  <th scope="col" className="py-1.5 pr-3">Policy</th>
-                  <th scope="col" className="py-1.5 pr-3">Mean Cost/d</th>
-                  <th scope="col" className="py-1.5 pr-3">P95 Cost/d</th>
-                  <th scope="col" className="py-1.5 pr-3">CVaR95/d</th>
-                  <th scope="col" className="py-1.5 pr-3">Unfulfilled %</th>
-                  <th scope="col" className="py-1.5 pr-3">Fulfilled %</th>
-                  <th scope="col" className="py-1.5 pr-3">Net Margin %</th>
-                  <th scope="col" className="py-1.5">Gross Margin Δ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
-                {Object.entries(scenarioMatrix).map(([pname, cell]) => (
-                  <tr
-                    key={pname}
-                    className={pname.startsWith("cvar95") ? "bg-cyan-500/8" : ""}
-                  >
-                    <td className="py-1.5 pr-3 font-sans text-slate-200">{pname}</td>
-                    <td className="py-1.5 pr-3 text-slate-100">
-                      ${cell.mean_total_cost_usd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="py-1.5 pr-3 text-amber-300">
-                      ${cell.p95_total_cost_usd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="py-1.5 pr-3 font-semibold text-cyan-300">
-                      ${cell.cvar95_total_cost_usd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="py-1.5 pr-3 text-emerald-300">
-                      {(cell.unfulfilled_order_ratio * 100).toFixed(2)}%
-                    </td>
-                    <td className="py-1.5 text-slate-300">
-                      {((1 - cell.unfulfilled_order_ratio) * 100).toFixed(2)}%
-                    </td>
-                    <td className="py-1.5 text-slate-300">{cell.net_gross_margin_pct?.toFixed(2) ?? "—"}%</td>
-                    <td className="py-1.5 text-slate-300">
-                      {cell.gross_margin_change_pct.toFixed(2)} pp
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Interactive Custom Stress Simulator */}
-          <div className="border-t border-slate-800 pt-3">
-            <p className="text-xs text-amber-200">{mode === "isolated" ? "隔离探索 / Isolated exploratory" : "历史模拟 / Legacy simulation"}: 37-day slice; custom α and severity do not update the frozen 147-day audit or validation selection.</p>
-            {simError && <p role="alert" className="text-rose-300">{simError}</p>}
-            <form
-              className="flex flex-wrap items-end gap-3 text-xs"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCustomStress();
-              }}
-            >
-              <label htmlFor={shockId}>
-                {zh ? "冲击类型" : "Shock"}
-                <br />
-                <select
-                  id={shockId}
-                  value={simShock}
-                  onChange={(e) => setSimShock(e.target.value)}
-                  className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-sky-200"
-                >
-                  <option value="demand_surge">demand_surge</option>
-                  <option value="slot_reduction">slot_reduction</option>
-                  <option value="freight_rate_spike">freight_rate_spike</option>
-                  <option value="sailing_cancellation">sailing_cancellation</option>
-                </select>
-              </label>
-              <label htmlFor={sevId}>
-                {zh ? "强度 (0.25–2.0)" : "Severity"}
-                <br />
-                <input
-                  id={sevId}
-                  type="number"
-                  step="0.25"
-                  min="0.25"
-                  max="2.0"
-                  value={simSev}
-                  onChange={(e) => setSimSev(e.target.value)}
-                  className="w-20 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-sky-200"
-                />
-              </label>
-              <label htmlFor={alphaId}>
-                CVaR α (0–1)
-                <br />
-                <input
-                  id={alphaId}
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="1"
-                  value={simAlpha}
-                  onChange={(e) => setSimAlpha(e.target.value)}
-                  className="w-20 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-sky-200"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={simBusy}
-                data-testid="run-cvar-sim"
-                className="rounded-lg bg-cyan-400 px-3.5 py-1.5 font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-50"
-              >
-                {simBusy ? "…" : zh ? "运行自定义压力仿真" : "Simulate Stress"}
-              </button>
-            </form>
-
-            {simRes && (
-              <div
-                className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 font-mono text-[11px]"
-                data-testid="cvar-sim-result"
-              >
-                {(
-                  [
-                    ["No Remediation", simRes.baseline_no_remediation],
-                    ["Static Heuristic", simRes.static_heuristic_remediation],
-                    [`Custom CVaR (α=${simRes.cvar_alpha})`, simRes.custom_cvar_policy],
-                  ] as const
-                ).map(([lbl, c]) => (
-                  <div key={lbl} className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
-                    <div className="font-sans font-semibold text-cyan-200">{lbl}</div>
-                    <div className="mt-1 text-slate-100">
-                      Mean ${c.mean_total_cost_usd.toFixed(0)} · CVaR95 ${c.cvar95_total_cost_usd.toFixed(0)}
-                    </div>
-                    <div className="text-slate-400">
-                      Unfulfilled {(c.unfulfilled_order_ratio * 100).toFixed(2)}% · Margin Δ{" "}
-                      {c.gross_margin_change_pct.toFixed(2)} pp
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
+        )}
+      </Panel>
+    </div>
   );
 }

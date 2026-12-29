@@ -1,0 +1,2170 @@
+{
+  "browser": "159.0.8154.113",
+  "environment": "Local production build with a separate offline FastAPI, system fonts, no external resources, real LCL requests. CSS pixels at DPR 1.",
+  "cases": [
+    {
+      "mode": "cold",
+      "lang": "en",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "en",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          186.98,
+          334.5,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "en",
+      "width": 1366,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          895.13,
+          940.5,
+          45.38,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1169.48,
+          1317,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          948.41,
+          993.78,
+          45.38,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1243.48,
+          1391,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "en",
+      "width": 320,
+      "height": 768,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "en",
+      "width": 1366,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          895.13,
+          940.5,
+          45.38,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1169.48,
+          1317,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "en",
+      "width": 390,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          186.98,
+          334.5,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          948.41,
+          993.78,
+          45.38,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1243.48,
+          1391,
+          147.52,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "en",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "en",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          186.98,
+          334.5,
+          147.52,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-CN",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-CN",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-CN",
+      "width": 1366,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          912.16,
+          952.16,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1200.03,
+          1317,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-CN",
+      "width": 1440,
+      "height": 900,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          965.44,
+          1005.44,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1274.03,
+          1391,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-CN",
+      "width": 320,
+      "height": 768,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-CN",
+      "width": 1366,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          912.16,
+          952.16,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1200.03,
+          1317,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-CN",
+      "width": 390,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-CN",
+      "width": 1440,
+      "height": 900,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          965.44,
+          1005.44,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1274.03,
+          1391,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "zh-CN",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "zh-CN",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-TW",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-TW",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-TW",
+      "width": 1366,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          912.16,
+          952.16,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1200.03,
+          1317,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "cold",
+      "lang": "zh-TW",
+      "width": 1440,
+      "height": 900,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          965.44,
+          1005.44,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1274.03,
+          1391,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-TW",
+      "width": 320,
+      "height": 768,
+      "from": 1440,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-TW",
+      "width": 1366,
+      "height": 768,
+      "from": 320,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1366,
+        "rootWidth": 1366,
+        "main": [
+          1150,
+          1150
+        ],
+        "gridColumns": [
+          776.156,
+          301.828
+        ],
+        "chart": [
+          734,
+          734
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          912.16,
+          952.16,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.02,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.02,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          1200.03,
+          1317,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-TW",
+      "width": 390,
+      "height": 768,
+      "from": 1366,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "resize",
+      "lang": "zh-TW",
+      "width": 1440,
+      "height": 900,
+      "from": 390,
+      "pointer": "click",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 1440,
+        "rootWidth": 1440,
+        "main": [
+          1224,
+          1224
+        ],
+        "gridColumns": [
+          829.438,
+          322.562
+        ],
+        "chart": [
+          787,
+          787
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          965.44,
+          1005.44,
+          40,
+          24
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 13.96,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 13.96,
+          "inside": true
+        }
+      ],
+      "splitMinPx": 13.73,
+      "apply": {
+        "bounds": [
+          1274.03,
+          1391,
+          116.97,
+          36.38
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "zh-TW",
+      "width": 320,
+      "height": 768,
+      "from": 320,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 320,
+        "rootWidth": 320,
+        "main": [
+          320,
+          320
+        ],
+        "gridColumns": [
+          288
+        ],
+        "chart": [
+          254,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          136,
+          208,
+          72,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 188,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          33,
+          287,
+          254,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    },
+    {
+      "mode": "touch",
+      "lang": "zh-TW",
+      "width": 390,
+      "height": 768,
+      "from": 390,
+      "pointer": "tap",
+      "documentRetained": true,
+      "layout": {
+        "enabled": 96,
+        "total": 97,
+        "documentWidth": 390,
+        "rootWidth": 390,
+        "main": [
+          390,
+          390
+        ],
+        "gridColumns": [
+          358
+        ],
+        "chart": [
+          324,
+          722
+        ],
+        "outside": [],
+        "clipped": [],
+        "notFocusable": [],
+        "obscured": [],
+        "wide": []
+      },
+      "floor": {
+        "bounds": [
+          159.33,
+          254.67,
+          95.34,
+          36
+        ],
+        "pressed": "true",
+        "allBoxes": 59,
+        "floorBoxes": 10,
+        "expected": 10
+      },
+      "labels": [
+        {
+          "text": "SYN-MCH-04#001",
+          "pixels": 12.8,
+          "inside": true
+        },
+        {
+          "text": "CoG",
+          "pixels": 12.8,
+          "inside": true
+        }
+      ],
+      "keyboardPan": 153,
+      "splitMinPx": 12.8,
+      "apply": {
+        "bounds": [
+          173.55,
+          290.52,
+          116.97,
+          44
+        ],
+        "planStatus": 200,
+        "compareStatus": 200,
+        "unchangedPayload": true,
+        "placements": 59,
+        "units": 59,
+        "selectedAfter": "",
+        "reEnabled": true
+      }
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "failedRequests": [],
+  "failures": []
+}
