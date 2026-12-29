@@ -1,0 +1,733 @@
+{
+  "experiments": [
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_sequential",
+        "generator": "legacy_benchmark",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.legacy_benchmark.online_sequential",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5770766.91,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 117.93,
+      "solver_status": {
+        "ONLINE_SEQUENTIAL": 147
+      },
+      "solver_version": "sequential rule v3.1",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_wave_4h",
+        "generator": "legacy_benchmark",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.legacy_benchmark.online_wave_4h",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5722717.53,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 1624.76,
+      "solver_status": {
+        "FEASIBLE": 2,
+        "OPTIMAL": 145
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_wave_8h",
+        "generator": "legacy_benchmark",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.legacy_benchmark.online_wave_8h",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5661808.99,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 2243.73,
+      "solver_status": {
+        "FEASIBLE": 4,
+        "OPTIMAL": 143
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "oracle_batch",
+        "generator": "legacy_benchmark",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.legacy_benchmark.oracle_batch",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5476112.16,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 3555.39,
+      "solver_status": {
+        "FEASIBLE": 5,
+        "OPTIMAL": 142
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_sequential",
+        "generator": "deterministic_streaming",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.deterministic_streaming.online_sequential",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5787731.07,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 118.83,
+      "solver_status": {
+        "ONLINE_SEQUENTIAL": 147
+      },
+      "solver_version": "sequential rule v3.1",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_wave_4h",
+        "generator": "deterministic_streaming",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.deterministic_streaming.online_wave_4h",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5740534.59,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 1568.49,
+      "solver_status": {
+        "FEASIBLE": 1,
+        "OPTIMAL": 146
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "online_wave_8h",
+        "generator": "deterministic_streaming",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.deterministic_streaming.online_wave_8h",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5675056.19,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 2187.59,
+      "solver_status": {
+        "OPTIMAL": 147
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    },
+    {
+      "business_assumptions": {
+        "arrival_mode": "oracle_batch",
+        "generator": "deterministic_streaming",
+        "parameter_source": "simulated_assumption",
+        "policy": "D",
+        "scenario": "demand_surge",
+        "study": "historical_reanalysis",
+        "time_unit": "hour"
+      },
+      "dataset_digest": "33e26251c14c45b7f76484c8b754fbe4abdb3be6b2118b21808e23860d2a70e7",
+      "experiment_id": "demand_surge.D.deterministic_streaming.oracle_batch",
+      "git_commit": "706ff3779b1ae71c3dc9eeeea346ce2599a87f03",
+      "objective_value": 5481208.77,
+      "optimality_gap": null,
+      "random_seed": 2028,
+      "runtime_ms": 3215.68,
+      "solver_status": {
+        "FEASIBLE": 6,
+        "OPTIMAL": 141
+      },
+      "solver_version": "ortools 9.15.6755",
+      "test_period": [
+        "2017-09-06",
+        "2018-01-30"
+      ],
+      "train_period": [
+        "2015-01-02",
+        "2017-03-07"
+      ],
+      "validation_period": [
+        "2017-03-17",
+        "2017-09-04"
+      ]
+    }
+  ],
+  "prefix": {
+    "deterministic_streaming": {
+      "cuts": 9619,
+      "mismatches": 0
+    },
+    "legacy_benchmark": {
+      "cuts": 9619,
+      "mismatches": 8307
+    }
+  },
+  "replay": {
+    "demand_surge.D.deterministic_streaming.online_sequential": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 160947.94,
+      "daily_loss_cvar95_usd": 160947.9422,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10616.88,
+      "fulfilled_order_ratio": 0.645511,
+      "mean_total_cost_usd": 39372.32,
+      "net_gross_margin_pct": -10.6932,
+      "net_gross_profit_usd": -559108.8,
+      "normal_count": 8155,
+      "p1_vip_unresolved_count": 895,
+      "p2_corp_unresolved_count": 1118,
+      "p3_std_unresolved_count": 3846,
+      "p95_total_cost_usd": 126580.77,
+      "remediated_count": 2514,
+      "sla_delayed_orders_count": 1249,
+      "total_buying_cost_usd": 2031459.9,
+      "total_cost_usd": 5787731.07,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174827.02,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5228622.27,
+      "total_sla_penalty_usd": 41280.11,
+      "total_unresolved_penalty_usd": 3540164.04,
+      "unfulfilled_order_ratio": 0.354489,
+      "unresolved_count": 5859
+    },
+    "demand_surge.D.deterministic_streaming.online_wave_4h": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 159694.41,
+      "daily_loss_cvar95_usd": 159694.4069,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10584.85,
+      "fulfilled_order_ratio": 0.658761,
+      "mean_total_cost_usd": 39051.26,
+      "net_gross_margin_pct": -9.7906,
+      "net_gross_profit_usd": -511912.32,
+      "normal_count": 8155,
+      "p1_vip_unresolved_count": 862,
+      "p2_corp_unresolved_count": 1067,
+      "p3_std_unresolved_count": 3711,
+      "p95_total_cost_usd": 126265.74,
+      "remediated_count": 2733,
+      "sla_delayed_orders_count": 1500,
+      "total_buying_cost_usd": 2124947.05,
+      "total_cost_usd": 5740534.59,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174658.78,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5228622.27,
+      "total_sla_penalty_usd": 53317.53,
+      "total_unresolved_penalty_usd": 3387611.23,
+      "unfulfilled_order_ratio": 0.341239,
+      "unresolved_count": 5640
+    },
+    "demand_surge.D.deterministic_streaming.online_wave_8h": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 156413.89,
+      "daily_loss_cvar95_usd": 156413.892,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10524.63,
+      "fulfilled_order_ratio": 0.675399,
+      "mean_total_cost_usd": 38605.82,
+      "net_gross_margin_pct": -8.5383,
+      "net_gross_profit_usd": -446433.92,
+      "normal_count": 8155,
+      "p1_vip_unresolved_count": 842,
+      "p2_corp_unresolved_count": 1020,
+      "p3_std_unresolved_count": 3503,
+      "p95_total_cost_usd": 124590.54,
+      "remediated_count": 3008,
+      "sla_delayed_orders_count": 1808,
+      "total_buying_cost_usd": 2254276.5,
+      "total_cost_usd": 5675056.19,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174671.38,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5228622.27,
+      "total_sla_penalty_usd": 68592.35,
+      "total_unresolved_penalty_usd": 3177515.96,
+      "unfulfilled_order_ratio": 0.324601,
+      "unresolved_count": 5365
+    },
+    "demand_surge.D.deterministic_streaming.oracle_batch": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 152552.64,
+      "daily_loss_cvar95_usd": 152552.6357,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10052.76,
+      "fulfilled_order_ratio": 0.749395,
+      "mean_total_cost_usd": 37287.13,
+      "net_gross_margin_pct": -4.8308,
+      "net_gross_profit_usd": -252586.5,
+      "normal_count": 8155,
+      "p1_vip_unresolved_count": 517,
+      "p2_corp_unresolved_count": 1152,
+      "p3_std_unresolved_count": 2473,
+      "p95_total_cost_usd": 118406.17,
+      "remediated_count": 4231,
+      "sla_delayed_orders_count": 3268,
+      "total_buying_cost_usd": 2627010.0,
+      "total_cost_usd": 5481208.77,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 173894.19,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5228622.27,
+      "total_sla_penalty_usd": 126662.73,
+      "total_unresolved_penalty_usd": 2553641.85,
+      "unfulfilled_order_ratio": 0.250605,
+      "unresolved_count": 4142
+    },
+    "demand_surge.D.legacy_benchmark.online_sequential": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 162569.65,
+      "daily_loss_cvar95_usd": 162569.6508,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10610.05,
+      "fulfilled_order_ratio": 0.646963,
+      "mean_total_cost_usd": 39256.92,
+      "net_gross_margin_pct": -10.3475,
+      "net_gross_profit_usd": -541136.72,
+      "normal_count": 8157,
+      "p1_vip_unresolved_count": 863,
+      "p2_corp_unresolved_count": 1120,
+      "p3_std_unresolved_count": 3852,
+      "p95_total_cost_usd": 131038.43,
+      "remediated_count": 2536,
+      "sla_delayed_orders_count": 1283,
+      "total_buying_cost_usd": 2051294.7,
+      "total_cost_usd": 5770766.91,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174578.69,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5229630.19,
+      "total_sla_penalty_usd": 44330.58,
+      "total_unresolved_penalty_usd": 3500562.94,
+      "unfulfilled_order_ratio": 0.353037,
+      "unresolved_count": 5835
+    },
+    "demand_surge.D.legacy_benchmark.online_wave_4h": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 161391.21,
+      "daily_loss_cvar95_usd": 161391.206,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10566.95,
+      "fulfilled_order_ratio": 0.662149,
+      "mean_total_cost_usd": 38930.05,
+      "net_gross_margin_pct": -9.4287,
+      "net_gross_profit_usd": -493087.34,
+      "normal_count": 8157,
+      "p1_vip_unresolved_count": 826,
+      "p2_corp_unresolved_count": 1063,
+      "p3_std_unresolved_count": 3695,
+      "p95_total_cost_usd": 129745.82,
+      "remediated_count": 2787,
+      "sla_delayed_orders_count": 1567,
+      "total_buying_cost_usd": 2146144.9,
+      "total_cost_usd": 5722717.53,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174728.04,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5229630.19,
+      "total_sla_penalty_usd": 57388.17,
+      "total_unresolved_penalty_usd": 3344456.42,
+      "unfulfilled_order_ratio": 0.337851,
+      "unresolved_count": 5584
+    },
+    "demand_surge.D.legacy_benchmark.online_wave_8h": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 157987.51,
+      "daily_loss_cvar95_usd": 157987.5146,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10512.83,
+      "fulfilled_order_ratio": 0.67673,
+      "mean_total_cost_usd": 38515.71,
+      "net_gross_margin_pct": -8.264,
+      "net_gross_profit_usd": -432178.8,
+      "normal_count": 8157,
+      "p1_vip_unresolved_count": 810,
+      "p2_corp_unresolved_count": 1010,
+      "p3_std_unresolved_count": 3523,
+      "p95_total_cost_usd": 128351.92,
+      "remediated_count": 3028,
+      "sla_delayed_orders_count": 1838,
+      "total_buying_cost_usd": 2264964.5,
+      "total_cost_usd": 5661808.99,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174635.42,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5229630.19,
+      "total_sla_penalty_usd": 70928.59,
+      "total_unresolved_penalty_usd": 3151280.48,
+      "unfulfilled_order_ratio": 0.32327,
+      "unresolved_count": 5343
+    },
+    "demand_surge.D.legacy_benchmark.oracle_batch": {
+      "constraints_checked_days": 147,
+      "cvar95_total_cost_usd": 154485.97,
+      "daily_loss_cvar95_usd": 154485.9744,
+      "days_evaluated": 147,
+      "expected_residual_breaches": 10042.41,
+      "fulfilled_order_ratio": 0.750303,
+      "mean_total_cost_usd": 37252.46,
+      "net_gross_margin_pct": -4.7132,
+      "net_gross_profit_usd": -246481.97,
+      "normal_count": 8157,
+      "p1_vip_unresolved_count": 505,
+      "p2_corp_unresolved_count": 1141,
+      "p3_std_unresolved_count": 2481,
+      "p95_total_cost_usd": 123064.16,
+      "remediated_count": 4244,
+      "sla_delayed_orders_count": 3277,
+      "total_buying_cost_usd": 2628769.3,
+      "total_cost_usd": 5476112.16,
+      "total_orders": 16528,
+      "total_remediation_cost_usd": 174004.71,
+      "total_reservation_cost_usd": 0.0,
+      "total_selling_revenue_usd": 5229630.19,
+      "total_sla_penalty_usd": 126621.89,
+      "total_unresolved_penalty_usd": 2546716.26,
+      "unfulfilled_order_ratio": 0.249697,
+      "unresolved_count": 4127
+    }
+  },
+  "selection": {
+    "alpha": 0.0,
+    "buffers": {
+      "air_kg": 0.0,
+      "air_slots": 0,
+      "alt": 0,
+      "spot": 0,
+      "standby": 24
+    }
+  },
+  "simulation": {
+    "days": 1000,
+    "profiles": {
+      "key_account_batch": {
+        "NegativeBinomial": {
+          "daily_mean": 98.374,
+          "daily_variance": 2289.4101,
+          "p95_daily_peak_hour_count": 106.04999999999995
+        },
+        "NonHomogeneousPoissonProcess": {
+          "daily_mean": 99.005,
+          "daily_variance": 103.015,
+          "p95_daily_peak_hour_count": 40.0
+        },
+        "parameters": {
+          "base_rate": 3.0,
+          "dispersion": 0.5,
+          "parameter_source": "simulated_assumption",
+          "peak_factor": 10,
+          "peak_hours": [
+            10
+          ]
+        }
+      },
+      "month_end": {
+        "NegativeBinomial": {
+          "daily_mean": 114.662,
+          "daily_variance": 524.2418,
+          "p95_daily_peak_hour_count": 34.0
+        },
+        "NonHomogeneousPoissonProcess": {
+          "daily_mean": 113.673,
+          "daily_variance": 116.1681,
+          "p95_daily_peak_hour_count": 17.0
+        },
+        "parameters": {
+          "base_rate": 3.0,
+          "dispersion": 2.0,
+          "parameter_source": "simulated_assumption",
+          "peak_factor": 3,
+          "peak_hours": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "near_cutoff": {
+        "NegativeBinomial": {
+          "daily_mean": 95.965,
+          "daily_variance": 456.6118,
+          "p95_daily_peak_hour_count": 44.0
+        },
+        "NonHomogeneousPoissonProcess": {
+          "daily_mean": 95.723,
+          "daily_variance": 92.6643,
+          "p95_daily_peak_hour_count": 23.0
+        },
+        "parameters": {
+          "base_rate": 3.0,
+          "dispersion": 2.0,
+          "parameter_source": "simulated_assumption",
+          "peak_factor": 5,
+          "peak_hours": [
+            15,
+            16
+          ]
+        }
+      },
+      "pre_holiday": {
+        "NegativeBinomial": {
+          "daily_mean": 108.289,
+          "daily_variance": 415.9935,
+          "p95_daily_peak_hour_count": 29.0
+        },
+        "NonHomogeneousPoissonProcess": {
+          "daily_mean": 107.899,
+          "daily_variance": 110.8048,
+          "p95_daily_peak_hour_count": 15.0
+        },
+        "parameters": {
+          "base_rate": 3.0,
+          "dispersion": 2.0,
+          "parameter_source": "simulated_assumption",
+          "peak_factor": 2.5,
+          "peak_hours": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      },
+      "weekday": {
+        "NegativeBinomial": {
+          "daily_mean": 87.088,
+          "daily_variance": 272.6783,
+          "p95_daily_peak_hour_count": 20.0
+        },
+        "NonHomogeneousPoissonProcess": {
+          "daily_mean": 86.843,
+          "daily_variance": 90.9624,
+          "p95_daily_peak_hour_count": 11.0
+        },
+        "parameters": {
+          "base_rate": 3.0,
+          "dispersion": 2.0,
+          "parameter_source": "simulated_assumption",
+          "peak_factor": 1.5,
+          "peak_hours": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        }
+      }
+    },
+    "seed": 2028
+  },
+  "temporal": {
+    "demand_surge": {
+      "checks": {
+        "arrival_boundary": true,
+        "delete_future": true,
+        "future_price": true,
+        "future_priority": true,
+        "immutable_and_conserved": true,
+        "seed_repeatability": true,
+        "test_isolation": true
+      },
+      "days": 147,
+      "hourly_prefixes": 3520,
+      "resource_violations": 0
+    },
+    "freight_rate_spike": {
+      "checks": {
+        "arrival_boundary": true,
+        "delete_future": true,
+        "future_price": true,
+        "future_priority": true,
+        "immutable_and_conserved": true,
+        "seed_repeatability": true,
+        "test_isolation": true
+      },
+      "days": 147,
+      "hourly_prefixes": 3520,
+      "resource_violations": 0
+    },
+    "nominal": {
+      "checks": {
+        "arrival_boundary": true,
+        "delete_future": true,
+        "future_price": true,
+        "future_priority": true,
+        "immutable_and_conserved": true,
+        "seed_repeatability": true,
+        "test_isolation": true
+      },
+      "days": 147,
+      "hourly_prefixes": 3520,
+      "resource_violations": 0
+    },
+    "sailing_cancellation": {
+      "checks": {
+        "arrival_boundary": true,
+        "delete_future": true,
+        "future_price": true,
+        "future_priority": true,
+        "immutable_and_conserved": true,
+        "seed_repeatability": true,
+        "test_isolation": true
+      },
+      "days": 147,
+      "hourly_prefixes": 3520,
+      "resource_violations": 0
+    },
+    "slot_reduction": {
+      "checks": {
+        "arrival_boundary": true,
+        "delete_future": true,
+        "future_price": true,
+        "future_priority": true,
+        "immutable_and_conserved": true,
+        "seed_repeatability": true,
+        "test_isolation": true
+      },
+      "days": 147,
+      "hourly_prefixes": 3520,
+      "resource_violations": 0
+    }
+  }
+}
