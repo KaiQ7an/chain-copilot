@@ -16,6 +16,40 @@ from src.api.main import app
 client = TestClient(app)
 
 
+def _has_local_dataco() -> bool:
+    proc, raw = odr._resolve_dataco_paths()
+    return proc is not None and raw is not None
+
+
+def _assert_replay_provenance(
+    prov: dict[str, object],
+    *,
+    is_stress: bool,
+    has_dataco: bool | None = None,
+) -> None:
+    """Strictly validate replay provenance against local DataCo availability."""
+    expected_historical = _has_local_dataco() if has_dataco is None else has_dataco
+    assert prov["is_stress_counterfactual"] is is_stress
+    if expected_historical:
+        assert prov["replay_data_source"] == "historical_reanalysis_dataco_147d"
+        assert prov["is_synthetic"] is False
+        if is_stress:
+            assert prov["mode"] == "historical_stress_counterfactual"
+            assert str(prov["label"]).startswith("Historical Stress Counterfactual")
+        else:
+            assert prov["mode"] == "historical_reanalysis"
+            assert prov["label"] == "Historical Reanalysis (147-day DataCo)"
+    else:
+        assert prov["replay_data_source"] == "synthetic_fallback_panel"
+        assert prov["is_synthetic"] is True
+        assert prov["mode"] == "synthetic_fallback_simulation"
+        assert "Historical Reanalysis (147-day DataCo)" not in str(prov["label"])
+        if is_stress:
+            assert str(prov["label"]).startswith("Synthetic Fallback Stress Simulation")
+        else:
+            assert "Synthetic" in str(prov["label"])
+
+
 def test_get_online_decision_study_contract_and_provenance():
     res = client.get("/api/v1/online-decision/study")
     assert res.status_code == 200
@@ -34,6 +68,14 @@ def test_get_online_decision_study_contract_and_provenance():
     assert prov["causal_prefix_invariance_passed"] is True
     assert prov["oracle_lower_bound_passed"] is True
     assert prov["v26_parity_exact"] is True
+    has_dataco = _has_local_dataco()
+    assert prov["replay_is_synthetic"] is (not has_dataco)
+    assert prov["replay_data_source"] == (
+        "historical_reanalysis_dataco_147d" if has_dataco else "synthetic_fallback_panel"
+    )
+    assert prov["replay_mode"] == (
+        "historical_reanalysis" if has_dataco else "synthetic_fallback_simulation"
+    )
 
     policy_ids = [p["policy_id"] for p in body["policies"]]
     for required in (
@@ -142,9 +184,7 @@ def test_post_replay_live_policies_and_counterfactuals(policy: str, compare_poli
     body = res.json()
     raw_text = json.dumps(body)
     assert "/Users/" not in raw_text
-    assert body["provenance"]["mode"] == "historical_stress_counterfactual"
-    assert body["provenance"]["is_stress_counterfactual"] is True
-    assert body["provenance"]["is_synthetic"] is False
+    _assert_replay_provenance(body["provenance"], is_stress=True)
     assert len(body["hourly_timeline"]) == 24
     assert body["summary"]["exception_count"] == len(body["steps"])
     assert len(body["steps"]) > 0
@@ -180,6 +220,7 @@ def test_post_replay_date_lookup_and_error_validation():
     )
     assert ok.status_code == 200
     assert ok.json()["request"]["date"] == valid_date
+    _assert_replay_provenance(ok.json()["provenance"], is_stress=False)
 
     # Invalid policy -> 422
     bad_pol = client.post(
@@ -278,7 +319,7 @@ def test_replay_separates_accounting_oracle_from_risk_reference_and_labels_stres
         assert s["offline_oracle"]["total_cost_usd"] == acct["total_cost_usd"]
         assert acct["total_cost_usd"] <= risk["total_cost_usd"] + 1e-6
         assert acct["total_cost_usd"] <= s["policy"]["total_cost_usd"] + 1e-6
-        assert body["provenance"]["is_stress_counterfactual"] is False
+        _assert_replay_provenance(body["provenance"], is_stress=False)
 
     # Stress counterfactual provenance when budget_scale != 1.0
     stress = client.post(
@@ -293,8 +334,7 @@ def test_replay_separates_accounting_oracle_from_risk_reference_and_labels_stres
     )
     assert stress.status_code == 200
     prov = stress.json()["provenance"]
-    assert prov["is_stress_counterfactual"] is True
-    assert prov["mode"] in ("historical_stress_counterfactual", "synthetic_fallback_simulation")
+    _assert_replay_provenance(prov, is_stress=True)
     assert prov["label"] != "Historical Reanalysis (147-day DataCo)"
 
 
@@ -315,12 +355,20 @@ def test_synthetic_fallback_replay_never_claims_historical_reanalysis(monkeypatc
             json={"day_index": 5, "policy": "online_dual_bid_price", "compare_policy": "myopic_online"},
         )
         assert replay_res.status_code == 200
-        r_prov = replay_res.json()["provenance"]
-        assert r_prov["replay_data_source"] == "synthetic_fallback_panel"
-        assert r_prov["mode"] == "synthetic_fallback_simulation"
-        assert r_prov["is_synthetic"] is True
-        assert "Synthetic" in r_prov["label"]
-        assert "Historical Reanalysis (147-day DataCo)" not in r_prov["label"]
+        _assert_replay_provenance(replay_res.json()["provenance"], is_stress=False, has_dataco=False)
+
+        stress_res = client.post(
+            "/api/v1/online-decision/replay",
+            json={
+                "day_index": 5,
+                "policy": "online_dual_bid_price",
+                "compare_policy": "myopic_online",
+                "budget_scale": 0.85,
+                "capacity_scale": 1.0,
+            },
+        )
+        assert stress_res.status_code == 200
+        _assert_replay_provenance(stress_res.json()["provenance"], is_stress=True, has_dataco=False)
     finally:
         odr._load_replay_panels_cached.cache_clear()
 
