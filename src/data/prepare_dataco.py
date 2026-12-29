@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -40,6 +41,7 @@ from src.data.leakage_audit import (
 
 RAW_DATACO_PATH = settings.data_path / "raw" / "DataCoSupplyChainDataset.csv"
 PROCESSED_DIR = settings.processed_path
+logger = logging.getLogger(__name__)
 
 # Shared daily fleet tier capacities & incremental upgrade costs (USD) for Batch CP-SAT
 SHIPPING_OPTIONS_CATALOG = [
@@ -336,13 +338,13 @@ def prepare_dataco(csv_path: Path | None = None, allow_fallback: bool = True) ->
 
     source_path = csv_path or RAW_DATACO_PATH
     if source_path.exists():
-        print(f"Loading real Kaggle DataCo CSV from {source_path} ...")
+        logger.info("Loading real Kaggle DataCo CSV from %s ...", source_path)
         raw_df = pd.read_csv(source_path, encoding="latin-1")
         data_source = "kaggle_dataco_real_csv"
     elif allow_fallback:
-        print(
-            f"[WARN] Raw Kaggle CSV not found at {source_path}. "
-            "Generating exact-schema DataCo fallback dataset so V2.1 pipeline can be verified."
+        logger.warning(
+            "Raw Kaggle CSV not found at %s. Generating exact-schema DataCo fallback dataset.",
+            source_path,
         )
         raw_df = _generate_exact_schema_fallback()
         data_source = "synthetic_dataco_schema_fallback"
@@ -403,16 +405,22 @@ def prepare_dataco(csv_path: Path | None = None, allow_fallback: bool = True) ->
         json.dumps(report, indent=2), encoding="utf-8"
     )
 
-    print(
-        f"Prepared {agg_stats['clean_orders']:,} unique orders "
-        f"(dropped {agg_stats['dropped_conflicting_orders']} conflicting-label orders) "
-        f"-> train={len(train_df):,}, val={len(val_df):,}, test={len(test_df):,}"
+    logger.info(
+        "Prepared %s unique orders (dropped %d conflicting-label orders) -> train=%s, val=%s, test=%s",
+        f"{agg_stats['clean_orders']:,}",
+        agg_stats["dropped_conflicting_orders"],
+        f"{len(train_df):,}",
+        f"{len(val_df):,}",
+        f"{len(test_df):,}",
     )
-    print(f"Verified Shipping Mode -> Scheduled Days (train mode): {schedule_audit['mapping']}")
+    logger.info(
+        "Verified Shipping Mode -> Scheduled Days (train mode): %s", schedule_audit["mapping"]
+    )
     return report
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="Prepare DataCo V2.1 order-grouped temporal dataset.")
     parser.add_argument("--csv", type=Path, default=None, help="Path to DataCoSupplyChainDataset.csv")
     parser.add_argument(

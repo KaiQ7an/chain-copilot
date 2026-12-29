@@ -15,11 +15,11 @@ COPY . .
 
 # Prepare operational DB & artifacts at image build time (uses real DataCo CSV if present,
 # otherwise falls back to DataCo-schema fixture), then stash read-only seeds for named volumes.
-RUN uv run python -m src.data.prepare_dataco \
-    && uv run python -m src.ml.train \
-    && uv run python -m src.reasoning.optimizer \
-    && uv run python -m src.rag.index --force-local \
-    && uv run python -m eval.eval_rag \
+RUN uv run --no-sync python -m src.data.prepare_dataco \
+    && uv run --no-sync python -m src.ml.train \
+    && uv run --no-sync python -m src.reasoning.optimizer \
+    && uv run --no-sync python -m src.rag.index --force-local \
+    && uv run --no-sync python -m eval.eval_rag \
     && mkdir -p /app/seed/chroma_db \
     && cp /app/data/db/chain_copilot.db /app/seed/chain_copilot.db \
     && cp -a /app/artifacts/chroma_db/. /app/seed/chroma_db/ \

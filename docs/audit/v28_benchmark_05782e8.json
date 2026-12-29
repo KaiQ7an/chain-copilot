@@ -1,0 +1,349 @@
+{
+  "benchmark_version": "v2.8",
+  "git_commit": "05782e8",
+  "generated_at_utc": "2026-12-28T14:16:51.062253+00:00",
+  "total_runtime_seconds": 12.18,
+  "methodology": {
+    "execution_mode": "offline_in_process_isolated",
+    "api_transport": "FastAPI TestClient (ASGI in-process, zero network overhead)",
+    "seed": 42,
+    "warmup_iterations": 2,
+    "api_iterations": 20,
+    "solver_iterations": 15,
+    "stress_iterations": 5,
+    "data_isolation_note": "Bootstraps into an ephemeral TemporaryDirectory without touching tracked artifacts/ or docs/audit/ frozen files. Automatically uses real DataCo CSV if present at data/raw/DataCoSupplyChainDataset.csv; otherwise falls back to the exact-schema deterministic synthetic DataCo generator."
+  },
+  "environment": {
+    "python_version": "3.11.18",
+    "hardware": {
+      "os": "Darwin",
+      "os_release": "27.3.0",
+      "machine": "arm64",
+      "cpu_brand": "Apple M4 Pro",
+      "cpu_count": 12,
+      "memory_gb": 48.0
+    },
+    "libraries": {
+      "fastapi": "0.168.4",
+      "pydantic": "2.14.4",
+      "uvicorn": "0.58.0",
+      "httpx": "0.29.0",
+      "ortools": "9.15.6755",
+      "scipy": "1.17.1",
+      "xgboost": "3.2.0",
+      "shap": "0.51.0",
+      "pandas": "3.1.2",
+      "numpy": "2.0.2",
+      "scikit-learn": "1.9.1",
+      "chromadb": "1.5.9",
+      "rank-bm25": "0.2.2",
+      "pytest": "9.2.0",
+      "ruff": "0.17.8"
+    }
+  },
+  "dataset_bootstrap": {
+    "data_source": "synthetic_dataco_schema_fallback",
+    "clean_orders": 11999,
+    "train_orders": 8399,
+    "val_orders": 1800,
+    "test_orders": 1800,
+    "sqlite_operational_orders": 500,
+    "selected_model": "XGBoost (Isotonic Calibrated)",
+    "embedding_backend": "chromadb:all-MiniLM-L6-v2",
+    "embedding_mode": "offline_english_onnx",
+    "timings_ms": {
+      "prepare_dataco_ms": 232.93,
+      "train_and_evaluate_ms": 772.82,
+      "rag_index_ms": 299.04,
+      "total_bootstrap_ms": 2028.04
+    }
+  },
+  "api_benchmarks": {
+    "get_health": {
+      "endpoint": "GET /api/health",
+      "input_scale": "stateless health + artifact metadata read",
+      "http_status": 200,
+      "iterations": 30,
+      "min_ms": 1.091,
+      "mean_ms": 1.264,
+      "p50_ms": 1.233,
+      "p95_ms": 1.503,
+      "p99_ms": 1.565,
+      "max_ms": 1.58,
+      "throughput_ops_per_sec": 791.36
+    },
+    "get_orders_list": {
+      "endpoint": "GET /api/orders?limit=50",
+      "input_scale": "500 cached scored operational orders, page_size=50",
+      "http_status": 200,
+      "iterations": 20,
+      "min_ms": 1.217,
+      "mean_ms": 1.348,
+      "p50_ms": 1.305,
+      "p95_ms": 1.566,
+      "p99_ms": 1.584,
+      "max_ms": 1.588,
+      "throughput_ops_per_sec": 742.0
+    },
+    "get_order_inspect_shap": {
+      "endpoint": "GET /api/orders/{order_id}/inspect",
+      "input_scale": "1 order: calibrated XGBoost + TreeSHAP + upgrade counterfactuals",
+      "http_status": 200,
+      "sample_order_id": "ORD-61531",
+      "iterations": 20,
+      "min_ms": 23.825,
+      "mean_ms": 26.238,
+      "p50_ms": 26.429,
+      "p95_ms": 28.056,
+      "p99_ms": 28.349,
+      "max_ms": 28.422,
+      "throughput_ops_per_sec": 38.11
+    },
+    "post_order_inspect_custom": {
+      "endpoint": "POST /api/orders/inspect",
+      "input_scale": "1 custom order payload: validation + XGBoost + TreeSHAP",
+      "http_status": 200,
+      "iterations": 20,
+      "min_ms": 25.535,
+      "mean_ms": 28.83,
+      "p50_ms": 26.254,
+      "p95_ms": 29.771,
+      "p99_ms": 66.529,
+      "max_ms": 75.718,
+      "throughput_ops_per_sec": 34.69
+    },
+    "get_cvar_isolation_summary": {
+      "endpoint": "GET /api/cvar-isolation/summary?source=frozen",
+      "input_scale": "5 scenarios x 6 policies frozen isolated matrix (147 days, finite-metric verification)",
+      "http_status": 200,
+      "iterations": 20,
+      "min_ms": 1.598,
+      "mean_ms": 1.757,
+      "p50_ms": 1.691,
+      "p95_ms": 2.023,
+      "p99_ms": 2.027,
+      "max_ms": 2.028,
+      "throughput_ops_per_sec": 569.22
+    },
+    "post_optimize_batch_30": {
+      "endpoint": "POST /api/optimize/batch",
+      "input_scale": "batch_size=30, budget=$250, 4 constraint families, sensitivity=false",
+      "http_status": 200,
+      "solver_status": "OPTIMAL",
+      "iterations": 15,
+      "min_ms": 17.068,
+      "mean_ms": 17.853,
+      "p50_ms": 17.881,
+      "p95_ms": 18.58,
+      "p99_ms": 18.803,
+      "max_ms": 18.858,
+      "throughput_ops_per_sec": 56.01
+    },
+    "get_cvar_stress_simulate_legacy": {
+      "endpoint": "GET /api/cvar-stress/simulate?shock_type=demand_surge&severity=1.0&cvar_alpha=0.5&mode=legacy",
+      "input_scale": "stratified interactive horizon (22 days) + HiGHS S=64 MILP + 3-policy CP-SAT replay",
+      "http_status": 200,
+      "days_evaluated": 22,
+      "iterations": 5,
+      "min_ms": 128.491,
+      "mean_ms": 130.498,
+      "p50_ms": 130.119,
+      "p95_ms": 132.146,
+      "p99_ms": 132.282,
+      "max_ms": 132.316,
+      "throughput_ops_per_sec": 7.66
+    },
+    "get_cvar_stress_simulate_isolated": {
+      "endpoint": "GET /api/cvar-stress/simulate?shock_type=demand_surge&severity=1.0&cvar_alpha=0.5&mode=isolated",
+      "input_scale": "train-only fit/book/select + stratified test slice (22 days) + HiGHS S=64 MILP + 3-policy CP-SAT replay",
+      "http_status": 200,
+      "days_evaluated": 22,
+      "iterations": 3,
+      "min_ms": 1134.173,
+      "mean_ms": 1152.266,
+      "p50_ms": 1160.396,
+      "p95_ms": 1162.047,
+      "p99_ms": 1162.193,
+      "max_ms": 1162.23,
+      "throughput_ops_per_sec": 0.87
+    },
+    "post_copilot_chat_offline": {
+      "endpoint": "POST /api/copilot/chat",
+      "input_scale": "order lookup + XGBoost/SHAP + CP-SAT + Hybrid RAG + offline synthesis",
+      "http_status": 200,
+      "provider_used": "offline_deterministic",
+      "iterations": 12,
+      "min_ms": 50.068,
+      "mean_ms": 52.203,
+      "p50_ms": 51.659,
+      "p95_ms": 54.985,
+      "p99_ms": 55.863,
+      "max_ms": 56.082,
+      "throughput_ops_per_sec": 19.16
+    }
+  },
+  "optimizer_benchmarks": {
+    "cp_sat_batch_30": {
+      "engine": "Google OR-Tools CP-SAT",
+      "input_scale": "N=30 orders, 4 shipping tiers, 4 constraint families, budget=$250",
+      "solver_status": "OPTIMAL",
+      "wall_clock": {
+        "iterations": 15,
+        "min_ms": 6.313,
+        "mean_ms": 7.541,
+        "p50_ms": 7.515,
+        "p95_ms": 8.511,
+        "p99_ms": 8.584,
+        "max_ms": 8.602,
+        "throughput_ops_per_sec": 132.6
+      },
+      "solver_only": {
+        "iterations": 15,
+        "min_ms": 1.648,
+        "mean_ms": 2.057,
+        "p50_ms": 2.082,
+        "p95_ms": 2.37,
+        "p99_ms": 2.579,
+        "max_ms": 2.631,
+        "throughput_ops_per_sec": 486.12
+      }
+    },
+    "cp_sat_batch_100": {
+      "engine": "Google OR-Tools CP-SAT",
+      "input_scale": "N=100 orders (API max), 4 shipping tiers, 4 constraint families, budget=$600",
+      "solver_status": "OPTIMAL",
+      "wall_clock": {
+        "iterations": 10,
+        "min_ms": 12.691,
+        "mean_ms": 13.0,
+        "p50_ms": 12.923,
+        "p95_ms": 13.429,
+        "p99_ms": 13.452,
+        "max_ms": 13.458,
+        "throughput_ops_per_sec": 76.92
+      },
+      "solver_only": {
+        "iterations": 10,
+        "min_ms": 5.987,
+        "mean_ms": 6.317,
+        "p50_ms": 6.288,
+        "p95_ms": 6.626,
+        "p99_ms": 6.674,
+        "max_ms": 6.687,
+        "throughput_ops_per_sec": 158.3
+      }
+    },
+    "highs_cvar95_milp_s64_alpha_050": {
+      "engine": "scipy.optimize.milp (HiGHS)",
+      "input_scale": "S=64 scenarios, beta=0.95, alpha=0.50, 6 Stage-1 vars (4 integer + 2 continuous) + 960 Stage-2 vars",
+      "ensemble_build_ms": 0.01,
+      "solver_success": true,
+      "optimal_buffers": {
+        "standby": 13,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      },
+      "wall_clock": {
+        "iterations": 15,
+        "min_ms": 10.36,
+        "mean_ms": 10.669,
+        "p50_ms": 10.711,
+        "p95_ms": 10.94,
+        "p99_ms": 11.024,
+        "max_ms": 11.045,
+        "throughput_ops_per_sec": 93.73
+      },
+      "solver_only": {
+        "iterations": 15,
+        "min_ms": 10.32,
+        "mean_ms": 10.62,
+        "p50_ms": 10.65,
+        "p95_ms": 10.882,
+        "p99_ms": 10.96,
+        "max_ms": 10.98,
+        "throughput_ops_per_sec": 94.16
+      }
+    },
+    "highs_cvar95_milp_s64_alpha_085": {
+      "engine": "scipy.optimize.milp (HiGHS)",
+      "input_scale": "S=64 scenarios, beta=0.95, alpha=0.85, 6 Stage-1 vars (4 integer + 2 continuous) + 960 Stage-2 vars",
+      "ensemble_build_ms": 0.01,
+      "solver_success": true,
+      "optimal_buffers": {
+        "standby": 21,
+        "alt": 0,
+        "spot": 0,
+        "air_slots": 0,
+        "air_kg": 0.0
+      },
+      "wall_clock": {
+        "iterations": 15,
+        "min_ms": 10.472,
+        "mean_ms": 10.647,
+        "p50_ms": 10.628,
+        "p95_ms": 10.843,
+        "p99_ms": 10.884,
+        "max_ms": 10.894,
+        "throughput_ops_per_sec": 93.92
+      },
+      "solver_only": {
+        "iterations": 15,
+        "min_ms": 10.43,
+        "mean_ms": 10.601,
+        "p50_ms": 10.58,
+        "p95_ms": 10.794,
+        "p99_ms": 10.839,
+        "max_ms": 10.85,
+        "throughput_ops_per_sec": 94.33
+      }
+    },
+    "highs_cvar95_lp_147d": {
+      "engine": "SciPy HiGHS linprog vs closed-form Rockafellar-Uryasev",
+      "input_scale": "N=147 daily losses, beta=0.95 (seed=2026 lognormal)",
+      "lp_vs_closed_form_abs_diff": 0.0,
+      "lp_highs": {
+        "iterations": 30,
+        "min_ms": 0.689,
+        "mean_ms": 0.745,
+        "p50_ms": 0.72,
+        "p95_ms": 0.877,
+        "p99_ms": 0.899,
+        "max_ms": 0.906,
+        "throughput_ops_per_sec": 1342.17
+      },
+      "closed_form": {
+        "iterations": 50,
+        "min_ms": 0.004,
+        "mean_ms": 0.004,
+        "p50_ms": 0.004,
+        "p95_ms": 0.005,
+        "p99_ms": 0.006,
+        "max_ms": 0.007,
+        "throughput_ops_per_sec": 225388.59
+      }
+    }
+  },
+  "headline_summary": {
+    "health_p50_ms": 1.233,
+    "health_p95_ms": 1.503,
+    "order_inspect_shap_p50_ms": 26.429,
+    "order_inspect_shap_p95_ms": 28.056,
+    "cvar_isolation_summary_p50_ms": 1.691,
+    "cvar_isolation_summary_p95_ms": 2.023,
+    "cvar_stress_simulate_legacy_p50_ms": 130.119,
+    "cvar_stress_simulate_legacy_p95_ms": 132.146,
+    "cvar_stress_simulate_isolated_p50_ms": 1160.396,
+    "cvar_stress_simulate_isolated_p95_ms": 1162.047,
+    "copilot_offline_chat_p50_ms": 51.659,
+    "copilot_offline_chat_p95_ms": 54.985,
+    "cp_sat_batch_30_wall_p50_ms": 7.515,
+    "cp_sat_batch_30_solver_p50_ms": 2.082,
+    "cp_sat_batch_100_wall_p50_ms": 12.923,
+    "highs_cvar_milp_s64_a050_p50_ms": 10.711,
+    "highs_cvar_milp_s64_a050_p95_ms": 10.94,
+    "highs_cvar_milp_s64_a085_p50_ms": 10.628,
+    "all_checks_passed": true
+  }
+}

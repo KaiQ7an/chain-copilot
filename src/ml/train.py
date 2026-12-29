@@ -14,6 +14,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import logging
 import warnings
 from datetime import UTC, datetime
 from typing import Any
@@ -253,9 +254,13 @@ def train_and_evaluate() -> dict[str, Any]:
         results.append(metrics)
         roc_curves[name] = _sample_roc_curve(y_test, y_prob)
         fitted[name] = pipe
-        print(
-            f"[{name:30s}] ROC-AUC={metrics['roc_auc']:.4f} | "
-            f"F1={metrics['f1']:.4f} | Brier={metrics['brier_score']:.4f} | ECE={metrics['ece']:.4f}"
+        logging.getLogger(__name__).info(
+            "[%-30s] ROC-AUC=%.4f | F1=%.4f | Brier=%.4f | ECE=%.4f",
+            name,
+            metrics["roc_auc"],
+            metrics["f1"],
+            metrics["brier_score"],
+            metrics["ece"],
         )
 
     xgb_raw_pipe = fitted["XGBoost (Raw)"]
@@ -264,9 +269,13 @@ def train_and_evaluate() -> dict[str, Any]:
     cal_metrics = _evaluate_probs("XGBoost (Isotonic Calibrated)", y_test, y_prob_cal)
     results.append(cal_metrics)
     roc_curves["XGBoost (Isotonic Calibrated)"] = _sample_roc_curve(y_test, y_prob_cal)
-    print(
-        f"[{'XGBoost (Isotonic Calibrated)':30s}] ROC-AUC={cal_metrics['roc_auc']:.4f} | "
-        f"F1={cal_metrics['f1']:.4f} | Brier={cal_metrics['brier_score']:.4f} | ECE={cal_metrics['ece']:.4f}"
+    logging.getLogger(__name__).info(
+        "[%-30s] ROC-AUC=%.4f | F1=%.4f | Brier=%.4f | ECE=%.4f",
+        "XGBoost (Isotonic Calibrated)",
+        cal_metrics["roc_auc"],
+        cal_metrics["f1"],
+        cal_metrics["brier_score"],
+        cal_metrics["ece"],
     )
 
     settings.artifacts_path.mkdir(parents=True, exist_ok=True)
@@ -309,10 +318,11 @@ def train_and_evaluate() -> dict[str, Any]:
 
     metrics_path = settings.artifacts_path / "model_metrics.json"
     metrics_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"Saved calibrated model bundle -> {bundle_path}")
-    print(f"Saved benchmark metrics -> {metrics_path}")
+    logging.getLogger(__name__).info("Saved calibrated model bundle -> %s", bundle_path)
+    logging.getLogger(__name__).info("Saved benchmark metrics -> %s", metrics_path)
     return summary
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     train_and_evaluate()

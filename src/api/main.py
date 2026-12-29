@@ -1,28 +1,38 @@
-"""FastAPI REST backend for ChainCopilot V2.4 (Supply Chain Decision Intelligence).
+"""FastAPI REST backend for ChainCopilot (Supply Chain Decision Intelligence).
 
-Endpoints:
-- GET  /api/health
-- GET  /api/metrics
-- GET  /api/orders
-- GET  /api/orders/{order_id}/inspect
-- POST /api/optimize/batch
-- POST /api/copilot/chat
+Mounted Endpoint Groups:
+- Health & Telemetry:             GET  /api/health, /api/metrics
+- Orders & Risk Intelligence:     GET  /api/orders, /api/orders/{order_id}/inspect, /api/orders/template
+                                  POST /api/orders/inspect, /api/orders/upload
+- Batch & Shift Optimization:     POST /api/optimize/batch; GET /api/dispatch/{day}
+- Stochastic & CVaR Audit:        GET  /api/stochastic/summary, /api/stochastic/{day},
+                                       /api/validation/summary, /api/remediation/summary,
+                                       /api/remediation/{day}, /api/cvar-stress/summary,
+                                       /api/cvar-isolation/summary, /api/cvar-stress/simulate
+- AI Copilot:                     POST /api/copilot/chat
+- LCL Consolidation:              /api/v1/lcl/{presets,plan,compare-fcl}
+- Freight Operations & Slot Radar:/api/v1/freight/{workflow,radar/feed,radar/evaluate,scenarios}
 """
 
 from __future__ import annotations
 
 import io
 import json
+import logging
 import math
+import time
+import uuid
 from typing import Any, Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse, PlainTextResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.agent.copilot import fetch_all_orders, run_copilot_chat
+from src.api.lcl_routes import router as lcl_router
+from src.api.radar_routes import router as radar_router
 from src.config import settings
 from src.data.leakage_audit import (
     ALL_MODEL_FEATURES,
@@ -42,14 +52,58 @@ from src.reasoning.optimizer import (
     solve_batch_optimization,
 )
 
+logger = logging.getLogger(__name__)
+
+OPENAPI_TAGS = [
+    {
+        "name": "Health & Telemetry",
+        "description": "Service readiness, active LLM/RAG runtime status, and operational KPI metrics.",
+    },
+    {
+        "name": "Orders & Risk Intelligence",
+        "description": "Calibrated XGBoost delay scoring, Actionable vs Contextual SHAP inspection, and CSV batch upload.",
+    },
+    {
+        "name": "Batch & Shift Optimization",
+        "description": "OR-Tools CP-SAT multi-order routing optimization and shift-level dispatch replay.",
+    },
+    {
+        "name": "Stochastic & CVaR Audit",
+        "description": "Two-stage SAA, 6-action freight remediation, isolated CVaR95 retrospective audit, and stress simulation.",
+    },
+    {
+        "name": "AI Copilot",
+        "description": "Deterministic-first multilingual exception Copilot with Hybrid RAG raw-score abstention gate.",
+    },
+    {
+        "name": "LCL Consolidation",
+        "description": "Deterministic 3D LCL container packing, weight/CG balance validation, and LCL vs FCL economics.",
+    },
+    {
+        "name": "Freight Operations & Slot Radar",
+        "description": "10-step freight workflow, stateful carrier slot release radar, and 5-part demo disruption scenarios.",
+    },
+]
+
+_ERROR_503 = {503: {"description": "Required model, database, or audit artifacts are unavailable."}}
+_ERROR_400_503 = {
+    400: {"description": "Malformed input payload or CSV syntax error."},
+    503: {"description": "Required model or operational database artifacts are unavailable."},
+}
+_ERROR_404_503 = {
+    404: {"description": "Requested order record was not found."},
+    503: {"description": "Required model artifacts are unavailable."},
+}
+
 app = FastAPI(
     title="ChainCopilot API",
     description=(
         "Supply-chain fulfillment delay risk prediction (calibrated XGBoost + Actionable/Contextual SHAP), "
-        "multi-order CP-SAT batch optimization, Hybrid RAG with raw-score abstention gate, "
-        "and deterministic-first Copilot."
+        "multi-order CP-SAT batch optimization, isolated CVaR95 stress testing, 3D LCL container consolidation, "
+        "carrier slot release radar, Hybrid RAG with raw-score abstention gate, and deterministic-first Copilot."
     ),
     version="2.4.0",
+    openapi_tags=OPENAPI_TAGS,
 )
 
 app.add_middleware(
@@ -59,6 +113,77 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(
+        "http_request method=%s path=%s status=%s latency_ms=%.2f request_id=%s",
+        request.method,
+        request.url.path,
+        response.status_code,
+        elapsed_ms,
+        request_id,
+    )
+    return response
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.exception(
+        "unhandled_exception method=%s path=%s request_id=%s",
+        request.method,
+        request.url.path,
+        request_id,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Unexpected internal server error.",
+            "request_id": request_id,
+        },
+    )
+
+
+app.include_router(lcl_router)
+app.include_router(radar_router)
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+    service: str
+    version: str
+    llm_provider_configured: str
+    llm_effective_mode: str
+    openai_key_present: bool
+    llm_timeout_seconds: float
+    embedding_backend: str
+    embedding_mode: str
+    rag_thresholds: dict[str, float]
+    data_source: str
+    model_ready: bool
+    db_ready: bool
+
+
+class OrderListResponse(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[dict[str, Any]]
+
+
+class UploadOrdersResponse(BaseModel):
+    filename: str
+    total: int
+    warnings: list[str]
+    items: list[dict[str, Any]]
 
 
 def validate_orders(rows):
@@ -86,6 +211,21 @@ def validate_orders(rows):
 
 
 class BatchOptimizeRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "batch_size": 30,
+                "total_budget": 250.0,
+                "penalty_multiplier": 0.15,
+                "selection_strategy": "top_risk",
+                "enable_operational_constraints": True,
+                "same_day_cutoff_hour": 14,
+                "market_express_cap": 3,
+                "include_sensitivity": True,
+            }
+        }
+    )
+
     replay_day: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     batch_size: int = Field(default=30, ge=1, le=100)
     total_budget: float = Field(default=250.0, ge=0.0, le=5000.0)
@@ -100,6 +240,18 @@ class BatchOptimizeRequest(BaseModel):
 
 
 class UploadOrdersRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "filename": "orders_batch.csv",
+                "csv_text": (
+                    "order_id,Shipping Mode,Order Region,Market,Sales\n"
+                    "UPL-1001,Standard Class,Western Europe,Europe,620.0\n"
+                ),
+            }
+        }
+    )
+
     filename: str = "uploaded_orders.csv"
     csv_text: str = Field(..., min_length=10, max_length=2_000_000)
 
@@ -110,6 +262,17 @@ class ChatHistoryItem(BaseModel):
 
 
 class CopilotChatRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "message": "Diagnose delay risk and recommend rerouting SOP for the active order.",
+                "order_id": "ORD-68001",
+                "provider": "offline",
+                "language": "en",
+            }
+        }
+    )
+
     message: str = Field(..., min_length=1, max_length=2000)
     history: list[ChatHistoryItem] = Field(default_factory=list)
     order_id: str | None = None
@@ -146,7 +309,13 @@ def _load_scored_orders() -> list[dict[str, Any]]:
             status_code=503,
             detail="Operational database not initialized. Run `python -m src.data.prepare_dataco`.",
         )
-    probs = get_predictor().predict_batch_calibrated(rows)
+    try:
+        probs = get_predictor().predict_batch_calibrated(rows)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+        ) from exc
     for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
         row["raw_late_prob"] = raw_p
         row["calibrated_late_prob"] = cal_p
@@ -157,8 +326,14 @@ def _load_scored_orders() -> list[dict[str, Any]]:
     return list(rows)
 
 
-@app.get("/api/health")
+@app.get(
+    "/api/health",
+    response_model=HealthResponse,
+    tags=["Health & Telemetry"],
+    summary="Service health, LLM/RAG runtime mode, and artifact readiness",
+)
 def health() -> dict[str, Any]:
+    """Return service status, active LLM/embedding runtime mode, RAG thresholds, and artifact readiness."""
     rag_meta = _read_json(settings.artifacts_path / "rag_index_meta.json") or {}
     prep = _read_json(settings.artifacts_path / "data_prep_report.json") or {}
     key_present = has_valid_openai_key()
@@ -191,8 +366,14 @@ def health() -> dict[str, Any]:
     }
 
 
-@app.get("/api/metrics")
+@app.get(
+    "/api/metrics",
+    tags=["Health & Telemetry"],
+    summary="Aggregate risk KPIs, ML calibration benchmarks, IPW audit, and RAG metrics",
+    responses=_ERROR_503,
+)
 def get_metrics() -> dict[str, Any]:
+    """Return operational KPI aggregates, model calibration metrics, IPW diagnostics, and shipping capacities."""
     orders = _load_scored_orders()
     total = len(orders)
     high = [o for o in orders if o["risk_level"] == "High"]
@@ -229,7 +410,13 @@ def get_metrics() -> dict[str, Any]:
     }
 
 
-@app.get("/api/orders")
+@app.get(
+    "/api/orders",
+    response_model=OrderListResponse,
+    tags=["Orders & Risk Intelligence"],
+    summary="List calibrated risk-scored operational orders with filtering and pagination",
+    responses=_ERROR_503,
+)
 def list_orders(
     risk_level: str | None = Query(default=None, pattern="^(High|Medium|Low)$"),
     market: str | None = None,
@@ -237,6 +424,7 @@ def list_orders(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
+    """Query operational orders sorted by calibrated late-delivery probability and order value."""
     orders = _load_scored_orders()
     if risk_level:
         orders = [o for o in orders if o["risk_level"] == risk_level]
@@ -263,7 +451,13 @@ def list_orders(
 
 
 def _inspect_order_record(order: dict[str, Any]) -> dict[str, Any]:
-    predictor = get_predictor()
+    try:
+        predictor = get_predictor()
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+        ) from exc
     prediction = predictor.predict_order_risk(order, top_contextual=6)
     cur_mode = str(order[PRIMARY_ACTIONABLE_FEATURE])
     cur_rank = SHIPPING_MODE_RANK.get(cur_mode, 0)
@@ -282,8 +476,14 @@ def _inspect_order_record(order: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-@app.get("/api/orders/{order_id}/inspect")
+@app.get(
+    "/api/orders/{order_id}/inspect",
+    tags=["Orders & Risk Intelligence"],
+    summary="Inspect single order Actionable/Contextual SHAP and upgrade counterfactuals",
+    responses=_ERROR_404_503,
+)
 def inspect_order(order_id: str) -> dict[str, Any]:
+    """Return calibrated delay risk, separated Actionable/Contextual SHAP, and upgrade counterfactuals for an order."""
     oid = order_id.strip().upper()
     order = get_order_by_id(oid)
     if not order:
@@ -291,7 +491,12 @@ def inspect_order(order_id: str) -> dict[str, Any]:
     return _inspect_order_record(order)
 
 
-@app.post("/api/orders/inspect")
+@app.post(
+    "/api/orders/inspect",
+    tags=["Orders & Risk Intelligence"],
+    summary="Inspect a custom order record with Actionable/Contextual SHAP",
+    responses=_ERROR_400_503,
+)
 def inspect_custom_order(order: dict[str, Any]) -> dict[str, Any]:
     """Inspect a custom uploaded order record (Actionable/Contextual SHAP + counterfactuals)."""
     if PRIMARY_ACTIONABLE_FEATURE not in order:
@@ -303,7 +508,12 @@ def inspect_custom_order(order: dict[str, Any]) -> dict[str, Any]:
     return _inspect_order_record(order)
 
 
-@app.get("/api/orders/template")
+@app.get(
+    "/api/orders/template",
+    tags=["Orders & Risk Intelligence"],
+    summary="Download a ready-to-edit 5-row CSV order template",
+    responses=_ERROR_503,
+)
 def download_orders_template() -> PlainTextResponse:
     """Return a ready-to-edit CSV template with 5 realistic sample orders."""
     sample_rows = _load_scored_orders()[:5]
@@ -317,7 +527,13 @@ def download_orders_template() -> PlainTextResponse:
     )
 
 
-@app.post("/api/orders/upload")
+@app.post(
+    "/api/orders/upload",
+    response_model=UploadOrdersResponse,
+    tags=["Orders & Risk Intelligence"],
+    summary="Upload and score a custom CSV batch with calibrated XGBoost",
+    responses=_ERROR_400_503,
+)
 def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
     """Ingest a user-uploaded CSV batch, normalize order-time columns, and score with calibrated XGB."""
     try:
@@ -327,11 +543,16 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
 
     if df.empty:
         raise HTTPException(status_code=400, detail="Uploaded CSV contains zero rows.")
+
+    warnings: list[str] = []
     if len(df) > 500:
+        original_rows = len(df)
         df = df.head(500).copy()
+        warnings.append(
+            f"Uploaded CSV had {original_rows} rows; truncated to the maximum 500-row batch limit."
+        )
 
     schedule_map = load_scheduled_days_map(settings.artifacts_path)
-    warnings: list[str] = []
 
     if "order_id" not in df.columns:
         df["order_id"] = [f"UPL-{1001 + i}" for i in range(len(df))]
@@ -368,7 +589,13 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
     df["order_id"] = df["order_id"].astype("string")
     rows = df[["order_id", *ALL_MODEL_FEATURES]].to_dict(orient="records")
     validate_orders(rows)
-    probs = get_predictor().predict_batch_calibrated(rows)
+    try:
+        probs = get_predictor().predict_batch_calibrated(rows)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Calibrated risk model bundle missing ({exc}). Run `python -m src.ml.train`.",
+        ) from exc
     for row, (raw_p, cal_p) in zip(rows, probs, strict=True):
         row["raw_late_prob"] = raw_p
         row["calibrated_late_prob"] = cal_p
@@ -383,67 +610,99 @@ def upload_and_score_orders(req: UploadOrdersRequest) -> dict[str, Any]:
     }
 
 
-@app.post("/api/optimize/batch")
+@app.post(
+    "/api/optimize/batch",
+    tags=["Batch & Shift Optimization"],
+    summary="Solve multi-order CP-SAT rerouting optimization with operational constraints",
+    responses=_ERROR_503,
+)
 def optimize_batch(req: BatchOptimizeRequest) -> dict[str, Any]:
+    """Run exact OR-Tools CP-SAT multi-order batch optimization against greedy baselines and penalty sensitivity."""
     if req.custom_orders is not None:
         validate_orders(req.custom_orders)
     if any(k not in SHIPPING_MODE_RANK or v < 0 for k, v in (req.capacity_overrides or {}).items()):
         raise HTTPException(422, "Invalid capacity tier or slot count")
     custom_batch = req.custom_orders[: req.batch_size] if req.custom_orders else None
-    if req.replay_day:
-        prep = _read_json(settings.artifacts_path / "data_prep_report.json") or {}
-        if custom_batch or prep.get("data_source") != "kaggle_dataco_real_csv":
-            raise HTTPException(422, "Replay requires the public DataCo test split only")
-        test = pd.read_csv(settings.processed_path / "test.csv")
-        day = test.loc[
-            test.order_date.str[:10] == req.replay_day, ["order_id", *ALL_MODEL_FEATURES]
-        ]
-        if day.empty:
-            raise HTTPException(422, "No test orders for this day")
-        custom_batch = day.to_dict("records")
-    result = solve_batch_optimization(
-        batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
-        total_budget=req.total_budget,
-        penalty_multiplier=req.penalty_multiplier,
-        capacity_overrides=req.capacity_overrides,
-        orders=custom_batch,
-        selection_strategy=req.selection_strategy,
-        enable_operational_constraints=req.enable_operational_constraints,
-        same_day_cutoff_hour=req.same_day_cutoff_hour,
-        market_express_cap=req.market_express_cap,
-    )
-    result["replay_day"] = req.replay_day
-    if req.replay_day:
-        result["selection_strategy"] = "all_day"
-        result["waves"] = [int(sum(day.order_hour // 8 == i)) for i in range(3)]
-    if req.include_sensitivity and result["cp_sat"] is not None:
-        result["sensitivity"] = compute_penalty_sensitivity(
+    try:
+        if req.replay_day:
+            prep = _read_json(settings.artifacts_path / "data_prep_report.json") or {}
+            if custom_batch or prep.get("data_source") != "kaggle_dataco_real_csv":
+                raise HTTPException(422, "Replay requires the public DataCo test split only")
+            test = pd.read_csv(settings.processed_path / "test.csv")
+            day = test.loc[
+                test.order_date.str[:10] == req.replay_day, ["order_id", *ALL_MODEL_FEATURES]
+            ]
+            if day.empty:
+                raise HTTPException(422, "No test orders for this day")
+            custom_batch = day.to_dict("records")
+        result = solve_batch_optimization(
             batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
             total_budget=req.total_budget,
-            multipliers=(0.05, 0.15, 0.30),
-            selection_strategy=req.selection_strategy,
+            penalty_multiplier=req.penalty_multiplier,
             capacity_overrides=req.capacity_overrides,
             orders=custom_batch,
+            selection_strategy=req.selection_strategy,
             enable_operational_constraints=req.enable_operational_constraints,
             same_day_cutoff_hour=req.same_day_cutoff_hour,
             market_express_cap=req.market_express_cap,
         )
-    return result
+        result["replay_day"] = req.replay_day
+        if req.replay_day:
+            result["selection_strategy"] = "all_day"
+            result["waves"] = [int(sum(day.order_hour // 8 == i)) for i in range(3)]
+        if req.include_sensitivity and result["cp_sat"] is not None:
+            result["sensitivity"] = compute_penalty_sensitivity(
+                batch_size=len(custom_batch) if custom_batch is not None else req.batch_size,
+                total_budget=req.total_budget,
+                multipliers=(0.05, 0.15, 0.30),
+                selection_strategy=req.selection_strategy,
+                capacity_overrides=req.capacity_overrides,
+                orders=custom_batch,
+                enable_operational_constraints=req.enable_operational_constraints,
+                same_day_cutoff_hour=req.same_day_cutoff_hour,
+                market_express_cap=req.market_express_cap,
+            )
+        return result
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Required optimizer data or model artifacts missing ({exc}).",
+        ) from exc
 
 
-@app.post("/api/copilot/chat")
+@app.post(
+    "/api/copilot/chat",
+    tags=["AI Copilot"],
+    summary="Run deterministic-first multilingual exception Copilot with Hybrid RAG",
+    responses=_ERROR_503,
+)
 def copilot_chat(req: CopilotChatRequest) -> dict[str, Any]:
+    """Execute Order Lookup -> Calibrated ML/SHAP -> Batch CP-SAT -> Hybrid RAG Gate -> Online/Offline synthesis."""
     history = [{"role": h.role, "content": h.content} for h in req.history]
-    return run_copilot_chat(
-        message=req.message,
-        history=history,
-        order_id=req.order_id.strip().upper() if req.order_id else None,
-        provider_override=req.provider,
-        language=req.language,
-    )
+    try:
+        return run_copilot_chat(
+            message=req.message,
+            history=history,
+            order_id=req.order_id.strip().upper() if req.order_id else None,
+            provider_override=req.provider,
+            language=req.language,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Copilot runtime artifacts unavailable ({exc}). "
+                "Run data preparation, model training, and SOP RAG indexing first."
+            ),
+        ) from exc
 
 
-@app.get("/api/dispatch/{day}")
+@app.get(
+    "/api/dispatch/{day}",
+    tags=["Batch & Shift Optimization"],
+    summary="Replay single-day shift dispatch on the public DataCo test split",
+    responses=_ERROR_503,
+)
 def review_dispatch(
     day: str, budget: int = Query(250, ge=0, le=5000), slots: int = Query(8, ge=0, le=100)
 ):
@@ -461,7 +720,12 @@ def review_dispatch(
         raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/api/stochastic/summary")
+@app.get(
+    "/api/stochastic/summary",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Get 147-day probabilistic demand, SAA CP-SAT, and Pareto frontier audit",
+    responses=_ERROR_503,
+)
 def stochastic_summary(
     source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
 ) -> dict[str, Any]:
@@ -476,7 +740,12 @@ def stochastic_summary(
         ) from exc
 
 
-@app.get("/api/validation/summary")
+@app.get(
+    "/api/validation/summary",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Get stochastic decision credibility and bootstrap validation audit",
+    responses=_ERROR_503,
+)
 def validation_summary(
     source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
 ) -> dict[str, Any]:
@@ -491,7 +760,12 @@ def validation_summary(
         ) from exc
 
 
-@app.get("/api/remediation/summary")
+@app.get(
+    "/api/remediation/summary",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Get 147-day 6-action (A–F) freight forwarding remediation audit",
+    responses=_ERROR_503,
+)
 def remediation_summary(
     source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
 ) -> dict[str, Any]:
@@ -506,7 +780,12 @@ def remediation_summary(
         ) from exc
 
 
-@app.get("/api/remediation/{day}")
+@app.get(
+    "/api/remediation/{day}",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Run live single-day 6-action (A–F) freight remediation on test split",
+    responses=_ERROR_503,
+)
 def remediation_day(day: str) -> dict[str, Any]:
     """Run live single-day P1 6-action (A–F) freight remediation for a test-split date."""
     from src.reasoning.remediation import (
@@ -514,13 +793,30 @@ def remediation_day(day: str) -> dict[str, Any]:
         solve_day_remediation,
     )
 
-    days_map = load_enriched_test_orders_by_day()
+    try:
+        days_map = load_enriched_test_orders_by_day()
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Local DataCo CSV and processed test splits are required for live remediation ({exc}). "
+                "No synthetic fallback."
+            ),
+        ) from exc
     if day not in days_map:
         raise HTTPException(422, f"Day '{day}' outside 147-day test split.")
-    return solve_day_remediation(day, days_map[day])
+    try:
+        return solve_day_remediation(day, days_map[day])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/api/cvar-stress/summary")
+@app.get(
+    "/api/cvar-stress/summary",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Get legacy test-informed CVaR95 stress simulation audit (compatibility view)",
+    responses=_ERROR_503,
+)
 def cvar_stress_summary(
     source: Literal["auto", "frozen", "rebuilt"] = Query("auto"),
 ) -> dict[str, Any]:
@@ -528,19 +824,27 @@ def cvar_stress_summary(
     from src.reasoning.provenance import load_audit_artifact
 
     try:
-        return {**load_audit_artifact("cvar_stress.json", source=source),
-                "audit_mode": "legacy_simulation",
-                "scope": "Historical simulation: test orders informed reservation optimization; not isolated validation"}
+        return {
+            **load_audit_artifact("cvar_stress.json", source=source),
+            "audit_mode": "legacy_simulation",
+            "scope": "Historical simulation: test orders informed reservation optimization; not isolated validation",
+        }
     except FileNotFoundError as exc:
         raise HTTPException(
             503, f"CVaR stress audit report missing ({exc}). Run `python -m eval.cvar_stress` first."
         ) from exc
 
 
-@app.get("/api/cvar-isolation/summary")
+@app.get(
+    "/api/cvar-isolation/summary",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Get strictly isolated train/val/test CVaR95 retrospective audit (default view)",
+    responses=_ERROR_503,
+)
 def cvar_isolation_summary(
     source: Literal["auto", "frozen", "rebuilt"] = Query("frozen"),
 ) -> dict[str, Any]:
+    """Return strictly separated train/validation/test 5x6 CVaR95 retrospective audit matrix with integrity checks."""
     from src.reasoning.provenance import load_audit_artifact
 
     try:
@@ -548,24 +852,46 @@ def cvar_isolation_summary(
         if report.get("base_commit") != "95a77d0" or not report.get("selected") or not report.get("matrix"):
             raise ValueError("Invalid isolated audit schema")
         from src.reasoning.cvar_stress import STRESS_SCENARIOS
+
         if set(report["matrix"]) != set(STRESS_SCENARIOS):
             raise ValueError("Isolated audit requires all five scenarios")
         for cells in report["matrix"].values():
-            for name in ("baseline_no_remediation", "static_heuristic_remediation",
-                         "risk_neutral_expected", "cvar95_balanced", "cvar95_conservative",
-                         "validation_selected"):
-                for metric in ("mean_total_cost_usd", "p95_total_cost_usd",
-                               "cvar95_total_cost_usd", "unfulfilled_order_ratio",
-                               "gross_margin_change_pct", "net_gross_margin_pct"):
+            for name in (
+                "baseline_no_remediation",
+                "static_heuristic_remediation",
+                "risk_neutral_expected",
+                "cvar95_balanced",
+                "cvar95_conservative",
+                "validation_selected",
+            ):
+                for metric in (
+                    "mean_total_cost_usd",
+                    "p95_total_cost_usd",
+                    "cvar95_total_cost_usd",
+                    "unfulfilled_order_ratio",
+                    "gross_margin_change_pct",
+                    "net_gross_margin_pct",
+                ):
                     if not math.isfinite(cells[name][metric]):
                         raise ValueError("Isolated audit contains non-finite metrics")
-        return {**report, "audit_mode": "isolated_retrospective",
-                "days_evaluated": report["splits"]["test"]["days"]}
+        return {
+            **report,
+            "audit_mode": "isolated_retrospective",
+            "days_evaluated": report["splits"]["test"]["days"],
+        }
     except (FileNotFoundError, ValueError, TypeError, KeyError) as exc:
-        raise HTTPException(503, f"Isolated audit unavailable: {exc}. Run python -m eval.cvar_isolation; no legacy fallback.") from exc
+        raise HTTPException(
+            503,
+            f"Isolated audit unavailable: {exc}. Run python -m eval.cvar_isolation; no legacy fallback.",
+        ) from exc
 
 
-@app.get("/api/cvar-stress/simulate")
+@app.get(
+    "/api/cvar-stress/simulate",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Run interactive 37-day custom stress simulation (isolated or legacy mode)",
+    responses=_ERROR_503,
+)
 def cvar_stress_simulate(
     shock_type: Literal[
         "demand_surge", "slot_reduction", "freight_rate_spike", "sailing_cancellation"
@@ -580,18 +906,27 @@ def cvar_stress_simulate(
     try:
         if mode == "isolated":
             from src.reasoning.cvar_interactive import simulate_isolated_stress
+
             return simulate_isolated_stress(shock_type, severity, cvar_alpha)
-        return {**simulate_custom_stress(
-            shock_type=shock_type, severity=severity, cvar_alpha=cvar_alpha
-        ), "audit_mode": "legacy_simulation",
-            "scope": "Historical simulation; test-informed optimization, not isolated validation"}
+        return {
+            **simulate_custom_stress(
+                shock_type=shock_type, severity=severity, cvar_alpha=cvar_alpha
+            ),
+            "audit_mode": "legacy_simulation",
+            "scope": "Historical simulation; test-informed optimization, not isolated validation",
+        }
     except FileNotFoundError as exc:
         raise HTTPException(503, "Public DataCo inputs missing; no fallback") from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/api/stochastic/{day}")
+@app.get(
+    "/api/stochastic/{day}",
+    tags=["Stochastic & CVaR Audit"],
+    summary="Run live single-day probabilistic forecast and Two-Stage SAA replay",
+    responses=_ERROR_503,
+)
 def review_stochastic_day(
     day: str,
     budget: int = Query(250, ge=0, le=5000),

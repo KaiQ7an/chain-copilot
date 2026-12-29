@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import re
 from contextlib import suppress
 from pathlib import Path
@@ -26,6 +27,8 @@ from chromadb.utils.embedding_functions import DefaultEmbeddingFunction, OpenAIE
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src.config import settings
+
+logger = logging.getLogger(__name__)
 
 OPENAI_COLLECTION = "chain_copilot_sops_openai_v1"
 LOCAL_COLLECTION = "chain_copilot_sops_local_v1"
@@ -180,7 +183,7 @@ def build_index(force_local: bool = False) -> dict[str, Any]:
             ],
         )
     except Exception as exc:  # noqa: BLE001
-        print(f"[WARN] Chroma vector indexing failed ({exc}); using TF-IDF vector fallback.")
+        logger.warning("Chroma vector indexing failed (%s); using TF-IDF vector fallback.", exc)
         backend = "sklearn:tfidf-cosine-fallback"
         embedding_mode = "offline_tfidf_fallback"
         collection_name = "local_tfidf"
@@ -195,14 +198,18 @@ def build_index(force_local: bool = False) -> dict[str, Any]:
     (settings.artifacts_path / "rag_index_meta.json").write_text(
         json.dumps(meta, indent=2), encoding="utf-8"
     )
-    print(
-        f"Indexed {meta['chunks_count']} sections across {meta['sops_count']} SOPs "
-        f"using backend={backend} (mode={embedding_mode})."
+    logger.info(
+        "Indexed %d sections across %d SOPs using backend=%s (mode=%s).",
+        meta["chunks_count"],
+        meta["sops_count"],
+        backend,
+        embedding_mode,
     )
     return meta
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="Build ChainCopilot Hybrid RAG index over SOP corpus.")
     parser.add_argument(
         "--force-local",

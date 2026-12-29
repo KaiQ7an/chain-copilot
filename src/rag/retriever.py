@@ -17,6 +17,7 @@ Abstention Gate Design:
 from __future__ import annotations
 
 import json
+import logging
 import re
 from functools import lru_cache
 from typing import Any
@@ -30,6 +31,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from src.config import settings
 from src.rag.index import LOCAL_COLLECTION, OPENAI_COLLECTION, build_index, has_valid_openai_key
+
+logger = logging.getLogger(__name__)
 
 TOKEN_PATTERN = re.compile(r"(?:SOP-\d+|CAR-[A-Z]+-\d+|§[\d.]+|[a-zA-Z0-9_]+)", re.IGNORECASE)
 
@@ -98,7 +101,7 @@ class HybridSOPRetriever:
                     self.embedding_backend = "chromadb:all-MiniLM-L6-v2"
                 self.vector_available = True
             except Exception as exc:  # noqa: BLE001
-                print(f"[WARN] Vector store unavailable ({exc}); degrading to BM25/TF-IDF.")
+                logger.warning("Vector store unavailable (%s); degrading to BM25/TF-IDF.", exc)
                 self.collection = None
                 self.vector_available = False
 
@@ -136,7 +139,9 @@ class HybridSOPRetriever:
                     return pairs, True, None
             except Exception as exc:  # noqa: BLE001
                 emb_error = f"{type(exc).__name__}: {exc}"
-                print(f"[WARN] Dense vector query failed ({emb_error}); falling back to BM25/TF-IDF.")
+                logger.warning(
+                    "Dense vector query failed (%s); falling back to BM25/TF-IDF.", emb_error
+                )
 
         if self.tfidf_bundle is not None:
             try:
