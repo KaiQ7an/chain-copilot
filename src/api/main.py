@@ -32,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.agent.copilot import fetch_all_orders, run_copilot_chat
 from src.api.lcl_routes import router as lcl_router
+from src.api.online_decision_routes import router as online_decision_router
 from src.api.radar_routes import router as radar_router
 from src.config import settings
 from src.data.leakage_audit import (
@@ -82,6 +83,10 @@ OPENAPI_TAGS = [
     {
         "name": "Freight Operations & Slot Radar",
         "description": "10-step freight workflow, stateful carrier slot release radar, and 5-part demo disruption scenarios.",
+    },
+    {
+        "name": "Online Decision Lab",
+        "description": "V3.2 causal online freight capacity allocation study, 10-regime sweep, and interactive intraday replay.",
     },
 ]
 
@@ -154,6 +159,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 app.include_router(lcl_router)
 app.include_router(radar_router)
+app.include_router(online_decision_router)
 
 
 class HealthResponse(BaseModel):
