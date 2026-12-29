@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Activity, FlaskConical, ShieldAlert } from "lucide-react";
+import { Activity, Clock, FlaskConical, ShieldAlert } from "lucide-react";
 import { PanelFallback, SegmentedTabs } from "../components/ui";
 import { useI18n } from "../i18n";
 
@@ -18,8 +18,13 @@ const ValidationPanel = lazy(() =>
     default: m.ValidationPanel,
   }))
 );
+const OnlineDecisionLab = lazy(() =>
+  import("../components/OnlineDecisionLab").then((m) => ({
+    default: m.OnlineDecisionLab,
+  }))
+);
 
-export type SimulationSubTab = "cvar" | "saa" | "validation";
+export type SimulationSubTab = "cvar" | "saa" | "validation" | "online";
 
 interface Props {
   activeSubTab?: SimulationSubTab;
@@ -81,6 +86,19 @@ export function SimulationLabPage({
             label: tx("Credibility, Drift & Convergence", "可信度、漂移与收敛检验", "可信度、漂移與收斂檢驗"),
             icon: <Activity className="h-4 w-4" aria-hidden="true" />,
           },
+          {
+            id: "online",
+            domId: "sim-tab-online",
+            panelId: "sim-tabpanel",
+            testId: "sim-tab-online",
+            label:
+              lang === "ja"
+                ? "オンライン意思決定ラボ"
+                : lang === "es"
+                  ? "Laboratorio de Decisión Online"
+                  : tx("Online Decision Lab", "在线决策实验室", "線上決策實驗室"),
+            icon: <Clock className="h-4 w-4" aria-hidden="true" />,
+          },
         ]}
       />
 
@@ -92,7 +110,9 @@ export function SimulationLabPage({
             ? "sim-tab-cvar"
             : tab === "saa"
               ? "sim-tab-saa"
-              : "sim-tab-validation"
+              : tab === "online"
+                ? "sim-tab-online"
+                : "sim-tab-validation"
         }
       >
         {tab === "cvar" && (
@@ -147,6 +167,23 @@ export function SimulationLabPage({
             }
           >
             <ValidationPanel zh={zh} />
+          </Suspense>
+        )}
+
+        {tab === "online" && (
+          <Suspense
+            fallback={
+              <PanelFallback
+                label={tx(
+                  "Loading Online Decision Lab…",
+                  "正在加载在线决策实验室…",
+                  "正在載入線上決策實驗室…"
+                )}
+                minHeightClass="min-h-[380px]"
+              />
+            }
+          >
+            <OnlineDecisionLab />
           </Suspense>
         )}
       </div>

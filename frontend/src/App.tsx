@@ -156,7 +156,10 @@ export default function App() {
     }
     if (
       target === "simulation" &&
-      (opts.subTab === "cvar" || opts.subTab === "saa" || opts.subTab === "validation")
+      (opts.subTab === "cvar" ||
+        opts.subTab === "saa" ||
+        opts.subTab === "validation" ||
+        opts.subTab === "online")
     ) {
       setSimulationTab(opts.subTab);
     }

@@ -3,6 +3,8 @@ import type {
   CopilotResponse,
   HealthStatus,
   MetricsResponse,
+  OnlineReplayResponse,
+  OnlineStudyResponse,
   OrderInspectResponse,
   OrderRecord,
 } from "./types";
@@ -237,6 +239,20 @@ export const api = {
     language?: "en" | "zh-CN" | "zh-TW" | "ja" | "es";
   }) =>
     request<CopilotResponse>("/api/copilot/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  onlineDecisionStudy: () =>
+    request<OnlineStudyResponse>("/api/v1/online-decision/study"),
+  onlineDecisionReplay: (payload: {
+    day_index?: number;
+    date?: string;
+    policy: string;
+    compare_policy: string;
+    budget_scale: number;
+    capacity_scale: number;
+  }) =>
+    request<OnlineReplayResponse>("/api/v1/online-decision/replay", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

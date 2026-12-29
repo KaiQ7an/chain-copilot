@@ -346,3 +346,334 @@ export interface CopilotResponse {
   optimization: BatchOptimizeResponse | null;
   total_latency_ms: number;
 }
+
+export interface OnlinePolicySummary {
+  policy_id: string;
+  display_name: string;
+  family: string;
+  mean_daily_cost_usd: number;
+  mean_solver_obj_usd: number;
+  savings_vs_myopic_usd_per_day: number;
+  savings_vs_myopic_pct: number;
+  same_objective_accounting_recovery_pct: number | null;
+  cross_objective_risk_ref_gap_closure_pct: number | null;
+  gap_closure_cost_pct: number | null;
+  gap_closure_obj_pct: number;
+  empirical_accounting_cost_ratio: number;
+  empirical_risk_obj_ratio: number;
+  competitive_ratio_cost: number;
+  competitive_ratio_obj: number;
+  daily_loss_cvar95_usd: number;
+  fulfillment_rate_pct: number;
+  vip_fulfillment_rate_pct: number;
+  early_exhaustion_rate_pct: number;
+  decision_latency_p50_ms: number | null;
+  decision_latency_p95_ms: number | null;
+  day_solve_p95_ms?: number | null;
+  days_cheaper_than_cpsat_ref?: number | null;
+  solver_status_counts?: Record<string, number> | null;
+  nonzero_gap_days?: number;
+  max_mip_gap?: number | null;
+  constraint_violations: number;
+  wilcoxon_p_value_vs_myopic: number | null;
+  wilcoxon_p_value_vs_wave8h?: number | null;
+  block_bootstrap_ci95_vs_myopic?: [number, number] | null;
+  bootstrap_ci95_vs_myopic: [number, number] | null;
+}
+
+export interface OnlineRegimeEntry {
+  regime_id: string;
+  description: string;
+  oracle_cost_usd: number | null;
+  risk_ref_cost_usd?: number | null;
+  myopic_cost_usd: number;
+  best_cost_policy: string;
+  best_obj_policy: string;
+  policies: Record<
+    string,
+    {
+      mean_daily_cost_usd: number;
+      same_objective_accounting_recovery_pct?: number | null;
+      cross_objective_risk_ref_gap_closure_pct?: number | null;
+      gap_closure_cost_pct: number | null;
+      gap_closure_obj_pct: number;
+      competitive_ratio_obj: number;
+      fulfillment_rate_pct: number;
+      vip_fulfillment_rate_pct: number;
+      early_exhaustion_rate_pct: number;
+    }
+  >;
+}
+
+export interface SolverGapDisclosure {
+  offline_clairvoyant_cp_sat?: {
+    solver: string;
+    status_counts: Record<string, number>;
+    feasible_day_count: number;
+    feasible_days: string[];
+  };
+  offline_clairvoyant_highs_default?: {
+    solver: string;
+    status_counts: Record<string, number>;
+    nonzero_gap_days: number;
+    max_mip_gap: number;
+    strict_recheck_verified?: boolean;
+    max_abs_obj_diff_vs_strict_usd: number | null;
+    nonzero_gap_day_details: Array<{
+      day: string;
+      default_mip_gap: number;
+      strict_mip_gap?: number | null;
+      abs_obj_diff_usd: number | null;
+    }>;
+  };
+  offline_accounting_oracle_highs_strict?: {
+    solver: string;
+    status_counts: Record<string, number>;
+    nonzero_gap_days: number;
+    max_mip_gap: number;
+    days_undercut_by_any_online_policy: number;
+  };
+}
+
+export interface ThreeWayAttributionAblation {
+  methodology?: string;
+  scenarios?: Record<
+    string,
+    {
+      threshold_pacing_usd_day: [number, number, number];
+      rolling_forecast_usd_day: [number, number, number];
+      shadow_price_usd_day: [number, number, number];
+    }
+  >;
+}
+
+export interface SixScenarioJointCell {
+  mean_daily_cost_usd: number;
+  cvar95_usd: number;
+  same_objective_accounting_recovery_pct: number;
+  cross_objective_risk_ref_gap_closure_pct: number;
+  fulfillment_rate_pct: number;
+  vip_fulfillment_rate_pct: number;
+  mean_solver_obj_usd: number;
+  savings_vs_myopic_block_ci95_usd?: [number, number, number] | null;
+  days_cheaper_than_cpsat_ref?: number;
+  nonzero_gap_days?: number;
+  decision_latency_p95_ms: number | null;
+  day_solve_p95_ms: number;
+}
+
+export interface SixScenarioJointComparison {
+  methodology?: string;
+  scenarios?: Record<string, Record<string, SixScenarioJointCell>>;
+}
+
+export interface OnlineAvailableDay {
+  day_index: number;
+  date: string;
+  order_count: number;
+  exception_count: number;
+  regime_tag: string;
+  recommended_preset: boolean;
+}
+
+export interface OnlineStudyResponse {
+  status: "ok" | "degraded_fallback";
+  data_available: boolean;
+  message?: string;
+  provenance: {
+    mode: string;
+    label: string;
+    sample_business_parameters: boolean;
+    lane?: string;
+    days_evaluated: number;
+    total_orders?: number;
+    test_window?: string;
+    audit_artifact: string;
+    replay_data_source: string;
+    replay_mode?: string;
+    replay_is_synthetic?: boolean;
+    statistical_inference?: string;
+    causal_prefix_invariance_passed?: boolean;
+    oracle_lower_bound_passed?: boolean;
+    accounting_oracle_lower_bound_passed?: boolean;
+    v26_parity_exact?: boolean;
+  };
+  policies: OnlinePolicySummary[];
+  wave_references: OnlinePolicySummary[];
+  regime_sweep: OnlineRegimeEntry[];
+  solver_gap_disclosure?: SolverGapDisclosure;
+  three_way_attribution_ablation?: ThreeWayAttributionAblation;
+  six_scenario_joint_comparison?: SixScenarioJointComparison;
+  stratified_summary: Record<
+    string,
+    {
+      n_days: number;
+      definition: string;
+      oracle_cost_usd: number | null;
+      risk_ref_cost_usd?: number | null;
+      myopic_cost_usd: number;
+      dual_cost_usd: number;
+      pacing_cost_usd: number;
+      mpc_cost_usd: number;
+    }
+  >;
+  honest_negative_findings: string[];
+  available_days: OnlineAvailableDay[];
+}
+
+export interface OnlineCandidateAction {
+  option_id: string;
+  action_code: string;
+  action_label: string;
+  extra_cost_usd: number;
+  sla_penalty_usd: number;
+  solver_obj_cost_usd: number;
+  residual_delay_risk: number;
+  transit_delta_days: number;
+  approval_authority: string;
+  approval_required: boolean;
+  feasible: boolean;
+  selected: boolean;
+}
+
+export interface OnlineStepCounterfactual {
+  compare_policy: string;
+  compare_policy_label: string;
+  compare_action: string;
+  compare_action_label: string;
+  compare_estimated_cost_usd: number;
+  compare_sla_penalty_usd: number;
+  compare_unfulfilled_penalty_usd: number;
+  compare_solver_obj_usd: number;
+  compare_remaining_budget_usd: number;
+  compare_approval_required: boolean;
+  cost_delta_usd: number;
+  obj_delta_usd: number;
+  action_differs: boolean;
+}
+
+export interface OnlineReplayStep {
+  step_index: number;
+  order_id: string;
+  order_hour: number;
+  timestamp: string;
+  priority_tier: "P1" | "P2" | "P3" | "P4";
+  customer_priority: string;
+  shipping_mode: string;
+  cbm: number;
+  selling_rate_usd: number;
+  buying_rate_usd: number;
+  base_delay_risk: number;
+  exception_reason: string;
+  deadline_eta: string;
+  promised_transit_days: number;
+  cutoff_hour: number;
+  candidate_actions: OnlineCandidateAction[];
+  recommended_action: string;
+  recommended_action_label: string;
+  estimated_cost_usd: number;
+  sla_penalty_usd: number;
+  unfulfilled_penalty_usd: number;
+  solver_obj_cost_usd: number;
+  opportunity_cost_usd: number;
+  shadow_price_budget: number;
+  approval_authority: string;
+  approval_required: boolean;
+  rationale_code: string;
+  rationale_en: string;
+  decision_latency_ms: number;
+  remaining_budget_usd: number;
+  remaining_standby_slots: number;
+  remaining_total_slots: number;
+  cumulative_budget_spent_usd: number;
+  cumulative_arrivals: number;
+  forecast_cumulative_arrivals: number;
+  counterfactual: OnlineStepCounterfactual | null;
+}
+
+export interface OnlineHourlyPoint {
+  hour: number;
+  label: string;
+  actual_cumulative_demand: number;
+  forecast_cumulative_demand: number;
+  remaining_budget_usd: number;
+  remaining_capacity_slots: number;
+  remaining_standby_slots: number;
+  shadow_price_budget: number;
+  compare_remaining_budget_usd: number;
+  compare_remaining_capacity_slots: number;
+  compare_remaining_standby_slots: number;
+}
+
+export interface OnlineReplayOracleSummary {
+  total_cost_usd: number;
+  solver_obj_total_usd: number;
+  fulfillment_rate_pct: number;
+  vip_fulfillment_rate_pct: number;
+  unresolved_count: number;
+  objective_basis?: string;
+}
+
+export interface OnlineReplayResponse {
+  provenance: {
+    mode: string;
+    label: string;
+    is_synthetic?: boolean;
+    is_stress_counterfactual?: boolean;
+    replay_data_source: string;
+    prior_window: string;
+  };
+  request: {
+    day_index: number;
+    date: string;
+    policy: string;
+    policy_label: string;
+    compare_policy: string;
+    compare_policy_label: string;
+    budget_scale: number;
+    capacity_scale: number;
+    effective_budget_usd: number;
+    effective_total_slots: number;
+    effective_standby_slots: number;
+  };
+  summary: {
+    total_orders: number;
+    normal_count: number;
+    exception_count: number;
+    divergent_decision_count: number;
+    policy: {
+      total_cost_usd: number;
+      solver_obj_total_usd: number;
+      fulfillment_rate_pct: number;
+      vip_fulfillment_rate_pct: number;
+      remediated_count: number;
+      unresolved_count: number;
+      total_remediation_cost_usd: number;
+      total_unresolved_penalty_usd: number;
+    };
+    compare_policy: {
+      total_cost_usd: number;
+      solver_obj_total_usd: number;
+      fulfillment_rate_pct: number;
+      vip_fulfillment_rate_pct: number;
+      remediated_count: number;
+      unresolved_count: number;
+      total_remediation_cost_usd: number;
+      total_unresolved_penalty_usd: number;
+    };
+    offline_oracle: OnlineReplayOracleSummary;
+    offline_accounting_oracle?: OnlineReplayOracleSummary;
+    offline_risk_reference?: OnlineReplayOracleSummary;
+    cost_delta_vs_compare_usd: number;
+    obj_delta_vs_compare_usd: number;
+  };
+  exhaustion: {
+    policy_budget_exhausted_hour: number | null;
+    policy_budget_exhausted_step: number | null;
+    policy_capacity_exhausted_hour: number | null;
+    compare_budget_exhausted_hour: number | null;
+    compare_budget_exhausted_step: number | null;
+  };
+  hourly_timeline: OnlineHourlyPoint[];
+  steps: OnlineReplayStep[];
+}
