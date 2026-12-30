@@ -15,4 +15,4 @@ if [ -z "$(ls -A /app/artifacts/chroma_db 2>/dev/null)" ] && [ -d /app/seed/chro
   cp -a /app/seed/chroma_db/. /app/artifacts/chroma_db/
 fi
 
-exec uv run --no-sync uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+exec uv run --no-sync uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --no-access-log

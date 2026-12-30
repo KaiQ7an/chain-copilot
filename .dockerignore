@@ -14,3 +14,14 @@ frontend/node_modules
 frontend/dist
 frontend/tsconfig.tsbuildinfo
 docs/audit/*.png
+
+# Build fresh runtime state inside the image.
+data/db/
+data/processed/
+artifacts/chroma_db/
+artifacts/*.joblib
+artifacts/sop_chunks.json
+artifacts/rag_index_meta.json
+.env.*
+!.env.example
+artifacts/*.joblib.sha256

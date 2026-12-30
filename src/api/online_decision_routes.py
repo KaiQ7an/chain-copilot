@@ -25,6 +25,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.config import ROOT_DIR, settings
+from src.ops.public_reports import public_metadata
 from src.optimization.online_allocation import (
     PolicyConfig,
     build_historical_prior,
@@ -105,7 +106,7 @@ def _load_study_json_safe(study_path: Path | None = None) -> dict[str, Any] | No
     if not target.exists():
         return None
     try:
-        return json.loads(target.read_text(encoding="utf-8"))
+        return public_metadata(json.loads(target.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError):
         return None
 

@@ -1511,8 +1511,8 @@ def synthesize_with_fallback(
             ),
             structured_answer=res.structured_answer,
         )
-    except (APIConnectionError, Exception) as exc:  # noqa: BLE001
-        logger.warning("Online LLM call failed (%s: %s).", type(exc).__name__, exc)
+    except (APIConnectionError, Exception):  # noqa: BLE001
+        logger.warning("Online LLM call failed.")
         res = offline.synthesize(user_message, pipeline_context, history=history, language=lang)
         return ProviderResult(
             text=res.text,

@@ -273,7 +273,7 @@ def create_lcl_plan(req: LclPlanRequest) -> dict[str, Any]:
             min_support_ratio=req.min_support_ratio,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail="Invalid request parameters.") from exc
 
 
 @router.post(
@@ -294,4 +294,4 @@ def compare_lcl_fcl(req: LclCompareFclRequest) -> dict[str, Any]:
             tariff=tariff,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail="Invalid request parameters.") from exc

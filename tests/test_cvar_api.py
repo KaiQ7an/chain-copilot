@@ -32,7 +32,8 @@ def test_sources_and_missing_errors(tmp_path, monkeypatch):
     for source in ("rebuilt", "auto"):
         data = client.get(f"/api/cvar-isolation/summary?source={source}").json()
         assert data["load_source"] == "rebuilt_artifacts_dir"
-        assert data["resolved_path"] == str(artifact)
+        assert data["resolved_path"] == artifact.name
+        assert str(tmp_path) not in json.dumps(data)
     artifact.write_text("{}")
     assert client.get("/api/cvar-isolation/summary?source=rebuilt").status_code == 503
     artifact.write_text("bad json")

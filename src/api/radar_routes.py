@@ -228,7 +228,7 @@ def read_radar_feed(
             max_rate_usd=max_rate_usd,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail="Invalid request parameters.") from exc
 
 
 @router.post(
@@ -303,7 +303,7 @@ def evaluate_radar_snapshots(payload: RadarEvaluateRequest) -> dict[str, Any]:
             benchmark_rate_usd=payload.benchmark_rate_usd,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail="Invalid request parameters.") from exc
 
 
 @router.get(
@@ -332,6 +332,6 @@ def read_demo_scenario(scenario_id: str) -> dict[str, Any]:
         valid_ids = [s["scenario_id"] for s in get_demo_scenarios()]
         raise HTTPException(
             status_code=404,
-            detail=f"Unknown scenario_id '{scenario_id}'. Valid IDs: {', '.join(valid_ids)}",
+            detail=f"Unknown scenario_id. Valid IDs: {', '.join(valid_ids)}",
         )
     return scenario
