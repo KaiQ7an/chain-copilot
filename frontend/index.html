@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
       try {
         var saved = localStorage.getItem("color-scheme");
-        if (saved === "light" || saved === "dark") {
-          document.querySelector('meta[name="color-scheme"]').content = saved;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (saved === "dark") {
+          if (meta) meta.content = "dark";
+          document.documentElement.dataset.theme = "dark";
+        } else if (saved === "system") {
+          if (meta) meta.content = "light dark";
+          var prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+        } else {
+          if (meta) meta.content = "light";
+          document.documentElement.dataset.theme = "light";
         }
       } catch (_) {}
     </script>

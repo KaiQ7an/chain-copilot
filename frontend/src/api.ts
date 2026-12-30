@@ -1,3 +1,4 @@
+import { workbenchCopy } from "./workbenchCopy.ts";
 import type {
   BatchOptimizeResponse,
   CopilotResponse,
@@ -75,7 +76,13 @@ export function sanitizeApiError(
 ): string {
   const isZhTW = langOrZh === "zh-TW";
   const isZhCN = langOrZh === "zh-CN" || langOrZh === true;
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  const tx = (en: string, cn: string, tw: string) => {
+    if (isZhTW) return tw;
+    if (isZhCN) return cn;
+    if (langOrZh === "ja") return workbenchCopy[en]?.[0] ?? en;
+    if (langOrZh === "es") return workbenchCopy[en]?.[1] ?? en;
+    return en;
+  };
 
   const detail = extractJsonDetail(rawText || "");
   const lower = detail.toLowerCase();

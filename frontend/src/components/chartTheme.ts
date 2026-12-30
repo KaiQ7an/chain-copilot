@@ -1,13 +1,13 @@
 /**
  * Pure visual constants for Recharts & SVG visualizations.
- * Uses semantic CSS custom properties so charts adapt seamlessly to light & dark color schemes
+ * Uses semantic CSS custom properties so charts adapt seamlessly to minimal light & dark themes
  * while importing ZERO runtime dependencies so Vite chunk splitting stays clean.
  */
 
 export const CHART_COLORS = {
   plot: "var(--plot)",
   grid: "var(--grid)",
-  axisLine: "var(--divider)",
+  axisLine: "var(--control-line)",
   tick: "var(--muted)",
   tickInk: "var(--secondary)",
   accent: "var(--accent)",
@@ -21,8 +21,8 @@ export const CHART_COLORS = {
 
 export const CHART_TOOLTIP_STYLE = {
   contentStyle: {
-    backgroundColor: "var(--raised)",
-    borderColor: "var(--control-line)",
+    backgroundColor: "var(--surface)",
+    borderColor: "var(--divider)",
     borderWidth: 1,
     borderRadius: 8,
     fontSize: 12,
@@ -49,14 +49,14 @@ export const CHART_AXIS_TICK_COMPACT = {
   fontSize: 12,
 } as const;
 
-/** Muted architectural CAD palette for LCL 3D/2D cargo visualization (mapped deterministically by SKU). */
+/** Crisp architectural blueprint palette for LCL 3D/2D cargo visualization (high legibility on light & dark surfaces). */
 export const LCL_CAD_PALETTE = [
-  "#659FC4",
-  "#68A8A7",
-  "#B7A586",
-  "#9298B8",
-  "#7992A6",
-  "#A1B7C5",
+  "#3B82F6",
+  "#64748B",
+  "#0F766E",
+  "#4F46E5",
+  "#0284C7",
+  "#475569",
 ] as const;
 
 export function getCadCargoColor(itemId: string, fallbackIndex = 0): string {

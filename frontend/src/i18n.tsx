@@ -1,3 +1,4 @@
+import { workbenchCopy } from "./workbenchCopy";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { APP_VERSION_TAG } from "./version";
 
@@ -584,7 +585,7 @@ const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     ragAblationTitle: "50 題自建 RAG 消融對比（中英文絕不混平均）",
     colMode: "檢索模式",
     copilotWelcome:
-      `歡迎使用 **ChainCopilot ${APP_VERSION_TAG}** —— **確定性優先**的多語言供應鏈異常處置助理。\n\n支援 **繁體中文、简体中文、English、日本語、Español** 提問與回覆，並附帶完整工具執行軌跡與 SOP 原文引用。`,
+      `歡迎使用 **ChainCopilot ${APP_VERSION_TAG}** —— **確定性優先**的多語言供應鏈異常處置助理。\n\n支援 **繁體中文、簡體中文、English、日本語、Español** 提問與回覆，並附帶完整工具執行軌跡與 SOP 原文引用。`,
     activeOrderContext: "目前綁定訂單",
     synthesisProvider: "生成引擎",
     providerAuto: "自動（線上優先 → 離線兜底）",
@@ -1240,7 +1241,7 @@ interface I18nContextValue {
   lang: LangCode;
   setLang: (code: LangCode) => void;
   t: TranslationDict;
-  tx: (en: string, cn: string, tw?: string) => string;
+  tx: (en: string, cn: string, tw?: string, ja?: string, es?: string) => string;
 }
 
 const defaultTx = (en: string) => en;
@@ -1274,7 +1275,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
-  const tx = (en: string, cn: string, tw?: string): string => {
+  const tx = (en: string, cn: string, tw?: string, ja?: string, es?: string): string => {
+    if (lang === "ja") return ja ?? workbenchCopy[en]?.[0] ?? en;
+    if (lang === "es") return es ?? workbenchCopy[en]?.[1] ?? en;
     if (lang === "zh-TW") return tw ?? toTraditionalZh(cn);
     if (lang === "zh-CN") return cn;
     return en;

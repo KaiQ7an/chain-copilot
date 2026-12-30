@@ -16,21 +16,22 @@ const STORAGE_KEY = "color-scheme";
 function readStoredPreference(): ThemePreference {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === "light" || raw === "dark") return raw;
+    if (raw === "light" || raw === "dark" || raw === "system") return raw;
   } catch {
     // Storage unavailable (private browsing or blocked site data)
   }
-  return "system";
+  // Default to minimal light theme on first load per ChainCopilot UI spec
+  return "light";
 }
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "dark";
+    return "light";
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function applyMetaColorScheme(pref: ThemePreference): void {
+function applyThemeToDocument(pref: ThemePreference, resolved: ResolvedTheme): void {
   if (typeof document === "undefined") return;
   let meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!meta) {
@@ -39,6 +40,7 @@ function applyMetaColorScheme(pref: ThemePreference): void {
     document.head.appendChild(meta);
   }
   meta.content = pref === "system" ? "light dark" : pref;
+  document.documentElement.dataset.theme = resolved;
 }
 
 interface ThemeContextValue {
@@ -52,27 +54,29 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
-    typeof window === "undefined" ? "system" : readStoredPreference()
+    typeof window === "undefined" ? "light" : readStoredPreference()
   );
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
 
-  const setPreference = useCallback((next: ThemePreference) => {
-    setPreferenceState(next);
-    applyMetaColorScheme(next);
-    try {
-      if (next === "system") {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } else {
+  const resolvedTheme: ResolvedTheme = preference === "system" ? systemTheme : preference;
+
+  const setPreference = useCallback(
+    (next: ThemePreference) => {
+      const nextResolved: ResolvedTheme = next === "system" ? getSystemTheme() : next;
+      setPreferenceState(next);
+      applyThemeToDocument(next, nextResolved);
+      try {
         window.localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Theme still applies in-memory even if persistence is blocked
       }
-    } catch {
-      // Theme still applies in-memory even if persistence is blocked
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
-    applyMetaColorScheme(preference);
-  }, [preference]);
+    applyThemeToDocument(preference, resolvedTheme);
+  }, [preference, resolvedTheme]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -88,14 +92,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const handleStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY && e.key !== null) return;
       const next = readStoredPreference();
+      const nextResolved: ResolvedTheme = next === "system" ? getSystemTheme() : next;
       setPreferenceState(next);
-      applyMetaColorScheme(next);
+      applyThemeToDocument(next, nextResolved);
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
-
-  const resolvedTheme: ResolvedTheme = preference === "system" ? systemTheme : preference;
 
   const value = useMemo<ThemeContextValue>(
     () => ({ preference, systemTheme, resolvedTheme, setPreference }),

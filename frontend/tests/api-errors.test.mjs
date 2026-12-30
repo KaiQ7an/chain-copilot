@@ -41,3 +41,9 @@ test("known validation categories retain localized guidance without backend valu
   assert.equal(sanitizeApiError(400, body, "zh-CN"), "HTTP 400: CSV 缺少必填列");
   assert.match(sanitizeApiError(400, '{"detail":"Uploaded CSV contains zero rows."}'), /no valid order rows/);
 });
+
+test("Japanese and Spanish CSV errors retain localized guidance without leaking input", () => {
+  const body = JSON.stringify({ detail: "Missing required columns: SECRET /data/demo.json" });
+  assert.equal(sanitizeApiError(422, body, "ja"), "HTTP 422: CSV の必須列がありません");
+  assert.equal(sanitizeApiError(422, body, "es"), "HTTP 422: Faltan columnas del CSV");
+});

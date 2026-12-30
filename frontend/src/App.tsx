@@ -1,18 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import {
-  Bot,
-  ChevronDown,
-  Compass,
-  Cpu,
-  FlaskConical,
-  Globe,
-  Monitor,
-  Moon,
-  Radar,
-  ShieldAlert,
-  Ship,
-  Sun,
-} from "lucide-react";
+import { ChevronDown, Globe, Monitor, Moon, Sun } from "lucide-react";
 import { api, sanitizeCaughtError } from "./api";
 import { PanelFallback } from "./components/ui";
 import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from "./i18n";
@@ -55,11 +42,10 @@ export interface NavigateOptions {
 }
 
 export default function App() {
-  const { lang, setLang, t } = useI18n();
+  const { lang, setLang, t, tx } = useI18n();
   const { preference: themePref, systemTheme, setPreference: setThemePref } = useTheme();
-  const isZhCN = lang === "zh-CN";
-  const isZhTW = lang === "zh-TW";
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  const isJa = lang === "ja";
+  const isEs = lang === "es";
 
   const systemThemeLabel = systemTheme === "light" ? t.themeLight : t.themeDark;
   const themeOptions: {
@@ -104,42 +90,42 @@ export default function App() {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const hasMountedRef = useRef(false);
 
-  const navItems: { id: PageId; label: string; subtitle: string; icon: typeof Compass }[] = [
+  const navItems: { id: PageId; navLabel: string; label: string; subtitle: string }[] = [
     {
       id: "overview",
+      navLabel: isJa ? "概要" : isEs ? "Resumen" : tx("Overview", "总览", "總覽"),
       label: t.navOverviewLabel,
       subtitle: t.pageSubtitleOverview,
-      icon: Compass,
     },
     {
       id: "operations",
+      navLabel: isJa ? "輸送運用" : isEs ? "Operaciones" : tx("Operations", "货代运营", "貨代營運"),
       label: t.navOperationsLabel,
       subtitle: t.pageSubtitleOperations,
-      icon: Ship,
     },
     {
       id: "risk",
+      navLabel: isJa ? "リスク" : isEs ? "Riesgo" : tx("Risk", "风险预测", "風險預測"),
       label: t.navRiskLabel,
       subtitle: t.pageSubtitleRisk,
-      icon: ShieldAlert,
     },
     {
       id: "optimizer",
+      navLabel: isJa ? "最適化" : isEs ? "Optimizador" : tx("Optimizer", "决策优化", "決策最佳化"),
       label: t.navOptimizerLabel,
       subtitle: t.pageSubtitleOptimizer,
-      icon: Cpu,
     },
     {
       id: "simulation",
+      navLabel: isJa ? "シミュレーション" : isEs ? "Simulación" : tx("Simulation", "仿真实验", "模擬實驗"),
       label: t.navSimulationLabel,
       subtitle: t.pageSubtitleSimulation,
-      icon: FlaskConical,
     },
     {
       id: "copilot",
+      navLabel: isJa ? "AI 支援" : isEs ? "Copiloto" : tx("Copilot", "AI 助手", "AI 助手"),
       label: t.navCopilotLabel,
       subtitle: t.pageSubtitleCopilot,
-      icon: Bot,
     },
   ];
 
@@ -202,29 +188,30 @@ export default function App() {
   };
 
   const currentMeta = navItems.find((n) => n.id === page) ?? navItems[0];
-  const isOnline = health?.llm_effective_mode === "openai";
   const needsMetrics = page === "risk" || page === "optimizer";
   const showSingleOrderContext = page === "risk" && Boolean(selectedOrderId);
 
-  const apiStatusText = health ? tx("LIVE", "在线", "線上") : "…";
-  const llmStatusText = !health
-    ? "—"
-    : isOnline
-      ? "OpenAI"
-      : tx("Offline", "离线", "離線");
-  const ragStatusText = !health
-    ? "—"
-    : health.embedding_mode === "online_openai_embedding"
-      ? "OpenAI"
-      : tx("Local ONNX", "本地 ONNX", "本地 ONNX");
-  const datasetStatusText = !health
-    ? "—"
+  const apiStatusText = health ? tx("API LIVE", "API 在线", "API 線上") : "…";
+  const datasetTag = !health
+    ? ""
     : health.data_source === "kaggle_dataco_real_csv"
       ? "DataCo"
-      : tx("Fixture", "离线样本", "離線樣本");
+      : tx("Fixture", "样本", "樣本");
+
+  const footerNote = !health ? "—" : health.data_source !== "kaggle_dataco_real_csv"
+    ? tx("Offline fixture · Illustrative analysis only · No auto-booking", "离线样本 · 仅供演示 · 不自动订舱", "離線樣本 · 僅供示範 · 不自動訂艙")
+    : isJa
+    ? "モデル指標（AUC・ECE・注文数）は検証済み DataCo ホールドアウト評価に基づきます。運賃・船腹レーダー・LCL 3D 積付・CVaR95 ストレス試験は過去再分析および例示パラメータであり、自動ブッキングは行いません。"
+    : isEs
+      ? "Las métricas del modelo (AUC, ECE, pedidos analizados) provienen de la evaluación verificada de DataCo; las tarifas de flete, el radar de espacios, la consolidación LCL 3D y las pruebas CVaR95 son reanálisis históricos y escenarios ilustrativos sin reserva automática."
+      : tx(
+          "Model metrics (AUC, ECE, analysed orders) reflect verified held-out DataCo evaluation; freight rates, slot radar, LCL 3D stowage, and CVaR95 stress matrices are historical reanalysis and illustrative demo parameters with zero auto-booking.",
+          "模型指标（AUC、ECE 与分析订单数）来自已核实的 DataCo 留出集评测；运价、放舱雷达、LCL 3D 排箱与 CVaR95 压力矩阵为历史再分析与示例参数，所有操作均为只读决策建议，严禁自动订舱。",
+          "模型指標（AUC、ECE 與分析訂單數）來自已核實的 DataCo 留出集評測；運價、放艙雷達、LCL 3D 排箱與 CVaR95 壓力矩陣為歷史再分析與示例參數，所有操作均為唯讀決策建議，嚴禁自動訂艙。"
+        );
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <a
         href="#main-heading"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-accent-ink"
@@ -232,77 +219,80 @@ export default function App() {
         {tx("Skip to main content", "跳至主内容", "跳至主內容")}
       </a>
 
-      {/* 216px Persistent Maritime Command Sidebar */}
-      <aside className="flex w-full shrink-0 flex-col border-b border-divider bg-surface lg:sticky lg:top-0 lg:h-[100dvh] lg:w-[216px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-2 px-4 py-3.5 lg:block">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
-              aria-hidden="true"
-            >
-              <Radar className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-sm font-semibold tracking-tight text-ink">
-                ChainCopilot
-              </div>
-              <div className="text-xs leading-4 text-muted">{t.brandSubtitle}</div>
-            </div>
-          </div>
-        </div>
+      {/* Minimal Sticky Top Header (Single semantic <nav> landmark across all viewports) */}
+      <header className="sticky top-0 z-30 border-b border-divider bg-surface">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:flex-nowrap lg:py-4">
+          {/* Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => setPage("overview")}
+            className="order-1 shrink-0 text-left text-xl font-semibold leading-none tracking-[-0.01em] text-ink sm:text-[20px]"
+          >
+            Chain<span className="text-accent">Copilot</span>
+          </button>
 
-        <nav
-          aria-label="Primary"
-          className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-x-visible lg:px-2.5 lg:pb-3"
-        >
-          {navItems.map(({ id, label, icon: Icon }) => {
-            const active = page === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                data-testid={`nav-${id}`}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setPage(id)}
-                className={`relative flex min-h-[2.5rem] shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap transition-colors lg:w-full ${
-                  active
-                    ? "bg-raised text-ink before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-r before:bg-accent"
-                    : "text-secondary hover:bg-field hover:text-ink"
-                }`}
+          {/* Single Horizontal Navigation (inline center on >= 1024px, scrollable row on < 1024px) */}
+          <nav
+            aria-label={tx("Primary navigation", "主导航", "主導覽")}
+            className="order-3 flex w-full min-w-0 items-center gap-4 overflow-x-auto border-t border-divider pt-2 lg:order-2 lg:w-auto lg:flex-1 lg:justify-center-safe lg:gap-4 lg:border-t-0 lg:pt-0"
+          >
+            {navItems.map(({ id, navLabel, label }) => {
+              const active = page === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-testid={`nav-${id}`}
+                  title={label}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setPage(id)}
+                  className={`shrink-0 border-b-2 py-1 text-sm whitespace-nowrap transition-colors lg:text-[14px] ${
+                    active
+                      ? "border-accent font-semibold text-ink"
+                      : "border-transparent font-normal text-muted hover:text-ink"
+                  }`}
+                >
+                  {navLabel}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Compact Utility Cluster: Language + Theme Switcher + Status Tag */}
+          <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
+            {/* 5-Language Selector */}
+            <div className="relative">
+              <label htmlFor="global-lang-select" className="sr-only">
+                {t.languageLabel}
+              </label>
+              <Globe
+                className="pointer-events-none absolute left-2 top-1/2 hidden h-3.5 w-3.5 -translate-y-1/2 text-muted sm:block"
+                aria-hidden="true"
+              />
+              <select
+                id="global-lang-select"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as LangCode)}
+                className="h-8 max-w-[94px] appearance-none rounded-lg border border-control-line bg-surface pl-2 pr-6 text-[12px] font-medium text-ink transition-colors hover:border-accent sm:max-w-none sm:pl-7"
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-muted"}`}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Appearance, Language & Compact 2x2 Telemetry Strip (>=12px text) */}
-        <div className="mt-auto border-t border-divider px-3 py-3 lg:px-3 lg:py-3.5">
-          <div className="mb-3">
-            <div className="mb-1.5 flex items-center justify-between gap-1.5 text-xs font-medium text-muted">
-              <span className="flex items-center gap-1.5">
-                {themePref === "light" ? (
-                  <Sun className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                ) : themePref === "dark" ? (
-                  <Moon className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                ) : (
-                  <Monitor className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                )}
-                {t.themeLabel}
-              </span>
-              {themePref === "system" && (
-                <span className="text-[11px] text-secondary">{systemThemeLabel}</span>
-              )}
+                {SUPPORTED_LANGUAGES.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {lang === "zh-TW" && opt.code === "zh-CN" ? "簡體中文" : opt.nativeLabel}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
             </div>
+
+            {/* Light / Dark / System Theme Switcher */}
             <div
               role="radiogroup"
               aria-label={t.themeLabel}
               data-testid="theme-switcher"
-              className="grid grid-cols-3 gap-1 rounded-lg border border-control-line bg-field p-0.5"
+              className="inline-flex items-center rounded-lg border border-divider bg-field p-0.5"
             >
               {themeOptions.map(({ id, label, title, icon: Icon }, idx) => {
                 const checked = themePref === id;
@@ -313,6 +303,7 @@ export default function App() {
                     role="radio"
                     tabIndex={checked ? 0 : -1}
                     aria-checked={checked}
+                    aria-label={title}
                     title={title}
                     data-testid={`theme-option-${id}`}
                     onClick={() => setThemePref(id)}
@@ -333,126 +324,62 @@ export default function App() {
                           ?.focus();
                       }
                     }}
-                    className={`flex min-h-[2rem] flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[11px] font-medium leading-tight transition-colors ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                       checked
-                        ? "bg-raised text-ink ring-1 ring-accent"
+                        ? "bg-surface text-accent shadow-[var(--card-shadow)] ring-1 ring-divider"
                         : "text-muted hover:text-ink"
                     }`}
                   >
-                    <Icon
-                      className={`h-3.5 w-3.5 shrink-0 ${checked ? "text-accent" : "text-muted"}`}
-                      aria-hidden="true"
-                    />
-                    <span className="max-w-full truncate">{label}</span>
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">{label}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          <label
-            htmlFor="global-lang-select"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted"
-          >
-            <Globe className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-            {t.languageLabel}
-          </label>
-          <div className="relative">
-            <select
-              id="global-lang-select"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as LangCode)}
-              className="cc-control w-full appearance-none"
+            {/* Minimal Status Tag */}
+            <div
+              className="cc-tag hidden xl:inline-flex"
+              title={`${t.backendApi}: ${apiStatusText}${datasetTag ? ` · ${datasetTag}` : ""} · v${APP_VERSION}`}
             >
-              {SUPPORTED_LANGUAGES.map((opt) => (
-                <option key={opt.code} value={opt.code}>
-                  {opt.nativeLabel}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-          </div>
-
-          <div className="mt-3 hidden grid-cols-2 gap-1.5 lg:grid">
-            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
-              <div className="text-xs leading-4 text-muted">{t.backendApi}</div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-ink">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${health ? "bg-success" : "bg-muted"}`}
-                  aria-hidden="true"
-                />
-                {apiStatusText}
-              </div>
+              <span
+                className={`cc-dot ${health ? "bg-success" : "bg-warning"}`}
+                aria-hidden="true"
+              />
+              <span className="cc-num font-medium text-ink">{apiStatusText}</span>
+              <span className="cc-num text-muted">v{APP_VERSION}</span>
             </div>
-            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
-              <div className="text-xs leading-4 text-muted">{t.llmMode}</div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-ink">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    !health ? "bg-muted" : isOnline ? "bg-success" : "bg-warning"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{llmStatusText}</span>
-              </div>
-            </div>
-            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
-              <div className="text-xs leading-4 text-muted">{t.ragEmbed}</div>
-              <div
-                className="mt-0.5 truncate font-mono text-xs text-secondary"
-                title={health?.embedding_mode}
-              >
-                {ragStatusText}
-              </div>
-            </div>
-            <div className="rounded-md border border-divider bg-field px-2 py-1.5">
-              <div className="text-xs leading-4 text-muted">{t.dataset}</div>
-              <div
-                className="mt-0.5 truncate font-mono text-xs text-secondary"
-                title={health?.data_source}
-              >
-                {datasetStatusText}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-2.5 hidden items-center justify-between font-mono text-xs text-muted lg:flex">
-            <span>v{APP_VERSION}</span>
-            <span>{tx("Read-only UI", "只读界面", "唯讀介面")}</span>
           </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main Content */}
-      <main className="min-w-0 flex-1 px-4 py-4 md:px-5 lg:px-7 lg:py-5">
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-divider pb-3">
+      {/* Main Content Container (1200px centered, 8px/16px/24px spacing rhythm) */}
+      <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-4 py-6 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1
               ref={headingRef}
               id="main-heading"
               tabIndex={-1}
-              className="text-2xl font-semibold leading-8 tracking-tight text-ink focus:outline-none"
+              className="text-[20px] font-semibold leading-7 tracking-[-0.01em] text-ink focus:outline-none"
             >
               {currentMeta.label}
             </h1>
-            <p className="mt-0.5 text-sm leading-5 text-secondary">{currentMeta.subtitle}</p>
+            <p className="mt-1 text-[12px] leading-4 text-muted">{currentMeta.subtitle}</p>
           </div>
 
           {showSingleOrderContext && (
-            <div className="rounded-lg border border-divider bg-surface px-3 py-1.5 text-xs text-secondary">
-              <span className="text-muted">{t.activeOrderContext}: </span>
-              <strong className="font-mono font-semibold text-ink">{selectedOrderId}</strong>
+            <div className="cc-tag">
+              <span>{t.activeOrderContext}:</span>
+              <strong className="cc-num font-mono font-semibold text-ink">{selectedOrderId}</strong>
             </div>
           )}
-        </header>
+        </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-ink"
+            className="mb-6 rounded-lg border border-danger/40 bg-danger-bg p-4 text-[14px] text-ink"
           >
             {error} —{" "}
             {tx(
@@ -475,7 +402,17 @@ export default function App() {
             }
           >
             {page === "overview" && (
-              <ExecutiveOverviewPage metrics={metrics} onNavigate={navigateTo} />
+              <ExecutiveOverviewPage
+                uploaded={customOrders != null}
+                metrics={metrics}
+                orders={activeOrdersList}
+                health={health}
+                onNavigate={navigateTo}
+                onInspectOrder={(orderId) => {
+                  setSelectedOrderId(orderId);
+                  setPage("risk");
+                }}
+              />
             )}
 
             {page === "operations" && (
@@ -542,6 +479,16 @@ export default function App() {
           </Suspense>
         )}
       </main>
+
+      {/* Restrained Minimal Data Provenance Footer */}
+      <footer className="mt-auto border-t border-divider bg-surface">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[12px] leading-5 text-muted sm:px-6">
+          <p className="max-w-4xl">{footerNote}</p>
+          <span className="cc-num shrink-0 font-mono text-muted">
+            ChainCopilot v{APP_VERSION}
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
