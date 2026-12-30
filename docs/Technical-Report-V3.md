@@ -1,578 +1,489 @@
-# ChainCopilot: Predictive and Prescriptive Analytics for Freight Forwarding Decisions Under Uncertainty
+# Adaptive Freight Decision Intelligence Under Uncertainty: From Predictive Analytics to Online Stochastic Optimization
 
 **Kaiqian Xue**
 
-*Applied Research Technical Report (V3.0.0 Final) · Retrospective Public-Data Decision Study & Systems Architecture*
+*Applied Research Technical Report (V3.7 Final Assembly · V3.1–V3.6 Full-Stack Empirical Edition)*
 
-*Baseline Reference: Commit `190483a` (on `05782e8` mainline) with Integrated V2.6–V3.0.0 Freight Domain, Tail-Risk, Forecasting, Engineering Hardening, and Six-Page UI Audits*
+*Baseline Reference: `main` (`0a49f10`) with Independently Blind-Reviewed (`APPROVED`) V3.1 Temporal Consistency, V3.2 Online Stochastic Capacity Allocation, V3.3 Multilingual Logistics RAG & Deterministic Approval Gating, V3.4 Minimal Light-First Control Tower UI, V3.5 Five-Algorithm 3D Bin Packing, and V3.6 Engineering Reliability Audits*
 
-> **Epistemic & Scope Notice.** All quantitative experiments in this study are retrospective historical reanalyses of the public Kaggle DataCo Supply Chain Dataset (2015–2018) paired with explicitly labeled illustrative Tianjin–Europe sample freight rates, capacities, approval thresholds, and synthetic disruption parameters. No proprietary commercial records, live carrier rate cards, production deployments, or realized enterprise financial returns are claimed. Negative empirical findings are preserved in full alongside positive results.
+> **Epistemic & Scope Notice (`historical_reanalysis`).** All freight delay, demand-forecasting, contingency-booking, and intraday online allocation experiments in this study are retrospective **historical reanalyses** of the public Kaggle DataCo Supply Chain Dataset (2015–2018; 147 locked test days, 9,766 orders) paired with explicitly labeled illustrative Tianjin–Europe (`CNTSN -> NLRTM/DEHAM`) sample tariffs, capacities, approval thresholds, and synthetic disruption parameters. Three-dimensional container packing benchmarks use self-generated Bischoff–Ratcliff-style synthetic planning instances and are not certified by commercial stowage software. This is an independent academic research and portfolio system: **no proprietary employer records, live carrier credentials, automated booking execution, or realized enterprise financial savings are claimed**. Negative empirical findings, solver optimality gaps, known-set evaluation boundaries, static-only container verification (Colima daemon unavailable), and uncollected field interviews (**`0` practitioner interviews collected to date**) are preserved in full alongside positive results.
 
 ---
 
 ## 1. Abstract
 
-International ocean freight forwarding coordinators routinely manage shipment disruptions—including carrier rollovers, peak-season booking surges, container slot reductions, freight rate spikes, and pre-cutoff blank sailings—under tight daily budgets, tiered human approval rules, and severe demand uncertainty. This paper presents **ChainCopilot**, an end-to-end predictive, prescriptive, and human-in-the-loop decision-support framework integrating calibrated shipment delay classification, actionable TreeSHAP explainability, constraint-programming (CP-SAT) batch rerouting, two-stage stochastic and Conditional Value-at-Risk ($\text{CVaR}_{0.95}$) contingency capacity planning, and de-branded domain modules for read-only carrier slot monitoring and three-dimensional Less-than-Container-Load (LCL) consolidation.
+International freight forwarding coordinators resolve recurring operational disruptions—including primary carrier rollovers, intraday demand surges, container slot reductions, spot rate spikes, and pre-cutoff blank sailings—under tight daily budgets, physical three-dimensional container constraints, multilingual standard operating procedures (SOPs), and tiered human authorization gates. This report presents **ChainCopilot**, an end-to-end predictive, prescriptive, online-stochastic, and human-in-the-loop decision intelligence platform investigating how sequential resource allocation, calibrated risk modeling, grounded retrieval, physical bin packing, and tamper-evident systems engineering interact under uncertainty.
 
-A self-audit of the initial prototype uncovered test-set contamination in legacy $\text{CVaR}_{0.95}$ booking, where Stage-1 scenario generation read 64 test source days covering 4,272 orders (and ranked all 147 test days / 9,766 orders) prior to evaluation. Rebuilding the protocol under strict chronological isolation—trimming boundary dates and enforcing a seven-day label maturity gap exceeding the six-day maximum shipping lag—partitions the 65,752 cleaned unique DataCo orders into zero-overlap Train (796 days, 45,467 orders), Validation (172 days, 9,817 orders), and Test (147 days, 9,766 orders) cohorts. Across five disruption scenarios, controlled ablations yield both positive and cautionary negative findings: (i) a clean single-factor ablation (`A–G` plus `D+_cap`/`D+_half`) proves that **100.00%** of `E - D` cost savings (`-$100,896.23` nominal; `-$231,650.58` surge; `-$242,983.35` slot reduction) stems from paid standby capacity (`standby = 24`, `$192/day`) and **0.00%** from V2.5's 63-day mean forecast; (ii) strictly causal rolling forecasters (`seasonal_ewma`, `lag_ridge`, `lag_poisson`) reduce exception-count MAE (`6.479 → 5.548–6.145`) across DataCo's October 2017 shift but worsen surge and slot-reduction costs (`+$31.36` to `+$109.53/day`) due to asymmetric shortage costs; (iii) default bounds lock all $\alpha \in [0, 1]$ to the `standby = 24` corner (`$63.38/$523.97` marginal gain vs. `$8` fee), while enforcing strict HiGHS `mip_rel_gap = 0.0` eliminates `8/45` suboptimal solutions at `+1.45 ms` overhead; (iv) adding a training-only Bernoulli cancellation prior and relaxing upper bounds (`ub = 100`) turns `demand_surge` margin positive (`+0.51%` to `+1.00%` vs. `-0.23%`), yet primary standby structurally fails to beat the static heuristic in `sailing_cancellation` (`0/15` regimes); and (v) removing same-day batch lookahead degrades policy `E` by `+$2,365.73/day` (`-12.30 pp` fulfillment) under unpaced intraday arrivals. Core solvers run under 15 ms (`N = 100` CP-SAT `6.29 ms`; `S = 64` HiGHS `10.65 ms`), the V3.0.0 build reduces entry JavaScript by `93.0%` (`935.44 kB → 65.68 kB`), and an anonymous practitioner validation protocol is finalized pending field collection.
+Methodological self-audits and independent blind reviews drove six major research and engineering iterations across the platform:
+1. **Temporal Consistency & Causal Surge Generation (V3.1):** Building on our earlier remediation of a **4,272-order** test-set contamination leak in legacy $\text{CVaR}_{0.95}$ booking (partitioning 65,752 unique DataCo orders into zero-overlap Train `796d / 45,467`, Validation `172d / 9,817`, and Test `147d / 9,766` splits with a 7-day label maturity gap), we uncovered full-day prefix leakage in the legacy demand-surge generator affecting **8,307 of 9,619** (`86.36%`) non-empty intraday prefixes. Replacing it with a deterministic streaming quota generator reduced prefix mismatches from **`8,307 → 0`** across all `9,619` cuts and passed `17,600` prefix replays across five disruption shocks and seven temporal invariance checks.
+2. **Online Stochastic Capacity Allocation & Dual-Oracle Attribution (V3.2):** Removing same-day batch lookahead degrades unpaced sequential execution (`Myopic Online`: `$21,642.66/day`, `85.93%` fulfillment) via morning budget exhaustion (`44.9%` early depletion). Against the exact **same-objective Offline Accounting Oracle** (`$18,711.46/day`, HiGHS `mip_rel_gap = 0.0`, `147/147` OPTIMAL, zero days undercut), five validation-locked causal online controllers—Dynamic Budget Pacing, Nested Protection (EMSR-b), Online Dual Bid-Price Control, Receding-Horizon MPC, and Hybrid Dual + Protection—recover **`74.33%–77.21%`** of the achievable accounting cost gap (`-$2,178.80` to `-$2,263.28/day`, `-10.07%` to `-10.46%` vs. Myopic; 7-day circular block bootstrap 95% CIs strictly below `-$881.44/day`; `0.0%–4.8%` early depletion; `0.014–0.027 ms` analytical or `3.340 ms` MPC median latency). We strictly separate this primary metric from the **`92.10%–95.67%`** cross-objective ratio against the risk-adjusted CP-SAT reference (`$19,276.92/day`, `135 OPTIMAL / 12 FEASIBLE`), which optimizes risk-weighted $J$ rather than realized cash cost $C$. Three-way sequential attribution on V3.1 causal scenarios decomposes nominal savings into threshold pacing (**`+$2,169.91/day`**), causal LP shadow pricing (**`+$338.55/day`**), and rolling intraday CDF forecasting (**`+$93.37/day`**, turning flat/negative at `-$0.27/day` under surges and `-$64.93/day` under combined shocks).
+3. **Multilingual Logistics RAG & Deterministic Approval Gating (V3.3):** Expanding the offline corpus to `16` bilingual SOPs (`49` sections) with CJK character n-gram + English stemmed BM25, a bilingual logistics glossary (`26` concepts, `256` EN / `257` ZH terms), hybrid RRF, lightweight reranking, and deterministic safety/authorization gates lifted Chinese Recall@3 from **`13.33%`** (V3.0 frozen English ONNX baseline) to **`96.9%`** on the 156-query held-out test split (`100.0%` on the V3.0 50-query benchmark), while achieving `96.9%` EN R@3, `100.0%` Mixed R@3, `96.2%` Multi-Doc R@5 (`92.3%` Full@5), `100.0%` correct abstention, `0.0%` ZH false abstention, `100.0%` `(sop_id, chunk_id)` pair validity (`655/655`), and—after removing all test-set exemptions—an honest approval **`F1 = 93.8%`** (`TP = 38, FP = 5, TN = 113, FN = 0`).
+4. **3D Single-Bin Maximum-Volume Packing with Nine Physical Constraints (V3.5):** Benchmarking five solvers (`FFD`, `BFD`, `EP`, `GA`, and OR-Tools `CP-SAT`) across 11 synthetic scenarios and nine physical constraints (`rotation`, `fragile`, `weight`, `support`, `cog`, `door`, `lifo`, `clearance`, `access`) yielded zero violations across all `48` feasible plans (`48/48` independently witness-verified in CP-SAT). Independent blind review uncovered and closed a critical offset 3-layer transitive load-propagation defect (reducing a counterexample's optimal volume from an invalid `176 mm³` to the physically valid `160 mm³`) via contact-DAG source deduplication. Across the four common solved scenarios, mean volume utilization reached `51.17%` (GA) vs. `48.78%` (CP-SAT), reflecting CP-SAT's 1-second budget limit on 25-item instances (`3 OPTIMAL / 1 FEASIBLE / 5 TIME_LIMIT` across 9 runs).
+5. **Minimal Light-First Control Tower UI & Engineering Reliability (V3.4 & V3.6):** A five-locale (`en`, `zh-CN`, `zh-TW`, `ja`, `es`) light-first Control Tower (`Light / Dark / System`) passed `64` viewport overflow checks (`0 px`), WCAG contrast audits (`7.23:1` / `6.87:1`), sticky Copilot approval visibility, and `8/8` desktop sign-off captures (`9/10`). Backend reliability hardening delivered **`37/37`** offline API endpoint benchmarks at HTTP `200` (`0` Python socket calls), **`31`** pinned OpenAPI response-schema digests, SHA-256 `.joblib.sha256` / environment-pinned model verification (`RISK_MODEL_SHA256`, `TFIDF_MODEL_SHA256`), PSI/moment/missingness/out-of-range drift monitoring (`PSI = 0.0` ok vs. `10.3616` critical), and structured JSON logging—while transparently disclosing that Colima was inactive locally so Docker verification was static-only and **`0`** practitioner field interviews have been collected to date.
 
 ---
 
 ## 2. Introduction
 
-Global containerized trade relies heavily on ocean freight forwarders who act as operational intermediaries between shippers, customs brokers, container freight stations (CFS), and ocean carriers. Unlike textbook deterministic network flow models, day-to-day export forwarding operations unfold under coupled operational and financial uncertainties. Primary ocean carriers frequently impose sudden space reductions or container rollovers 48–72 hours prior to container yard (CY) cut-off; seasonal booking surges can double intraday shipment volume; spot ocean freight rates and air-freight conversion surcharges spike nonlinearly during port congestion; and carriers announce blank sailings (vessel cancellations) that invalidate pre-allocated vessel slots and force rapid re-routing or manual container stripping.
+Global containerized freight forwarding operates at the intersection of stochastic demand, lumpy physical capacity, non-negotiable vessel cut-off clocks, and strict commercial compliance. Export operations coordinators (OPs), customer service teams (CS), and branch supervisors do not merely predict whether a shipment will be delayed; they make **irreversible sequential decisions under uncertainty** across coupled operational, financial, and physical layers:
 
-Frontline export operators (OPs), customer service coordinators (CS), and shift supervisors face four intertwined decision bottlenecks:
-1. **Fragmented Risk Visibility:** Delay risk is often assessed heuristically by lane or service tier without calibrated probabilities or transparent separation between *actionable levers* (such as upgrading service tier or shifting carriers before cut-off) and *immutable contextual drivers* (such as payment method, destination geography, or order arrival hour).
-2. **Myopic Rule-Based Triage:** Under time pressure, coordinators commonly apply first-come-first-served triage rules or greedy single-order switches. When shared daily remediation budgets, carrier slot pools, and supervisor/manager approval quotas bind simultaneously, local myopic choices can exhaust scarce resources on low-exposure orders and leave high-value priority shipments unresolved.
-3. **Opaque Contingency Capacity Contracting:** Forwarders must decide *ex ante* whether to pay fixed daily reservation fees for standby slots, alternate-carrier allocations, spot options, or air-freight block space before daily disruption realizations are observed. Naive forecasting or uncalibrated risk weights can either overpay for stranded buffers (particularly during blank sailings) or under-reserve during demand surges.
-4. **Disconnected Physical, Commercial, and Governance Workflows:** Optimization outputs rarely respect real-world operational constraints—such as LCL 3D container geometry, rear-door loading apertures, Center-of-Gravity (CoG) safety limits, customs master/house manifest linkage gates, read-only carrier portal compliance, and mandatory human sign-off tiers.
+1. **Calibrated Triage Without Causal Illusion:** Operators need delay probabilities that are numerically calibrated for expected-loss decisions, paired with explanations that distinguish *actionable levers* (service-tier upgrades, carrier re-routing) from *immutable context* (order clock, geography, payment type)—without mistaking observational associations or deterministic noon clock rules for causal intervention effects.
+2. **Pre-Event Contingency Contracting vs. Intraday Online Rationing:** Forwarders must decide both *ex ante* whether to buy standby/spot buffers before disruptions occur and *intraday* how to ration scarce daily budgets (`$1,200/day`), carrier slots, air-weight limits, and human approval quotas as exception orders arrive hour by hour. Batch end-of-day optimization is operationally infeasible when morning cut-offs close before afternoon orders arrive, yet naive greedy allocation burns daily budgets by noon and strands high-priority VIP shipments.
+3. **Grounded Multilingual SOP Execution Under Hard Authorization Boundaries:** Frontline desks operate across English, Simplified/Traditional Chinese, Japanese, and Spanish documentation covering bills of lading, dangerous goods (IMDG), air chargeable weight, demurrage/detention, and cost-escalation thresholds. Free-form generative assistants risk hallucinating citations, misparsing formatted currencies (`$1,250`), or contradicting mandatory supervisor sign-off rules.
+4. **Physical Feasibility & Engineering Trustworthiness:** Operational recommendations fail on the warehouse floor if LCL container stowage violates three-dimensional support, transitive stacking load limits, Center-of-Gravity (CoG) balance, door apertures, or Last-In-First-Out (LIFO) extraction order—or if production APIs silently load corrupted models, leak filesystem paths, or fail to detect covariate drift.
 
-Motivated by these operational realities while strictly excluding any proprietary enterprise data or corporate branding, this paper investigates the following research questions:
-- **RQ1 (Predictive Calibration & Identification):** How well do calibrated tree-based delay models perform under strict temporal separation, what structural artifacts (such as clock cut-offs, label proxies, and category drift) limit counterfactual causal interpretation, and how do strictly causal rolling demand forecasters behave when coupled to downstream capacity booking?
-- **RQ2 (Joint Optimization vs. Paid Buffers vs. Tail Risk):** Under strict out-of-sample isolation, how much economic value comes from joint combinatorial optimization (`CP-SAT`), how much comes from pre-booked paid contingency capacity (`D+`), and under what exact structural conditions does risk-averse $\text{CVaR}_{0.95}$ optimization separate from risk-neutral or mean-forecast booking?
-- **RQ3 (Robustness, Solver Fidelity, and Online Execution):** Where do optimization conclusions reverse across budget, capacity, penalty, and tariff regimes; how do MIP solver tolerances and training-period blank-sailing priors alter Stage-1 decisions; and how severely does removing same-day batch lookahead degrade performance under sequential intraday arrivals?
-- **RQ4 (Industry Workflow Integration):** How can predictive and prescriptive solvers be embedded into an auditable, low-latency, human-in-the-loop freight forwarding platform alongside read-only slot monitoring and 3D LCL consolidation without sacrificing scientific honesty?
+### 2.1 Research Questions (RQ1–RQ4)
 
-The primary contributions of this work are fourfold:
-1. **Leakage Discovery and Auditable Isolation Architecture:** We document a concrete 4,272-order test-set contamination bug in our earlier $\text{CVaR}_{0.95}$ prototype and establish a reproducible chronological isolation protocol (seven-day label maturity gap, SHA-256 content digests, test-file mutation invariance unit tests, and non-fallback API provenance).
-2. **Mechanism-Level Prescriptive Diagnostics:** Rather than stopping at aggregate headline tables, we perform clean single-factor capacity-vs.-forecast ablations, exact LP/MILP shadow-price corner diagnostics, HiGHS strict-gap (`mip_rel_gap = 0.0`) audits, probability-weighted Bernoulli blank-sailing priors, six-dimensional sensitivity sweeps with sign-reversal brackets, and intraday online arrival simulations—reporting all negative findings transparently.
-3. **Exact-PMF and Multi-Wave Stochastic Benchmarking:** We prove mathematical equivalence (bounded strictly by `0.50¢` integer rounding across `1,084` instances) between explicit Monte Carlo Sample Average Approximation (MC-SAA) and analytical Exact-PMF CP-SAT for scalar wave recourse, while clearly separating validation-selected parameter transfer (`λ = $2,500`) from exploratory test references (`λ = $600`).
-4. **Production-Grade Modular System Design:** We deliver a fully tested FastAPI + React/Vite architecture with sub-15 ms core solver latencies, `93.0%` entry bundle reduction, de-branded **Carrier Capacity & Slot Radar** and **LCL 3D Consolidation Studio** modules, and a finalized anonymous practitioner validation protocol ready for empirical field administration.
+This study addresses four tightly linked research questions across the ChainCopilot V3.1–V3.6 stack:
+
+- **RQ1 (Predictive Calibration, Causal Identification, and Temporal Integrity):** How reliable are calibrated tabular delay models and causal rolling demand forecasters under strict chronological isolation (`7`-day label maturity gap) and zero-leakage streaming arrival processes, and why do lower point-forecast errors fail to improve asymmetric capacity-booking costs?
+- **RQ2 (Offline Contingency Capacity vs. Online Stochastic Allocation):** Under strictly causal historical reanalysis, how much value comes from joint combinatorial optimization (`CP-SAT`), pre-booked paid standby capacity (`D+_cap`), risk-averse $\text{CVaR}_{0.95}$ hedging, and real-time intraday allocation policies (`Pacing`, `EMSR-b`, `Dual Bid-Price`, `Receding-Horizon MPC`, `Hybrid`)—and what portion of online gains is attributable to threshold pacing, causal LP shadow pricing, and rolling intraday forecasting?
+- **RQ3 (Multilingual Grounded Reasoning and 3D Physical Constraints):** Can a 100% offline deterministic multilingual RAG pipeline overcome cross-lingual retrieval collapse (`13.33%` baseline) while enforcing zero-false-negative authorization boundaries without test-set special-casing—and how do heuristic, metaheuristic, and exact CP-SAT 3D bin-packing solvers trade off volume utilization, runtime, and nine physical constraints?
+- **RQ4 (Human-in-the-Loop Control Tower Governance and Systems Reliability):** How can predictive, prescriptive, RAG, and physical-packing engines be unified into an auditable, light-first, five-locale Control Tower backed by SHA-256 artifact integrity, PSI drift detection, structured non-leaking error handling, and an anonymous practitioner validation protocol?
+
+### 2.2 Conceptual Unification: Sequential Decision-Making Under Uncertainty (GridPulse Parallel)
+
+Across my broader applied-AI research agenda, ChainCopilot shares a common mathematical backbone with **GridPulse** (a motorsport race-strategy decision project): *allocating scarce, non-replenishable resources sequentially against uncertain future arrivals while guarding against tail-risk disruptions*. Where GridPulse evaluates tyre-set allocation, pit-window timing, lap-pace degradation, and safety-car Monte Carlo shocks lap by lap, ChainCopilot evaluates remediation budgets, vessel slot pools, calibrated delay risk, and carrier-disruption shocks order by order. All empirical measurements in this report belong strictly to ChainCopilot; the cross-domain mapping anchors the theoretical generality of the online stochastic optimization methods developed here.
 
 ---
 
-## 3. Problem Formulation
+## 3. Related Work
 
-### 3.1 Ten-Step International Export Freight Forwarding Workflow
+ChainCopilot synthesizes six established literatures in operations research, applied machine learning, and reliable AI systems:
 
-ChainCopilot models export forwarding operations as a ten-step sequential workflow spanning commercial quotation, physical consolidation, predictive risk scoring, prescriptive disruption remediation, and mandatory human governance. Crucially, Step 5 (*Cargo Consolidation*) enforces the export LCL customs manifest gate: *Master Manifest Filing $\rightarrow$ Verify Receipt & Link House Manifests $\rightarrow$ Clear All House Bills $\rightarrow$ Terminal Gate-In Auto Arrival Report $\rightarrow$ Full-Container Release $\rightarrow$ Vessel Loading*. Any post-gate carrier switch or container stripping incurs operational friction and requires explicit human sign-off.
+1. **Predictive Risk Calibration, Explainability, and Observational Confounding:** Gradient-boosted trees (Chen & Guestrin, 2016) remain strong baselines on tabular supply-chain records, yet raw tree scores are frequently miscalibrated for cost-sensitive decision rules; post-hoc isotonic calibration (Zadrozny & Elkan, 2002) improves probability reliability without distorting rank order. TreeSHAP (Lundberg & Lee, 2017; Lundberg et al., 2020) enables exact local feature attribution, while Inverse Probability Weighting (IPW) and doubly robust Augmented IPW (Robins, Rotnitzky & Zhao, 1994) formalize covariate adjustment—though neither removes unmeasured confounding or structural target-definition shifts.
+2. **Two-Stage Stochastic Programming and Conditional Value-at-Risk ($\text{CVaR}$):** Classical two-stage recourse models and Sample Average Approximation (Birge & Louveaux, 2011; Shapiro, Dentcheva & Ruszczyński, 2021) balance ex-ante capacity reservations against ex-post recourse penalties. Rockafellar & Uryasev (2000, 2002) showed that $\text{CVaR}_\beta$ admits an exact linear-programming reformulation, enabling tractable MILP contingency planning in HiGHS (Huangfu & Hall, 2018) alongside integer constraint programming in OR-Tools CP-SAT (Perron & Didier, 2024). In newsvendor and capacity-reservation settings, asymmetric shortage-versus-overage costs regularly cause MSE/MAE-optimal point forecasts to underperform decision-aligned policies.
+3. **Revenue Management and Online Stochastic Resource Allocation:** Sequential allocation under budget and capacity constraints builds directly on airline seat-inventory control—specifically Littlewood's rule and Belobaba's (1989) Expected Marginal Seat Revenue heuristic (EMSR-b; Talluri & van Ryzin, 2004)—as well as online linear programming with dual shadow prices (Agrawal, Wang & Ye, 2014), dual mirror descent for multi-regime online allocation (Balseiro, Lu & Mirrokni, 2023), and receding-horizon stochastic Model Predictive Control (MPC). Crucially, empirical evaluation must separate *same-objective* accounting oracles from *cross-objective* risk references to avoid denominator inflation.
+4. **Hybrid and Cross-Lingual Retrieval-Augmented Generation (RAG):** Probabilistic lexical retrieval (BM25; Robertson & Zaragoza, 2009) and Reciprocal Rank Fusion (Cormack, Clarke & Buettcher, 2009) provide strong, low-latency retrieval baselines. However, English-only dense embeddings severely degrade on CJK queries, motivating character n-gram sparse indexing, domain glossaries, deterministic abstention gates, and post-generation consistency verification in high-stakes operational domains.
+5. **Three-Dimensional Container Loading and Physical Constraints:** Practical container loading extends geometric bin packing (Bischoff & Ratcliff, 1995; Martello, Pisinger & Vigo, 2000) with real-world cargo transport unit (CTU) safety constraints (IMO/ILO/UNECE CTU Code, 2014): orientation restrictions, fragility, transitive vertical load transfer, minimum bottom support, 3D Center-of-Gravity tolerances, rear-door clearance, multi-stop LIFO sequencing, and straight-line extraction access. Extreme-point constructive heuristics (Crainic, Perboli & Tadei, 2008), genetic metaheuristics, and exact CP-SAT models occupy distinct points on the optimality-versus-latency frontier.
+6. **ML Engineering Reliability and Data Drift Monitoring:** Production decision services require cryptographic artifact verification (SHA-256 digests), fault-isolated degradation (`503` vs. `422`), non-leaking structured audit logs, OpenAPI contract pinning, and distribution-shift detection via Population Stability Index (PSI) and moment/missingness checks to guard against silent model decay.
+
+---
+
+## 4. Problem Formulation
+
+### 4.1 Ten-Step Export Forwarding Workflow and LCL Manifest Gate
+
+ChainCopilot maps algorithmic modules onto a ten-step international export forwarding workflow. Step 5 enforces the export LCL customs manifest gate (*Master Manifest Filing $\rightarrow$ Verify Receipt & Link House Manifests $\rightarrow$ Clear All House Bills $\rightarrow$ Terminal Gate-In Auto Arrival Report $\rightarrow$ Full-Container Release $\rightarrow$ Vessel Loading*), after which carrier switches or container stripping incur high operational friction and mandatory human authorization.
 
 ```mermaid
 flowchart LR
     S1["1. Customer Inquiry (Copilot)"] --> S2["2. Quotation & Pricing (Radar, Copilot)"]
     S2 --> S3["3. Booking Confirmation (Copilot)"]
     S3 --> S4["4. Carrier Capacity Check (Radar)"]
-    S4 --> S5["5. Cargo Consolidation & LCL Manifest Gate (LCL Studio)"]
+    S4 --> S5["5. Consolidation & LCL Gate (3D Packing)"]
     S5 --> S6["6. Delay Risk Prediction (XGBoost + SHAP)"]
     S6 --> S7["7. Exception Triage (Radar, LCL, Copilot)"]
-    S7 --> S8["8. Prescriptive Optimization (CP-SAT + CVaR95)"]
-    S8 --> S9["9. Tiered Human Approval (Auto / Supervisor / Manager)"]
-    S9 --> S10["10. Post-Shipment Review & Drift Audit"]
+    S7 --> S8["8. Online & CVaR Optimization (Pacing/MPC/CP-SAT)"]
+    S8 --> S9["9. Tiered Human Approval (Auto/Sup/Mgr)"]
+    S9 --> S10["10. Drift & Reliability Audit (PSI + SHA-256)"]
 ```
 
-### 3.2 Predictive Delay Classification, Calibration, and Actionable SHAP
+### 4.2 Calibrated Delay Prediction and Actionable TreeSHAP
 
-Let each unique order $i \in \{1, \dots, N\}$ arriving at timestamp $t_i$ be represented by pre-dispatch features $\mathbf{x}_i = (\mathbf{x}_i^{\text{act}}, \mathbf{x}_i^{\text{ctx}})$, where $\mathbf{x}_i^{\text{act}}$ contains controllable service-tier levers (`Shipping Mode` and its deterministically coupled `Days for shipment (scheduled)`) and $\mathbf{x}_i^{\text{ctx}}$ contains 16 immutable contextual attributes (region, market, product category, department, customer segment, payment type, quantity, sales value, discount rate, unit price, coordinates, order month, day-of-week, order hour, and line-item count). The binary outcome $y_i \in \{0, 1\}$ denotes DataCo's late-delivery risk flag.
-
-A gradient-boosted decision tree ensemble $f_\theta(\mathbf{x}_i)$ outputs raw log-odds scores, which are mapped to calibrated delay probabilities via non-parametric isotonic regression $g_{\text{iso}}$ fitted strictly on the held-out chronological validation split:
+Each unique order $i \in \{1, \dots, N\}$ arriving at timestamp $t_i$ carries strictly pre-dispatch features $\mathbf{x}_i = (\mathbf{x}_i^{\text{act}}, \mathbf{x}_i^{\text{ctx}})$, separating controllable service-tier levers (`Shipping Mode`, coupled `Days for shipment (scheduled)`) from 16 immutable contextual attributes. A gradient-boosted ensemble $f_\theta(\mathbf{x}_i)$ maps to calibrated delay probabilities via validation-only isotonic regression:
 $$\hat{p}_i = g_{\text{iso}}\!\left(\sigma(f_\theta(\mathbf{x}_i))\right) \in [0, 1].$$
-Because $g_{\text{iso}}$ is monotonic, it preserves ranking (ROC-AUC up to step-function ties) while reducing probability miscalibration measured by Brier score and 10-bin Expected Calibration Error (ECE). For interpretability, TreeSHAP decomposes raw model log-odds into additive attributions $\phi_j(\mathbf{x}_i)$ grouped explicitly into actionable ($\sum_{j \in \mathcal{A}} \phi_j$) versus contextual ($\sum_{j \in \mathcal{C}} \phi_j$) contributions so coordinators distinguish controllable tier effects from structural lane or clock risk.
+TreeSHAP decomposes raw log-odds additively into actionable ($\sum_{j \in \mathcal{A}} \phi_j$) and contextual ($\sum_{j \in \mathcal{C}} \phi_j$) attributions, flagged strictly as associational rather than causal intervention estimates.
 
-### 3.3 Deterministic Multi-Order CP-SAT Allocation and Six-Action Exception Remediation
+### 4.3 Multi-Order CP-SAT Batch Rerouting and Six-Action Exception Remediation
 
-ChainCopilot implements two complementary deterministic combinatorial models solved in exact integer arithmetic via Google OR-Tools CP-SAT:
+1. **Tier-Upgrade Batch Rerouting (`src/reasoning/optimizer.py`):** Assigns orders $i \in \mathcal{I}$ to eligible shipping tiers $m \in \{\text{Standard}, \text{Second}, \text{First}, \text{Same Day}\}$ (unit fees `{$0, $14, $28, $52}`, capacities `{60, 35, 35, 8}`), minimizing exact integer-cent loss $\text{round}(100 \cdot [\Delta c_{i,m} + \hat{p}_{i,m}\cdot \text{round}(\text{Sales}_i \cdot \rho, 2)])$ subject to shared budget, tier capacities, cut-off hours, and per-market upgrade caps ($\le 3$).
+2. **Six-Action Exception Remediation (`src/reasoning/remediation.py`):** On the illustrative Tianjin–Europe lane (`CNTSN -> NLRTM/DEHAM`), unallocated exception orders $i \in \mathcal{E}_d$ choose one discrete action $a \in \{A, B, C, D, E, F, \varnothing\}$:
+   - **A:** Primary carrier standby (`$0` extra freight, deterministic SLA delay; voided on blank sailings);
+   - **B:** Alternate contract ocean carrier;
+   - **C:** Spot ocean slot (reserved or unreserved market rate);
+   - **D:** Next weekly sailing deferral;
+   - **E:** Split shipment (urgent partial express);
+   - **F:** Sea-to-air conversion (`$45` surcharge floor, buying-cost credit, air-slot & chargeable-weight `kg` caps);
+   - **$\varnothing$ (U):** Unresolved fallback incurring priority-scaled contractual penalty $\gamma_{p_i} R_i$ (`γ ∈ {1.50, 1.35, 1.25}` for P1 VIP / P2 Corporate / P3 Standard).
 
-1. **Tier-Upgrade Batch Rerouting (`src/reasoning/optimizer.py`):** Given a cohort of orders $i \in \mathcal{I}$ and shipping tiers $m \in \mathcal{M} = \{\text{Standard}, \text{Second}, \text{First}, \text{Same Day}\}$ with unit fees $c_m \in \{0, 14, 28, 52\}$ USD and capacities $K_m \in \{60, 35, 35, 8\}$ slots, binary variable $x_{i,m} \in \{0,1\}$ selects whether order $i$ stays at its booked tier $m_0(i)$ or upgrades ($m \succeq m_0(i)$) subject to cut-off hour eligibility. Each assignment's exact integer-cent loss is:
-$$\text{Loss}_{i,m}^{\text{cents}} = \text{round}\!\left(100 \cdot \left[\Delta c_{i,m} + \hat{p}_{i,m} \cdot \text{round}(\text{Sales}_i \cdot \rho, 2)\right]\right),$$
-minimized subject to $\sum_m x_{i,m} = 1$, shared daily upgrade budget $\sum_{i,m} \Delta c_{i,m} x_{i,m} \le B$, tier capacities $\sum_i x_{i,m} \le K_m$, and per-market upgrade caps ($\le 3$ upgrades per market).
+### 4.4 Two-Stage Stochastic Programming: Exact-PMF / MC-SAA and Rockafellar–Uryasev $\text{CVaR}_{0.95}$
 
-2. **Six-Action Freight Exception Remediation (`src/reasoning/remediation.py`):** On an illustrative Tianjin–Europe ocean export lane (`CNTSN -> NLRTM/DEHAM`), daily arriving orders first undergo primary vessel allocation (capacity in slots and cubic meters, CBM). Unallocated exception orders $i \in \mathcal{E}_d$ choose exactly one action $a \in \{A, B, C, D, E, F, U\}$:
-   - **A (Wait Primary Standby):** Wait for primary carrier slot release (`$0` extra freight, deterministic SLA delay).
-   - **B (Switch Alternate Carrier):** Rebook onto an alternate contract ocean carrier.
-   - **C (Buy Spot Ocean Slots):** Purchase spot market capacity (reserved contract pool or unreserved market rate).
-   - **D (Defer to Next Weekly Sailing):** Roll cargo to next sailing (higher deterministic SLA penalty, especially on cancelled days).
-   - **E (Split Shipment / Express Partial):** Split urgent portion from base ocean lot.
-   - **F (Sea-to-Air Conversion):** Expedite lightweight high-priority cargo via air freight (`$45` surcharge floor, buying-cost credit, air-slot and chargeable-weight `kg` limits).
-   - **U (Unresolved):** Leave shipment unfulfilled, incurring full unresolved penalty.
+- **Multi-Wave Dispatch (`stochastic.py`, `validation.py`):** Under irreversible three-shift waves (`07:59`, `15:59`, `23:59`), remaining-day `Same Day` arrivals follow an overdispersed Negative Binomial count process $D$. Replacing Monte Carlo Sample Average Approximation (MC-SAA) with **Exact-PMF CP-SAT** tabulates analytical expected shortage $\mathbb{E}[\max(0, D - r)]$ for every scalar integer remaining slot $r \in \{0, \dots, K_{\text{SD}}\}$, eliminating sampling variance completely.
+- **Stage-1 Contingency Booking under $\text{CVaR}_{0.95}$ (`cvar_stress.py`, `tail_cvar.py`):** Stage-1 decision vector $\mathbf{x} = (x_{\text{standby}}, x_{\text{alt}}, x_{\text{spot}}, x_{\text{air\_slots}}, x_{\text{air\_kg}})$ incurs daily fees `($8, $18, $32, $95, $0.35/kg)` with $x_{\text{air\_kg}} \le 450\, x_{\text{air\_slots}}$. Over $S$ training scenarios with weights $\pi_s$ (uniform `1/64` at $p_{\text{cancel}} = 0$, or 128-scenario Bernoulli mixture $(1-p_{\text{cancel}})/64$ and $p_{\text{cancel}}/64$), Rockafellar–Uryasev linearization minimizes:
+$$\min_{\mathbf{x}, \mathbf{y}_s, \eta, z_s \ge 0} \; \mathbf{c}_{\text{res}}^\top \mathbf{x} + (1 - \alpha)\sum_{s=1}^{S}\pi_s \tilde{L}_s(\mathbf{x}, \mathbf{y}_s) + \alpha\!\left(\eta + \frac{1}{1-\beta}\sum_{s=1}^{S}\pi_s z_s\right), \quad z_s \ge L_s(\mathbf{x}, \mathbf{y}_s) - \eta,$$
+with $\beta = 0.95$ and $\alpha \in \{0.00, 0.50, 0.85\}$, solved in HiGHS at strict `mip_rel_gap = 0.0`.
 
-   Daily recourse minimizes integer-cent extra remediation cost, deterministic SOP-03 SLA delay penalty, expected probabilistic breach exposure, and unresolved penalties subject to:
-   - Action slot pools (unreserved base pools plus Stage-1 pre-booked buffers: $K_A = K_A^0 + x_{\text{standby}}$ unless sailing is cancelled, in which case Action A is voided; $K_B = K_B^0 + x_{\text{alt}}$; reserved/unreserved $C$ and $F$ pools);
-   - Air-freight chargeable weight ceiling ($\sum_{i} w_i x_{i,F} \le W_{\text{air}}^0 + x_{\text{air\_kg}}$);
-   - Daily cash remediation budget $\sum_{i,a \neq U} \text{extra}_{i,a} x_{i,a} \le B_{\text{day}}$ (default `$1,200/day`, excluding fixed Stage-1 reservation fees);
-   - Tiered governance quotas: Supervisor approvals ($\$35 < \text{extra} \le \$150$, cap `8/day`) and Regional Operations Manager approvals ($\text{extra} > \$150$, cap `4/day`).
+### 4.5 V3.2 Online Stochastic Knapsack with Discrete Recourse and Dual-Oracle Separation
 
-### 3.4 Two-Stage Stochastic Programming (Exact-PMF / MC-SAA) and Rockafellar–Uryasev $\text{CVaR}_{0.95}$ MILP
+On operating day $d$, exceptions $i = 1, \dots, N_d$ arrive chronologically by $(h_i, \text{order\_id}_i)$ and must be committed irrevocably without seeing future orders $> i$. Each action $a \in \mathcal{A}(i)$ consumes a $K = 10$-dimensional resource vector $\mathbf{r}_{i,a} = (b_{i,a}, \mathbf{e}_a, w_i\mathbb{1}_{a=F}, \mathbb{1}_{\text{sup}}, \mathbb{1}_{\text{mgr}})^\top$ bounded by day-start endowment $\mathbf{b}_0 = (\$1{,}200, 30, 8, 6, 20, 4, 4, 3{,}500\text{ kg}, 8, 4)^\top$ under nominal Strategy E (`standby = 24`, `$192/day`). Each order-action pair carries **risk-adjusted recourse objective** $c_{i,a}^{\text{obj}} = b_{i,a} + s_{i,a} + r_{i,a} E_i$ (unresolved $u_i^{\text{obj}} = \gamma_{p_i} R_i + 50$) and **realized accounting cost** $C_{\text{acct}}(\mathbf{x}) = \sum_{\text{Normal}} B_i^{\text{buy}} + \sum_{\text{Rem}}(B_i^{\text{buy}} + b_{i,a_i} + s_{i,a_i}) + \sum_{\text{Unres}}\text{round}(\gamma_{p_i}R_i, 2) + C_{\text{res}}$.
 
-**Wave Dispatch with Uncertain Remaining-Day Demand (`stochastic.py`, `validation.py`):** Under irreversible three-shift dispatch (wave closes at hours `07:59`, `15:59`, `23:59`), let $D$ be the uncertain remaining-day `Same Day` demand modeled via a Negative Binomial count distribution (capturing empirical overdispersion) and $R_{\text{SD}}$ be the remaining `Same Day` slots carried forward. Sample Average Approximation (MC-SAA) with $S$ Monte Carlo draws $D_s$ solves:
-$$\min_{x, u \ge 0} \; S \cdot \sum_{i,m} \text{Loss}_{i,m}^{\text{cents}}\, x_{i,m} + \sum_{s=1}^{S} \lambda_{\text{cents}}\, u_s, \qquad \text{s.t. } u_s \ge D_s - R_{\text{SD}},\; u_s \in \mathbb{Z}_{\ge 0},$$
-where $\lambda$ is the per-slot shortage recourse penalty. Because Stage-2 recourse depends only on the scalar integer $R_{\text{SD}} \in \{0, \dots, K_{\text{SD}}\}$, we also formulate **Exact-PMF CP-SAT**, replacing Monte Carlo scenarios with exact analytical expected shortage $\mathbb{E}[\max(0, D - r)]$ tabulated at each integer $r$, eliminating sampling variance completely.
+A critical formulation boundary—enforced after V3.2 blind audit—separates two offline benchmarks over the identical feasible set $\mathcal{X}(\mathbf{b}_0)$:
+1. **Same-Objective Offline Accounting Oracle (`offline_accounting_oracle`, HiGHS `mip_rel_gap = 0.0`):** Minimizes $C_{\text{acct}}(\mathbf{x})$ directly. Every feasible online policy $\pi$ satisfies $C_{\text{acct}}(\pi) \ge C^*_{\text{acct}}$ on `147/147` days across all regimes. **Same-Objective Accounting Recovery** is defined strictly against this denominator:
+$$\text{Recovery}_{\text{acct}}(\pi) = \frac{C_{\text{myopic}} - C_{\text{acct}}(\pi)}{C_{\text{myopic}} - C^*_{\text{acct}}}.$$
+2. **Cross-Objective Risk Reference (`offline_clairvoyant` / `offline_clairvoyant_exact`):** Minimizes risk-weighted $J(\mathbf{x}) = \sum_i (\sum_a c_{i,a}^{\text{obj}} x_{i,a} + u_i^{\text{obj}} x_{i,\varnothing})$. Because $J$ spends cash to buy down expected residual delay risk $r_{i,a} E_i$, `dynamic_budget_pacing` actually achieves lower realized cash cost than CP-SAT on **`88/147`** test days. Dividing accounting savings by $(C_{\text{myopic}} - C_{\text{CP-SAT}})$ yields a **cross-objective reference ratio** (`92.10%–95.67%`) that must never be conflated with true accounting recovery (`74.33%–77.21%`).
 
-**Pre-Booked Contingency Capacity under $\text{CVaR}_{0.95}$ (`cvar_stress.py`, `tail_cvar.py`):** Let Stage-1 pre-booked contingency capacity vector be $\mathbf{x} = (x_{\text{standby}}, x_{\text{alt}}, x_{\text{spot}}, x_{\text{air\_slots}}, x_{\text{air\_kg}})$ with integer slot variables, continuous air-weight coupling $x_{\text{air\_kg}} \le 450\, x_{\text{air\_slots}}$, and linear daily reservation fee $\mathbf{c}_{\text{res}}^\top \mathbf{x}$ (`$8`, `$18`, `$32`, `$95` per slot/day and `$0.35/kg/day`). Given $S$ training-derived scenarios with probabilities $\pi_s$ ($\sum_{s=1}^S \pi_s = 1$; uniform $\pi_s = 1/64$ at $p_{\text{cancel}} = 0$, or two-branch probability-weighted mixture over $128$ scenarios with $(1-p_{\text{cancel}})/64$ and $p_{\text{cancel}}/64$ for $p_{\text{cancel}} > 0$), Rockafellar–Uryasev linearization minimizes the convex mean–$\text{CVaR}_\beta$ objective ($\beta = 0.95$, risk weight $\alpha \in \{0.00, 0.50, 0.85\}$):
-$$\min_{\mathbf{x}, \mathbf{y}_s, \eta, z_s \ge 0} \; \mathbf{c}_{\text{res}}^\top \mathbf{x} + (1 - \alpha) \sum_{s=1}^{S} \pi_s \tilde{L}_s(\mathbf{x}, \mathbf{y}_s) + \alpha \left( \eta + \frac{1}{1 - \beta} \sum_{s=1}^{S} \pi_s z_s \right)$$
-$$\text{s.t.} \quad z_s \ge L_s(\mathbf{x}, \mathbf{y}_s) - \eta, \quad z_s \ge 0, \quad \mathbf{y}_s \in \mathcal{Y}_s(\mathbf{x}) \quad \forall s = 1, \dots, S,$$
-where $L_s(\mathbf{x}, \mathbf{y}_s)$ is total Stage-2 operating loss in scenario $s$ (two aggregate order-size classes: `small` and `large` across actions A–F and unresolved), and $\tilde{L}_s = L_s - \text{base\_buy}_s$ omits the decision-independent expected base-buying constant $(1 - \alpha)\sum_s \pi_s \text{base\_buy}_s$ (`$22,539.74` at $\alpha = 0$). By translation equivariance of CVaR, deterministic reservation fees $\mathbf{c}_{\text{res}}^\top \mathbf{x}$ add directly outside $\eta$; all policy comparisons in Section 7 strictly evaluate full accounting total cost rather than raw MILP objectives.
+### 4.6 V3.3 Grounded Multilingual RAG and Deterministic Approval Gating
 
-### 3.5 LCL Three-Dimensional Extreme-Point Container Consolidation
+Given a multilingual freight query $q$ (supporting `en`, `zh-CN`, `zh-TW`, `ja`, `es`) and optional order context $o$, the Copilot pipeline (`src/rag/`, `src/agent/`) maps $(q, o)$ to a strict **7-element structured decision card** (`issue_summary`, `order_context`, `sop_citations`, `recommended_actions`, `applicability_conditions`, `risks_and_limitations`, `supervisor_approval_required` + `approval_reason`). Positive-authorization and missing-parameter guardrails run *before* any LLM call: unauthorized requests (e.g., releasing cargo without an original B/L or telex release, misdeclaring lithium batteries/DG as ordinary freight, committing binding live quotes) and incomplete computational requests (e.g., air chargeable weight missing gross weight or valid positive 3D dimensions) trigger deterministic abstention and escalation (`0` external model calls). Any non-offline LLM output is post-verified against retrieved `(sop_id, chunk_id)` pairs and trusted authorization state, falling back to deterministic templates upon contradiction.
 
-For physical LCL export consolidation (`src/reasoning/lcl_consolidation.py`), given a set of cargo pieces $k \in \{1, \dots, M\}$ with dimensions $(l_k, w_k, h_k)$, mass $m_k$, fragility, stacking mode (`stackable`, `non-stackable`, `floor-no-load`, `top-only`), maximum stack layers, and top-load limit $M_k^{\text{top}}$, and an ISO dry container $C \in \{\text{20GP}, \text{40GP}, \text{40HQ}\}$ with internal dimensions $(L_C, W_C, H_C)$, rear-door aperture $(W_C^{\text{door}}, H_C^{\text{door}})$, and payload limit $P_C$, placements $(x_k, y_k, z_k)$ must satisfy:
-1. **Interior & Door-Aperture Clearance:** $0 \le x_k, x_k + l'_k \le L_C$; $0 \le y_k, y_k + w'_k \le W_C$; $0 \le z_k, z_k + h'_k \le H_C$; and rear-door passage $w'_k \le W_C^{\text{door}}$, $h'_k \le H_C^{\text{door}}$.
-2. **Non-Overlapping 3D AABB Geometry:** Pairwise disjoint interior axis-aligned bounding boxes for all placed pieces.
-3. **Gravity Support & Transitive Load Propagation:** Every elevated piece ($z_k > 0$) requires bottom contact area ratio $\ge 0.72$ supported by non-fragile (or lightweight $\le 25\text{ kg}$ carton above fragile) bases, and the transitive cumulative mass propagated downward through the support Directed Acyclic Graph (DAG) must not exceed $M_j^{\text{top}}$ for any supporting piece $j$.
-4. **Weight Balance & CTU Safety:** Total mass $\sum m_k \le P_C$; 3D Center of Gravity $(\bar{x}, \bar{y}, \bar{z})$ is audited against $\pm 22\%$ longitudinal offset, $\pm 14\%$ lateral offset, and $52\%$ vertical height thresholds, with topological loading steps guaranteeing zero gravity violations and CTU Code Annex 7 §2.3.8 dunnage recommendations (prohibiting unrestrained air bags at container doors).
-5. **LCL vs. FCL Economic Breakeven:** Chargeable revenue tons are computed as $\text{W/M} = \max(\text{min\_wm}, \sum \text{CBM}_k, \sum m_k / 1000)$, comparing synthetic LCL total cost against feasible 3D-verified FCL container options (`20GP`, `40GP`, `40HQ`).
+### 4.7 V3.5 Single-Bin 3D Maximum-Volume Packing with Nine Physical Constraints
+
+Given an axis-aligned integer-millimeter container $(L, W, H)$ with payload limit $M_{\max}$, rear door $(W_{\text{door}}, H_{\text{door}})$ at $-X$ (centered horizontally, flush with floor $z = 0$), clearance $g \ge 0$, minimum support ratio $75\%$, and full-axis normalized Center-of-Gravity tolerances $(35\%, 35\%, 40\%)$, and $n$ cargo items $i$ with dimensions $(l_i, w_i, h_i)$, integer mass $m_i$ (kg), `upright_only`, `fragile`, `max_top_load_kg`, and delivery `stop_index`, the optimization maximizes packed volume $\sum_{i} l_i w_i h_i y_i$ subject to **nine physical constraints**:
+1. **`rotation`:** 2 upright-preserving orientations or 6 axis-aligned permutations (deduplicated);
+2. **`fragile`:** Zero positive-area XY projection of any item positioned above a fragile item;
+3. **`weight`:** Total packed mass $\le M_{\max}$, plus conservative **contact-DAG transitive load propagation**—every supporting item counts the full weight of every reachable upper item *exactly once* (preventing both missed offset-stack loads and diamond-path double counting);
+4. **`support`:** Floor-resting ($z = 0$) or union-area bottom contact $\ge 75\%$ of base area;
+5. **`cog`:** Mass-weighted center deviation $100 \cdot |\bar{c}_d - D_d / 2| / D_d$ within `(35%, 35%, 40%)` (exact integer doubled-moment inequality);
+6. **`door`:** Oriented cross-section plus required door/side/top clearance passes through the centered $-X$ rear door;
+7. **`lifo`:** Straight-line $-X$ extraction by stop order (`0` mandatory pre-removals/rehandles for strict LIFO);
+8. **`clearance`:** Pairwise non-overlap plus minimum clearance $g$ along walls, door frame, and $-X$ swept extraction corridor (direct support contacts and floor exempted);
+9. **`access`:** Acyclic directed extraction-precedence graph (front occlusion + direct upper support) preventing geometric interlocks/deadlocks.
 
 ---
 
-## 4. Data and Methodology
+## 5. Data & Methodology
 
-### 4.1 Public DataCo Dataset Cleaning and Leakage Blacklisting
+### 5.1 Public DataCo Cleaning, Legacy Leakage Discovery, and Chronological Isolation
 
-All predictive and prescriptive evaluations rely on the public Kaggle DataCo Supply Chain Dataset (`data/raw/DataCoSupplyChainDataset.csv`, SHA-256 `fa6d022ed437155e...`). The raw table contains **180,519 line items**, which aggregate cleanly by `Order Id` into **65,752 unique orders** (`0` dropped conflicting-label orders, `0` dropped invalid dates). Automated leakage auditing (`src/data/leakage_audit.py`) permanently blacklists eight post-outcome fields—including `Days for shipping (real)`, `Delivery Status`, `shipping date (DateOrders)`, realized profit/benefit columns, and the target label—leaving 18 strictly pre-dispatch features. Across all 65,752 orders, `Shipping Mode` maps deterministically with zero mismatches to `Days for shipment (scheduled)`: `Same Day` (`0` days, 2,478 orders), `First Class` (`1` day, 7,049 orders), `Second Class` (`2` days, 8,929 orders), and `Standard Class` (`4` days, 27,570 orders in training distribution).
+Raw Kaggle DataCo (`180,519` line items, SHA-256 `fa6d022ed437155e...`) aggregates cleanly by `Order Id` into **`65,752` unique orders** (`0` conflicting labels, `0` invalid dates). Eight post-outcome fields are permanently blacklisted (`src/data/leakage_audit.py`), leaving 18 strictly pre-dispatch features. For offline CI without the raw CSV, a deterministic exact-schema synthetic generator (`seed = 42`, `11,999` unique orders: `8,399 / 1,800 / 1,800`) executes the identical pipeline.
 
-For offline CI and reproducible latency benchmarking without requiring the raw Kaggle download, ChainCopilot also provides a deterministic exact-schema synthetic generator (`seed = 42`, 12,000 generated orders with 1 injected multi-item conflict dropped $\rightarrow$ 11,999 unique orders: 8,399 train / 1,800 val / 1,800 test). Every experimental table in Section 7 explicitly discloses whether it was executed on the real public DataCo splits (`kaggle_dataco_real_csv`) or the offline benchmark fixture (`synthetic_dataco_schema_fallback`).
+Our V2.5 self-audit uncovered a **4,272-order test-set contamination leak** in legacy Stage-1 $\text{CVaR}_{0.95}$ booking (`cvar_stress.py`), which sampled 64 optimization source days directly from `test.csv` (and ranked all `147` test days / `9,766` orders). Enforcing interior-day trimming and a **7-day label maturity gap** (exceeding DataCo's `6`-day max shipping duration) produces three strictly zero-overlap cohorts:
 
-### 4.2 Discovery and Remediation of Legacy Test-Set Leakage (4,272-Order Contamination)
+| Cohort (`historical_reanalysis`) | Inclusive Date Range | Interior Days | Unique Orders | Pairwise Day / ID Overlap |
+|---|---|---:|---:|---:|
+| **Train (Pre-Gap)** | `2015-01-02` – `2017-03-07` | 796 | 45,467 | `0 / 0` |
+| **Validation** | `2017-03-17` – `2017-09-04` | 172 | 9,817 | `0 / 0` |
+| **Test (Locked)** | `2017-09-06` – `2018-01-30` | 147 | 9,766 | `0 / 0` |
 
-Chronological sorting of the 65,752 unique orders yields an initial 70%/15%/15% partition of 46,026 Train (`2015-01-01` to `2017-03-16 19:22`), 9,863 Validation (`2017-03-16 19:43` to `2017-09-05 12:38`), and 9,863 Test (`2017-09-05 12:59` to `2018-01-31 23:38`) orders. Two subtle leakage mechanisms were uncovered during our V2.4–V2.5 self-audits:
-1. **Boundary-Day & Label-Maturity Overlap:** In the original ML split, `206` training shipments and `205` validation shipments had actual shipping timestamps on or after the subsequent split boundary, and both Train/Validation (`2017-03-16`) and Validation/Test (`2017-09-05`) shared calendar boundary dates.
-2. **Legacy $\text{CVaR}_{0.95}$ Test-Set Booking Contamination (`cvar_stress.py`):** Code-level tracing of commit `95a77d0` (`cvar_isolation_95a77d0.md`) revealed that the legacy Stage-1 booking pipeline (`src/reasoning/cvar_stress.py:279–450`) directly invoked `_load_enriched_panel_cached`, reading `test.csv` to rank daily exception counts, sample 64 optimization source days, identify heavy-tail days, and compute `small`/`large` volume, weight, buying-cost quantiles, and mean unresolved penalties before evaluating the very same 147-day test panel. Under the default `seed = 2026` and `S = 64`, the sampled optimization scenarios directly consumed **64 distinct test source days covering 4,272 test orders**, while panel-wide ranking and tail selection inspected **all 147 interior test days (9,766 test orders)**. Consequently, the legacy frozen audit (`docs/audit/cvar_stress.json`) is strictly reclassified as a *test-informed historical simulation* rather than out-of-sample validation.
+Separate predictive classification (`docs/audit/risk.json`) uses the full chronological 70/15/15 partition (`46,026 / 9,863 / 9,863`), supplemented by a 7-day-gap refit diagnostic (`45,626 / 9,456` train/val). All legacy frozen JSON artifacts (`docs/audit/cvar_stress.json`, `rag_eval_report.json`, etc.) remain byte-identical for longitudinal provenance.
 
-### 4.3 Strict Temporal Isolation Protocol and Seven-Day Label Maturity Gap
+### 5.2 V3.1 Causal Surge Prefix Remediation (`8,307 → 0`), Experiment Registry, and Arrival Models
 
-To eliminate both calendar overlap and test-informed optimization, our isolated protocol (`src/reasoning/cvar_isolation.py`, `tail_cvar.py`, `forecast_ablation.py`) enforces three hard boundaries:
-1. **Interior-Day Trimming:** Remove the first and last boundary dates of each split so no split shares a calendar day.
-2. **Seven-Day Label Maturity Gap:** Truncate the training split at least 7 calendar days prior to the first validation day—exceeding the `6`-day maximum recorded shipping duration in DataCo—ensuring training delivery outcomes have matured before validation begins.
-3. **Lock-Before-Test-Read Execution:** Fit delay rates, generate the 64-scenario optimization ensemble (`PCG64`, `seed = 2026`), solve all candidate Stage-1 MILPs over $\alpha \in \{0.00, 0.50, 0.85\}$, and apply the fixed lexicographic validation selector (*minimum validation nominal daily $\text{CVaR}_{0.95}$ $\rightarrow$ minimum validation nominal mean cost $\rightarrow$ smallest $\alpha$*) strictly on Train and Validation. Test data (`test.csv`) are read for the first time only *after* Stage-1 bookings and hyperparameters are permanently locked, with paired test shocks driven by an independent RNG stream (`PCG64`, `seed = 2028`; validation stress stream `seed = 2027` reserved).
+During V3.1 temporal auditing (`docs/audit/v31_causal_surge_fix.md`, `docs/audit/v31_temporal_audit.json`), we discovered a second, subtler causal leak inside legacy demand-surge replay: for a day of total length $n$ needing $r$ extra copies, legacy code duplicated indices $\lfloor j n / r \rfloor$ ($j = 0, \dots, r - 1$), reading the **full-day length $n$** before duplicating morning orders. Under a `1.56×` multiplier, orders arriving at hours `(08, 09, 10)` duplicated `08` and `09`, whereas appending a `15:00` order retroactively changed the morning duplicate from `09` to `10`! Across all **`9,619`** non-empty proper intraday prefixes in the 147-day DataCo test set, the legacy generator exhibited **`8,307` (`86.36%`) prefix mismatches**.
 
-| Cohort | Date Range (Inclusive) | Interior Days | Unique Orders | Order-ID SHA-256 (Prefix) | Pairwise Day / ID Overlap |
-|---|---|---:|---:|---|---:|
-| **Train (Pre-Gap)** | `2015-01-02` – `2017-03-07` | 796 | 45,467 | `5c260e1a9c5d274b...` | `0 / 0` |
-| **Validation** | `2017-03-17` – `2017-09-04` | 172 | 9,817 | `7e5ab49804171227...` | `0 / 0` |
-| **Test (Locked)** | `2017-09-06` – `2018-01-30` | 147 | 9,766 | `c6fceb5f1da46a39...` | `0 / 0` |
-
-### 4.4 Deterministic Reproducibility, Anti-Leakage Gates, and Provenance Governance
+Replacing both legacy entrypoints with a unified causal streaming quota (`remediation._apply_demand_multiplier`):
+$$Q(0) = 0, \qquad Q(i) = \max\!\left(1,\, \text{round}(i \cdot m)\right), \qquad \Delta_i = Q(i) - Q(i - 1),$$
+reads *only* the current order, multiplier $m$, and arrival index $i$, reducing prefix mismatches from **`8,307 → 0`** across all `9,619` cuts while preserving identical 147-day volume (`16,528` orders under PCG64 seed `2028`: `117` days at `1.56×`, `30` days at `2.20×`; realized `16,528 / 9,766 = 1.6924×` vs. `~1.65×` nominal expectation).
 
 ```mermaid
 flowchart LR
-    subgraph P1["1. Partition & Leakage Gate"]
-        RAW["DataCo CSV (180,519 rows -> 65,752 orders)"]
-        BL["Blacklist 8 Post-Outcome Columns"]
-        ISO["7-Day Maturity Gap + Trim Boundary Dates"]
-        RAW --> BL --> ISO
+    subgraph V31["V3.1 Causal Streaming & Registry"]
+        PRE["9,619 Intraday Prefixes: 8,307 -> 0 Mismatches"]
+        CHK["5 Shocks x 7 Temporal Checks (17,600 Replays)"]
+        REG["13-Field Experiment Registry (SHA-256 + Mode Tags)"]
+        PRE --> CHK --> REG
     end
-    subgraph P2["2. Lock-Before-Test Protocol"]
-        TR["Train Only (796d / 45,467 orders, seed=2026)"]
-        VA["Val Only (172d / 9,817 orders, Nominal Selector)"]
-        LOCK["Lock Stage-1 Buffers & Alpha"]
-        TE["First Read: Locked Test (147d / 9,766 orders, seed=2028)"]
-        ISO --> TR --> VA --> LOCK --> TE
-    end
-    subgraph P3["3. Verification & Provenance"]
-        MUT["Test-Mutation Invariance Unit Tests"]
-        REP["Independent Replay (5,145 Policy-Days Exact Match)"]
-        PROV["SHA-256 Digests + Frozen vs Rebuilt Non-Fallback (HTTP 503)"]
-        TE --> MUT
-        TE --> REP
-        TE --> PROV
+    subgraph V32["V3.2 Online Allocation & Dual Oracles"]
+        TUN["Val-Only Tuning (172d, 100 Candidates, 0 Test Reads)"]
+        ORA["Exact Accounting Oracle (gap=0.0) vs Risk Ref"]
+        INF["7-Day Circular Block Bootstrap (B=10,000, CRN)"]
+        REG --> TUN --> ORA --> INF
     end
 ```
 
-Four automated verification layers enforce scientific integrity:
-- **Test-Mutation Invariance Tests (`tests/test_cvar_isolation.py`, `test_forecast_ablation.py`):** Automated tests intercept any read of `test.csv` prior to lock, destructively overwrite `test.csv` (and perturb future target dates to `n_small = 999, n_large = 999`), and assert bit-for-bit equality of fitted delay rates, 64-scenario ensembles (`optimization_ensemble_sha256 = d7213de4ba269dc8...`), Stage-1 bookings, validation scores, and selected $\alpha$.
-- **Independent Process Replay (`docs/audit/replay_ablation_95a77d0.json`):** Running the complete 7-policy × 5-scenario × 147-day ablation (`5,145` constraint-checked policy-days and `105` paired comparisons) in two separate processes produced `non_timing_exact_match = true` across every metric, solver status, booking, and paired difference outside four wall-clock timing fields.
-- **Zero-Fallback API Provenance (`src/reasoning/provenance.py`):** Every V2.4+ artifact embeds SHA-256 data digests and distinguishes `frozen_docs_audit` from `rebuilt_artifacts_dir`. Live `/api/cvar-isolation/summary` strictly returns HTTP `503 Service Unavailable` when isolated evidence is missing and never silently falls back to legacy `cvar_stress.json` (verified in `release_qa_05782e8.md`, matching `210/210` UI cells within `0.004` displayed units).
-- **Preservation of Frozen Baselines:** Legacy `docs/audit/cvar_stress.json` remains byte-identical across all commits (SHA-256 `f8974e8e67068afe...`) for transparent before-and-after auditing.
+Verification under `eval.temporal_audit` passed **7 temporal invariance checks × 5 disruption shocks** (`nominal`, `demand_surge`, `slot_reduction`, `freight_rate_spike`, `sailing_cancellation`) across `3,520` hourly cutoffs per shock (**`17,600`** raw-prefix replays): deleting afternoon orders, scaling afternoon sales `10×`, flipping afternoon VIP priorities, corrupting `test.csv` during training/validation, same-seed determinism, hourly arrival boundary matching, and zero resource/approval conservation violations. All experiments register 13 standardized provenance fields (`experiment_id`, `git_commit`, `dataset_digest`, split periods, `random_seed`, `solver_version`, `solver_status`, `runtime_ms`, `objective_value`, `optimality_gap`, and `business_assumptions` tagging `historical_reanalysis` and `simulated_assumption`). Separately, a 1,000-day synthetic arrival experiment compared Non-Homogeneous Poisson Processes (NHPP) against overdispersed Negative Binomial (NB) arrivals across five business profiles (baseline `3` orders/hr; ordinary $r = 2$, bulk-client $r = 0.5$).
+
+### 5.3 V3.2 Statistical Inference, V3.3 RAG Split, V3.5 Packing Suite, and V3.6 Audit Protocol
+
+- **V3.2 Time-Block Inference:** Because the 147-day DataCo test cohort exhibits weekly seasonality and an October 2017 structural cargo shift, primary inference uses **7-day circular block bootstrap 95% confidence intervals** (`21` blocks × `7` days, `B = 10,000`, seed `2026032`) under Common Random Numbers (CRN). Wilcoxon signed-rank $p$-values are reported strictly as descriptive supplements, separated by comparator (`Myopic` vs. `8h wave`). All `100` online controller hyperparameter candidates (`18 / 24 / 36 / 6 / 16`) were tuned exclusively on the 172-day validation split (`308.39 s`) prior to reading `test.csv`.
+- **V3.3 Multilingual RAG Evaluation Protocol:** Corpus comprises `16` bilingual logistics SOPs (`49` structured sections with `source`, `version`, `scope` metadata). The 260-query benchmark splits into `dev = 104` (threshold calibration only) and `held-out test = 156` across six categories (`en_professional` `20/32`, `zh_professional` `20/32`, `mixed_bilingual` `20/32`, `multi_doc_reasoning` `18/26`, `insufficient_info` `13/17`, `unauthorized_false_premise` `13/17`), evaluated at unified `top_k = 5` matching live APIs with deterministic tie-breaking. Local ONNX `all-MiniLM-L6-v2` is available offline; `multilingual-e5` and `BGE-M3` weights are **not** cached locally (`torch`/`sentence-transformers` absent) and are honestly omitted. Because safety rules were refined across blind-review rounds, the 156-query split is transparently labeled a **known-set regression benchmark** rather than a freshly sealed blind test.
+- **V3.5 3D Bin-Packing Benchmark Protocol:** Executed via `python eval/v35_bin_packing_benchmark.py` (seed `35`, OR-Tools `9.15.6755` single-threaded, integer `mm` and `kg`) over 11 Bischoff–Ratcliff-style synthetic scenarios (`weak-8/10/12/25/45/70`, `homogeneous`, `strong`, `strict`, `stops-2`, `stops-3`; base container `3000 × 1800 × 1800 mm`, `3,600 kg`, door `1800 × 1800 mm`; `strict` tightens payload to `1,850 kg`, top load `900 → 100 kg`, and marks even-ID items fragile). CP-SAT receives `3 s` on small cases (`8/10/12`), `1 s` on `25`-item probes, and is skipped on `45/70`-item cases; heuristics receive `1 s` (GA: initial + up to `5` generations × `8` individuals). Means use unrounded ratios; timeouts are never scored as `0%` utilization.
+- **V3.6 Engineering Reliability Protocol:** Executed via `python -m eval.v36_reliability_benchmark` on single-process FastAPI `TestClient` against `kaggle_dataco_real_csv` (`1` warmup + `20` serial iterations per operation across `37` endpoints/variants), intercepting Python `socket.connect`, `connect_ex`, `getaddrinfo`, and `sendto` (`0` calls) with OpenAI keys disabled, plus fault injections (`missing_model`, `damaged_model`, `corrupt_sqlite`, `7` invalid-input `422` probes, mocked CP-SAT timeout) and static Docker/Compose syntax validation.
 
 ---
 
-## 5. Predictive Analytics
+## 6. Predictive Models
 
-### 5.1 Classifier Benchmarks and Post-Hoc Isotonic Calibration
+### 6.1 Classifier Benchmarks and Post-Hoc Isotonic Calibration
 
-On the full held-out chronological test cohort (`9,863` unique orders, observed late rate `55.05%`), we benchmarked four classifiers (`artifacts/model_metrics.json`, `docs/audit/risk.json`): Logistic Regression, Random Forest, Raw XGBoost, and Validation-Calibrated Isotonic XGBoost, alongside two diagnostic refits (7-day maturity gap and constant-order-hour ablation).
+On the full chronological test split (`N = 9,863` unique orders, `55.05%` late rate; `artifacts/model_metrics.json`, `docs/audit/risk.json`), validation-fitted isotonic calibration lowers 10-bin Expected Calibration Error (ECE) by **`-29.4%`** (`0.0228 → 0.0161`) and improves Brier score (`0.1830 → 0.1827`) while preserving ROC-AUC (`0.7732 → 0.7729`). Refitting with the 7-day maturity gap confirms stability (`0.7707` AUC, `0.1829` Brier, `0.0104` ECE):
 
-| Model / Protocol (Test $N = 9,863$) | ROC-AUC $\uparrow$ | PR-AUC $\uparrow$ | F1 $\uparrow$ | Precision | Recall | Accuracy | Brier Score $\downarrow$ | ECE (10-bin) $\downarrow$ |
+| Model / Diagnostic (`N = 9,863`) | ROC-AUC $\uparrow$ | PR-AUC $\uparrow$ | F1 $\uparrow$ | Precision | Recall | Accuracy | Brier $\downarrow$ | ECE (10-bin) $\downarrow$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression (Baseline) | 0.7493 | 0.8207 | 0.6738 | 0.8506 | 0.5578 | 0.7026 | 0.1945 | 0.0204 |
+| Logistic Regression | 0.7493 | 0.8207 | 0.6738 | 0.8506 | 0.5578 | 0.7026 | 0.1945 | 0.0204 |
 | Random Forest | 0.7701 | 0.8328 | 0.6967 | 0.8563 | 0.5873 | 0.7185 | 0.1847 | 0.0235 |
 | XGBoost (Raw) | **0.7732** | **0.8372** | **0.6974** | 0.8443 | **0.5941** | 0.7162 | 0.1830 | 0.0228 |
 | **XGBoost (Isotonic Calibrated)** | 0.7729 | 0.8191 | 0.6969 | **0.8553** | 0.5880 | **0.7184** | **0.1827** | **0.0161** |
-| *Diagnostic: 7-Day Gap Refit & Recalibrated* | 0.7707 | — | — | — | — | — | 0.1829 | 0.0104 |
-| *Diagnostic: Constant Order Hour Refit* | 0.7385 | — | — | — | — | — | 0.1959 | 0.0090 |
+| *7-Day Gap Refit & Recalibrated* | 0.7707 | — | — | — | — | — | 0.1829 | 0.0104 |
+| *Constant `order_hour` Refit* | 0.7385 | — | — | — | — | — | 0.1959 | 0.0090 |
 
-Isotonic calibration fitted exclusively on the validation split lowers ECE by `-29.4%` (`0.0228 → 0.0161`) and improves Brier score (`0.1830 → 0.1827`) while preserving ROC-AUC (`0.7732 → 0.7729`). Enforcing the 7-day maturity gap (`45,626` train / `9,456` val) confirms that aggregate discrimination is nearly unchanged (`0.7707` AUC, `0.1829` Brier, `0.0104` ECE).
+### 6.2 Actionable vs. Contextual TreeSHAP, Structural Artifacts, and IPW/AIPW Audit
 
-### 5.2 Actionable vs. Contextual TreeSHAP and Structural Diagnostics
+Global TreeSHAP importance (`artifacts/model_metrics.json`) is led by actionable service-tier features (`Days for shipment (scheduled)` `0.7127`, `Shipping Mode` `0.6763`) ahead of contextual drivers (`Type` `0.3964`, `order_hour` `0.1490`, `Longitude` `0.0805`, `Order Item Product Price` `0.0594`). However, four structural diagnostics (`docs/audit/risk.json`, `docs/audit/causal_ipw_report.json`) strictly bound causal interpretation:
+1. **Noon Clock-Rule Dominance:** Within `Same Day` (`N = 539`), **`0 / 252`** pre-noon orders are late versus **`271 / 287`** (`94.4%`) from noon onward. Holding `order_hour` constant collapses within-tier `Same Day` AUC from **`0.9918 → 0.4885`** and cuts `First Class → Same Day` `1 → 0` flips from **`540 / 1,513 → 0`**.
+2. **Weak Intra-Tier Discrimination on Volume Tiers:** `Standard Class` (`N = 5,888`) attains only **`0.5339`** AUC (`Brier 0.2354`) and `Second Class` (`N = 1,923`) **`0.5479`** (`Brier 0.1772`).
+3. **Label Omissions & Category Drift:** **`1,650 / 2,855`** cancelled orders exceeded scheduled days yet carried label `0`; **`8,479`** test orders (`30/30` in top-risk showcase) belong to categories unseen in training.
+4. **Observational Confounding (IPW / AIPW):** For `First Class` (`1,513`) $\rightarrow$ `Same Day` (`539`; ESS `527.2`, max weight `27.84`), post-IPW max absolute SMD remains **`0.224`** (`0.2344` before). Contrasts—naive **`-44.76 pp`**, XGBoost **`-46.97 pp`**, normalized IPW **`-42.68 pp`**, and doubly robust AIPW **`-48.00 pp`** (fixed-nuisance 95% CI `[-49.88, -46.24] pp`)—remain strictly **associational** because upgrading tiers alters the scheduled deadline and cannot exclude unmeasured urgency.
 
-Global TreeSHAP importance (`artifacts/model_metrics.json`) demonstrates that actionable service-tier variables dominate raw log-odds: `Days for shipment (scheduled)` (`0.7127` mean $|\text{SHAP}|$) and `Shipping Mode` (`0.6763`) exceed the leading contextual features `Type` (`0.3964`), `order_hour` (`0.1490`), `Longitude` (`0.0805`), `Order Item Product Price` (`0.0594`), `Order Item Discount Rate` (`0.0492`), `Latitude` (`0.0485`), `Order Region` (`0.0306`), and `Sales` (`0.0256`).
+### 6.3 Strictly Causal Rolling Demand Forecasting and the Newsvendor Paradox
 
-However, granular diagnostics (`docs/audit/risk.json`) uncover four critical structural limitations that prevent naive deployment of raw classifier counterfactuals:
-1. **Deterministic Clock-Rule Dominance:** Within `Same Day` (`N = 539`), **0 of 252** pre-noon orders were flagged late, whereas **271 of 287** from-noon orders were flagged late (`94.4%`). Holding `order_hour` constant during training, calibration, and scoring collapses within-tier `Same Day` ROC-AUC from **`0.9918` to `0.4885`** and reduces exact `1 → 0` probability flips under `First Class → Same Day` rescoring from **540 / 1,513** down to **0**.
-2. **Weak Within-Tier Discrimination on Volume Tiers:** `Standard Class` (`N = 5,888`, 59.7% of test orders) attains an intra-tier ROC-AUC of only **`0.5339`** (`Brier 0.2354`), and `Second Class` (`N = 1,923`) attains **`0.5479`** (`Brier 0.1772`). Overall ROC-AUC (`0.7729`) is therefore heavily driven by between-tier base-rate separation (`First Class` `95.04%` late vs. `Standard Class` `38.08%`) and the noon cut-off clock rule.
-3. **Imperfect Service-Failure Label Proxy:** Of `2,855` cancelled orders in DataCo, **`1,650`** exceeded scheduled shipping days yet carried a `late_delivery_risk = 0` label.
-4. **Severe Category Drift:** **`8,479`** test orders belong to product categories unseen in training, including **30 of 30** orders in the highest-risk showcase cohort.
+Across DataCo's sharp October 2017 structural break (mean `n_exc` `28.36 → 25.69`, `small/large` mix flipping from `4.12 / 24.24` in Sep 2017 to `25.42 / 0.27` in Oct 2017–Jan 2018; `docs/audit/forecast_ablation_05782e8.md`), three strictly causal rolling forecasters tuned solely on validation RMSE (`seasonal_ewma`, `lag_ridge`, `lag_poisson`) substantially beat V2.5's static 63-day mean on statistical accuracy—slashing `n_exc` MAE (`6.479 → 5.548–6.145`), cutting bias (`+4.095 → +0.590–+1.098`), and restoring 90% PI coverage (`65.31% → 82.31%–85.71%`). Yet because they track the lower post-October mean and shave daily standby from `24` down to `20.6–20.8` slots, they **worsen downstream stress costs** (`+$64.56` to `+$90.91/day` in `demand_surge`; `+$31.36` to `+$109.53/day` in `slot_reduction`) while saving only `-$10.52` to `-$16.20/day` nominally. Propagating empirical residuals (`E_ewma_dist`, mean `standby = 22.62`) cuts surge degradation by `83%` (`+$90.91 → +$15.53/day`) but still fails to dominate fixed `standby = 24`. This confirms the **asymmetric newsvendor shortage-cost paradox**: when marginal under-booking loss (`$63.38+`) dwarfs the `$8.00` reservation fee, symmetric MAE minimization is misaligned with operational cost.
 
-### 5.3 Observational Confounding Audit (IPW and Doubly Robust AIPW)
+### 6.4 V3.6 Covariate Drift Monitoring (`src/ops/drift_monitor.py`)
 
-To evaluate whether observed risk differences across tiers reflect observable covariate confounding, we fitted a training-only multinomial logistic propensity score model strictly on contextual features (`docs/audit/causal_ipw_report.json`, clip bounds `[0.02, 0.98]`, `0.0%` clipping observed). For `Same Day`, effective sample size was `527.2 / 539` with maximum inverse weight `27.84`. For the key `First Class` (`n = 1,513`) $\rightarrow$ `Same Day` (`n = 539`) transition, `0.33%` of test contexts fell outside the common pair-score range `[0.1831, 0.4245]`, and maximum absolute Standardized Mean Difference (SMD) remained **`0.224`** after weighting (`0.2344` before). The resulting contrasts—naive unadjusted **`-44.76 pp`**, XGBoost associational **`-46.97 pp`**, normalized IPW **`-42.68 pp`**, and doubly robust AIPW **`-48.00 pp`** (200-draw order bootstrap 95% CI **`[-49.88, -46.24] pp`**, holding nuisance models fixed)—remain strictly **associational**: switching shipping modes in DataCo simultaneously alters the promised deadline, and unmeasured customer urgency, lane congestion, and capacity selection cannot be ruled out.
-
-### 5.4 Strictly Causal Rolling Demand Forecasting and the Asymmetric Shortage-Cost Paradox
-
-DataCo exhibits a stark structural regime shift beginning in October 2017 (`docs/audit/forecast_ablation_05782e8.md`): mean daily exception orders (`n_exc`) decline from `28.36` in September 2017 (`4.12` small / `24.24` large) to `25.69` across October 2017–January 2018 (`25.42` small / `0.27` large), while overall daily order count rises from `~57` to `~68.5/day`. To test whether real causal demand forecasting improves Stage-1 capacity booking (replacing the artificial V2.5 `±0.10` risk-score proxy), we evaluated three strictly causal rolling forecasters tuned solely on validation RMSE—`seasonal_ewma` ($\alpha = 0.05, \gamma = 0.0$, val RMSE `5.0488`), `lag_ridge` ($\alpha = 100.0$, val RMSE `4.9625`), and `lag_poisson` ($\alpha = 10.0$, val RMSE `4.9351`)—against V2.5's static 63-day training mean (`v25_mean63`), plus two distribution-propagating variants (`E_ewma_dist`, `E_ridge_dist`).
-
-| Forecaster (147 Test Days, `n_exc`) | Actual Mean | Pred Mean | MAE $\downarrow$ | RMSE $\downarrow$ | Bias | WAPE % | 90% PI Cov % | Mean Daily `standby` | Nominal $\Delta$ vs `E_v25` ($/d) | Surge $\Delta$ vs `E_v25` ($/d) | Slot Red. $\Delta$ vs `E_v25` ($/d) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `v25_mean63` (Static) | 26.14 | 30.24 | 6.479 | 7.929 | +4.095 | 24.78 | 65.31 | 24.00 | `+$0.00` | `+$0.00` | `+$0.00` |
-| `seasonal_ewma` (Point) | 26.14 | 26.88 | **5.548** | **7.130** | +0.737 | **21.22** | 83.67 | 20.82 | `-$10.52` | **`+$90.91`** | **`+$109.53`** |
-| `lag_ridge` (Point) | 26.14 | 27.24 | 6.145 | 7.751 | +1.098 | 23.51 | 82.31 | 20.69 | **`-$16.20`** | **`+$64.56`** | **`+$39.10`** |
-| `lag_poisson` (Point) | 26.14 | 26.73 | 5.762 | 7.297 | **+0.590** | 22.04 | **85.71** | 20.61 | `-$14.68` | **`+$66.82`** | **`+$31.36`** |
-| `E_ewma_dist` (Residual Dist.) | 26.14 | *(dist)* | *(dist)* | *(dist)* | *(dist)* | *(dist)* | *(dist)* | 22.62 | `-$6.23` | `+$15.53` | `+$12.83` |
-| `E_ridge_dist` (Residual Dist.) | 26.14 | *(dist)* | *(dist)* | *(dist)* | *(dist)* | *(dist)* | *(dist)* | 21.15 | `-$15.69` | `+$56.52` | `+$18.39` |
-
-**The Asymmetric Newsvendor Shortage-Cost Paradox:** Although all three causal models slash bias (`+4.095 → +0.590 to +1.098`), cut class-level `n_small`/`n_large` MAE by `3–9×` (`n_small` `18.294 → 5.814–6.306`; `n_large` `22.432 → 2.392–4.290`), and restore 90% PI coverage from `60.66%` to `81.97%–86.07%` post-shift, **higher point-forecast accuracy hurts downstream stress resilience**. Tracking the post-October mean downward causes deterministic MILP booking to shave daily standby capacity from `24` down to `20.6–20.8` slots, saving only `~$25–$27/day` in reservation fees (`-$10.52` to `-$16.20/day` net in nominal, or `0.05%–0.08%`) while sacrificing `-0.15` to `-0.22 pp` fulfillment and incurring `+$31.36` to `+$109.53/day` extra loss during `demand_surge` and `slot_reduction` (with `E_ewma` adding `+$486.22` and `+$727.32` to $\text{CVaR}_{0.95}$). Propagating empirical forecast residuals into Stage-1 stochastic scenarios (`E_ewma_dist`, mean `standby = 22.62`) curbs surge degradation by `83%` (`+$90.91 → +$15.53/day`) and trims surge $\text{CVaR}_{0.95}$ (`-$89.96`), yet still fails to dominate fixed full-cap booking (`standby = 24`) across all five regimes. This confirms a classical newsvendor lesson: when unit under-booking penalty exceeds unit reservation fee by an order of magnitude (`$63.38+` vs. `$8.00`), optimizing MSE/MAE point forecasts is misaligned with asymmetric operational loss.
+To detect regime breaks like DataCo's October 2017 shift online, V3.6 adds a deterministic drift engine (`POST /api/v1/ops/drift-check`) evaluating five metrics per feature against reference deciles with $(f + 10^{-6}) / (1 + K \cdot 10^{-6})$ smoothing and exact integer cross-multiplication for missingness-delta thresholds (closing a floating-point boundary defect caught in blind review):
+- **PSI** $\sum (q - p)\ln(q / p)$: empirical thresholds `[0.10 warning, 0.25 critical]`;
+- **Standardized Mean Shift** (`[0.5, 1.0]`) and **Std Shift** (`[0.25, 0.50]`);
+- **Missingness Delta** (`[0.05, 0.20]`) and **Out-of-Range Rate** (`[0.05, 0.20]`).
+Thresholds are documented as engineering heuristics rather than formal hypothesis tests; non-finite values are rejected at the HTTP layer (`422`), and empty inputs raise explicit `ValueError`.
 
 ---
 
-## 6. Prescriptive Analytics
+## 7. Prescriptive Models
 
-### 6.1 Deterministic Joint Optimization (CP-SAT) vs. Greedy Ranking
+### 7.1 Deterministic CP-SAT, Exact-PMF Wave Dispatch, and Rockafellar–Uryasev $\text{CVaR}_{0.95}$ Diagnostics
 
-Before introducing contingency capacity booking, we tested whether joint combinatorial optimization outperforms benefit-per-dollar greedy ranking (`docs/audit/summary.json`, `docs/audit/rolling.json`) across 147 interior test days (9,766 orders, 15% sales penalty rate):
-- **Public DataCo Cohort:** Both solvers achieved feasible solutions on `133/147` days (`14` days infeasible because pre-existing `Same Day` demand exceeded the 8-slot cap). At a `$250/day` budget, CP-SAT strictly beat greedy on **`7 of 133` comparable days** (45 days with different assignments), lowering total 133-day modeled loss by **`$124.16`** (`$250,115.53` vs. `$250,239.69`; `$118.97` on `6/133` days at `$110/day`). Greedy ran `~90×` faster (`0.021 ms` vs. `1.885 ms` median). On `2017-09-11` (`docs/audit/example.json`), greedy chose a higher ratio move (`ORD-67409`: `$88.50` net reduction for `$24`), whereas CP-SAT allocated the binding European upgrade slot to `ORD-67443` (`$136.36` net reduction for `$38`), creating a `$47.86` single-day gain.
-- **Synthetic Tight-Budget Stress Cohort:** Resampling sales from $\text{Lognormal}(\log 450, 0.8)$ across three markets amplified combinatorial coupling, raising CP-SAT wins to **`22/133` days** (`$526.91` savings at `$110/day`) and **`34/133` days** (`$654.41` savings at `$250/day`). Across all four comparisons, however, exposure-weighted CP-SAT yielded slightly higher mean predicted late rates (`+0.02` to `+0.14 pp`), demonstrating that service-level targets require explicit risk constraints.
+- **CP-SAT vs. Greedy (`summary.json`, `rolling.json`):** Across 133 feasible DataCo test days (`14` infeasible when booked `Same Day` demand exceeded `8` slots), CP-SAT outperformed benefit-per-dollar greedy on `7/133` days (`$124.16` savings at `$250/day`, including `$47.86` on `2017-09-11` by prioritizing `ORD-67443` over `ORD-67409`), expanding to `34/133` days (`$654.41`) under synthetic tight-budget stress.
+- **Exact-PMF vs. MC-SAA Wave Dispatch (`stochastic.json`, `validation.json`):** Across `1,084` instances (`1,000` random + `24` exhaustive + `60` tie boundaries), Exact-PMF matched brute-force and MC-SAA within `0.50¢` (`mean_abs = 0.140¢`, `0.09%` tie flips) in `1.39 ms/wave` with zero sampling variance (`0/30` seeds placed Static P90 on the Pareto frontier). However, **validation-selected transfer** (`λ = $2,500`) completed `133/147` days at `+$1,954.78` (`95% CI [+$878.25, +$2,857.24]`) above Static P90 (`132/147`), whereas exploratory `λ = $600` (`-$199.76`, CI `[-$1,155.99, +$342.33]`) was not validation-selected—illustrating genuine parameter-transfer risk.
+- **$\text{CVaR}_{0.95}$ Corner Plateau & HiGHS `mip_rel_gap = 0.0` (`cvar_weight_diagnostic_95a77d0.md`, `tail_cvar_05782e8.md`):** At default `ub_standby = 24`, all $\alpha \in [0, 1]$ hit the identical corner `(24, 0, 0, 0, 0.0)` (`$192/day`) because slot `23 → 24` saves `$63.38/day` mean (`7.92×` `$8` fee) and `$523.97/day` $\text{CVaR}_{0.95}$ (`65.5×`), `base_alt = 8` already saturates the supervisor cap, continuous LP relaxation `spot = 0.113574` (`0.098500` post-V3.1) is truncated by budget before integer `spot = 1` (`$32/day`), air surcharges (`$1,610.37`) exceed the `$1,200` budget, and `64/64` baseline training scenarios had `cancelled = False`. Furthermore, HiGHS default `mip_rel_gap = 1e-4` allowed `$2.8–$8.8` premature stops—producing **`8/45` suboptimal solutions** on the relaxed-bound grid (`ub = 100`, up to `+$4.1525/day` error)—all eliminated by enforcing `mip_rel_gap = 0.0` at `+1.45 ms` overhead (`16.90 ms` vs. `15.45 ms`). Introducing a training-only Bernoulli cancellation prior ($p_{\text{cancel}} \in [0, 0.15]$) separated Stage-1 decisions across $\alpha$ in **`12/15`** regimes, yet **`0/15`** beat the static heuristic in `sailing_cancellation` because blank sailings void primary standby while reservation fees remain due.
 
-### 6.2 Multi-Wave Irreversible Dispatch, Exact-PMF vs. MC-SAA, and Parameter-Transfer Disclosure
+### 7.2 V3.2 Five Causal Online Capacity-Allocation Controllers
 
-In realistic three-wave dispatch (`07:59`, `15:59`, `23:59`; `docs/audit/stochastic.json`, `docs/audit/validation.json`), remaining-day `Same Day` arrivals exhibit strong overdispersion (`var/mean = 3.86` after `07:59`; `4.90` after `15:59`) and moderate train-to-test distribution drift (`+31.4%` mean shift at `07:59`, `PSI = 0.1042`; `+50.4%` at `15:59`, `PSI = 0.1072`). Walk-forward adaptive Negative Binomial forecasters (`rolling_90d`: Wave-1 CRPS `1.5428`, P90 coverage `91.8%`; `ewma` 30d half-life: CRPS `1.5467`, P90 `91.8%`) restore nominal calibration compared with static training fits (`1.5563`, P90 `86.4%`).
+To overcome the `+$2,365.73/day` unpaced intraday degradation exposed in V3.0 (`forecast_ablation_05782e8.md`), V3.2 implements five strictly causal controllers (`src/optimization/online_allocation.py`) estimating Laplace-smoothed hourly arrivals $\mu_h$ and intraday CDF $F(h)$ exclusively from trailing $W = 30$ completed past days $< d$:
+1. **P1 — Dynamic Budget Pacing (`dynamic_budget_pacing`):** Caps per-order spend for $F(h) < 0.88$ via $\min(B_{\text{rem}}, \kappa B_{\text{rem}}/\hat{N}_{\text{rem}}, \max(0, B_0 \min(1, \gamma F(h)+\delta) - B_{\text{spent}}))$ with approval pacing and survival fallback. Validation-locked: $(\gamma, \delta, \kappa, \kappa_{\text{fb}}) = (1.05, 0.08, 1.25, 3.00)$.
+2. **P2 — Nested Protection (`nested_protection_emsrb`):** Adapts Belobaba (1989) EMSR-b across priority classes and an upgrade tier using Littlewood fractiles $q_j = \text{clip}(1 - r_{j+1}/\bar{r}_j, 0.05, 0.99)$ and VIP relaxation $\theta_{\text{vip}} = 0.75$. Locked: $(z_{\text{slot}}, z_{\text{upg}}, \theta_{\text{vip}}, \beta_{\text{buf}}) = (0.85, 1.00, 0.75, 1.15)$.
+3. **P3 — Online Dual Bid-Price Control (`online_dual_bid_price`):** Initializes $10$-dimensional shadow prices $\boldsymbol{\lambda}_t$ from trailing 30-day LP relaxations, picks $\arg\min_a \{c_{i,a}^{\text{obj}} + \boldsymbol{\lambda}_t^\top \mathbf{r}_{i,a}\}$, and updates via entropic Dual Mirror Descent (Balseiro, Lu & Mirrokni, 2023) with consumption-drift feedback and endgame relaxation. Locked: prior scale `1.15`, approval damping `0.75`, $(\eta, \beta_{\text{drift}}) = (0.30, 0.50)$.
+4. **P4 — Receding-Horizon Stochastic MPC (`rolling_horizon_mpc`):** Evaluates each feasible discrete action $a$ plus exact continuous future-recourse LP across $S = 3$ quantile scenarios ($q \in \{0.20, 0.50, 0.80\}$, locked demand scale `0.90`) over historical $(\text{priority} \times \text{size})$ prototypes, committing only $a_t$.
+5. **P5 — Hybrid Dual + Protection (`hybrid_dual_protection`):** Layers soft EMSR-b VIP/Corporate barriers onto Dual control. Locked: prior scale `1.00`, approval damping `0.50`, $(\eta, \beta_{\text{drift}}) = (0.20, 0.35)$, $z = 1.00$.
 
-Auditing **Exact-PMF CP-SAT** against explicit MC-SAA (`1,084` instances: `1,000` random + `24` exhaustive brute-force + `60` tie boundaries) verified `saa_vs_bruteforce_max_float_gap_cents = 0.0`, `exact_pmf_vs_bruteforce_int_max_gap_cents = 0.0`, and cent-rounding error strictly bounded by `0.50¢` (`mean_abs = 0.140¢`, `1/1,084 = 0.09%` tie flips). Across 30 seeds (`S = 16 → 512` at $\lambda = \$600$), upgraded-order Jaccard consistency rose from `0.8839` to `0.9866`, while Exact-PMF eliminated MC variance completely in `1.39 ms/wave`. Static quantile reserves (`p75/p85/p90/p99`) appeared on the online Pareto frontier in **`0/30` seeds** (`p95` in `1/30`).
+### 7.3 V3.5 Five 3D Bin-Packing Solvers and Blind-Review Transitive Load Fix
 
-**Mandatory Validation-Selected vs. Exploratory Disclosure:** Strict adherence to validation-only hyperparameter selection exposes real parameter-transfer risk (`docs/audit/validation.json`):
+V3.5 (`src/optimization/bin_packing_3d.py`) benchmarks five solvers sharing an identical nine-constraint validator:
+- **FFD / BFD (First/Best-Fit Decreasing):** Sort by volume descending over face-corner candidates; FFD picks first feasible, BFD minimizes local bounding-box volume then wall clearance.
+- **EP (Extreme Point):** Extends FFD with six-direction extreme-point projections (Crainic et al., 2008).
+- **GA (Genetic Algorithm):** Permutes item/orientation genomes decoded via EP (first chromosome seeded with EP; up to initial + 5 generations × 8 individuals within 1 s).
+- **CP-SAT (Exact Integer Constraint Programming):** Encodes all nine physical constraints natively over integer millimeter coordinates in OR-Tools `9.15.6755`.
 
-| Wave Policy Category (129 Common Paired Days / 147 Total) | Completed Days | Paired Loss (USD) | $\Delta$ vs. Static P90 (Calendar 7d Block 95% CI) |
-|---|---:|---:|---|
-| **Validation-Selected Exact-PMF (`expanding_window`, $\lambda = \$2,500$)** | **133 / 147** | **$270,246.88** | **`+$1,954.78 [+$878.25, +$2,857.24]`** |
-| Static Reserve Baseline (Empirical Train P90 + CP-SAT) | 132 / 147 | $268,292.10 | `$0.00` |
-| *Exploratory Reference (not val-selected; `expanding_window`, $\lambda = \$600$)* | 133 / 147 | $268,092.34 | `-$199.76 [-$1,155.99, +$342.33]` |
-| Unreserved Wave CP-SAT ($\lambda = \$0$) | 129 / 147 | $267,357.22 | `-$934.88` *(val-selected vs Wave CP: `+$2,889.66 [+$1,149.34, +$4,779.22]`)* |
-| Full-Day Oracle CP-SAT *(hindsight reference)* | 133 / 147 | $264,729.26 | `-$3,562.84` |
-
-Because validation contained extreme tail days, maximizing validation completion selected a conservative $\lambda = \$2,500$, which transfers to test with `+1` completed day at strictly higher cost (`+$1,954.78`), whereas exploratory $\lambda = \$600$ achieves `133/147` days at `-$199.76` with a 95% calendar-preserving block bootstrap CI spanning zero.
-
-### 6.3 Rockafellar–Uryasev $\text{CVaR}_{0.95}$ MILP Properties and Corner Plateau Diagnosis
-
-In the isolated 64-scenario training audit (`docs/audit/cvar_isolation_95a77d0.md`), all three risk weights $\alpha \in \{0.00, 0.50, 0.85\}$—indeed every weight on the dense grid $\alpha \in [0.00, 1.00]$—booked the exact same corner vector $\mathbf{x}^* = (\text{standby} = 24, \text{alt} = 0, \text{spot} = 0, \text{air\_slots} = 0, \text{air\_kg} = 0.0)$ at `$192.00/day`. Our mechanism audit (`docs/audit/cvar_weight_diagnostic_95a77d0.md`) verified zero formula, unit, or solver implementation bugs (residual vs. full Rockafellar–Uryasev objective = `0.0` after restoring $(1-\alpha)\cdot \$22,539.7359$; closed-form vs. LP $\text{CVaR}_{0.95}$ diff $< 10^{-8}$) and identified **four structural causes** locking the corner plateau:
-
-1. **Extreme Marginal Profitability at the Standby Cap (`ub_standby = 24`):** Increasing `standby` from `23 → 24` costs `$8.00/day` but reduces Stage-2 expected cost by **`$63.38/day`** (`7.92×` fee) and $\text{CVaR}_{0.95}$ by **`$523.97/day`** (`65.5×` fee), yielding net objective gains of `-$55.38` ($\alpha = 0$), `-$285.67` ($\alpha = 0.50$), and `-$446.88` ($\alpha = 0.85$). Because isolated training median exception volume (`30.5`, mean `31.47`) exceeds `base_wait(6) + ub_standby(24) = 30`, even risk-neutral $\alpha = 0$ saturates the upper bound. (By contrast, the legacy test-leaked ensemble had median `26.0` < `29`, artificially separating $\alpha = 0$ at `23` from $\alpha = 0.50/0.85$ at `24`.)
-2. **Zero Shadow Price on Alternate Carrier (`alt`):** Across 63 nominal training scenarios, unreserved `base_alt = 8` already equals the daily supervisor approval cap (`8`); in the single surge tail scenario (`idx = 63`, `pool_multiplier = 0.5`, `base_alt = 4`), `cap_B` still has `3.77` slack slots because the `$1,200` budget and supervisor quota favor `yDl` over `yBl`. Thus `alt >= 1` yields $\Delta \mathbb{E}[L] = \Delta \text{CVaR}_{0.95} = \$0.00$ for `+$18/day`.
-3. **Budget-Truncated Integer Gap on Spot (`spot`):** Under continuous LP relaxation, $\alpha = 0.50$ and $0.85$ *do* separate from $\alpha = 0.00$ (`spot = 0.0`), booking **`spot = 0.113574`** (bypassing the saturated supervisor cap via manager-approved `cCl_r = $337.17 > $150` in `idx = 63`, shadow price `dual(cap_Cr) = -$674.93`). However, the `$1,200` daily budget exhausts at `spot = 0.113574`, capping total $\text{CVaR}_{0.95}$ reduction at `-$23.95` ($\Delta \mathbb{E}[L] = -\$1.20$). The minimum integer purchase `spot = 1` costs `+$32.00/day`, forcing net objective changes positive (`+$30.80 / +$19.42 / +$11.46`) and collapsing `spot` back to `0`.
-4. **Budget/Payload Block on Air & Absence of Cancellations in Training Scenarios:** In tail scenario `idx = 63`, a single air conversion surcharge (`$1,610.37`) exceeds the entire `$1,200` daily budget and single-order chargeable weight (`1,030.40 kg`) exceeds `450 kg/slot`, zeroing all air duals. Moreover, **`64/64`** baseline training scenarios had `cancelled = False`, blinding Stage-1 optimization to blank-sailing standby invalidation.
-
-Controlled training-only counterfactuals (`cvar_weight_diagnostic_95a77d0.md`) confirm exact separation thresholds: raising `ub_standby: 24 → 100` separates `42` ($\alpha = 0, 0.50$) from `43` ($\alpha = 0.85$) at analytical threshold **$\alpha^* = 0.5766$**; raising `daily_budget` by just `$50` (`$1,200 → $1,250`) unlocks `spot = 1` for $\alpha = 0.85$ (`$1,300` unlocks it for $\alpha = 0.50$); raising `c_standby` to `$400` separates `(15, 23, 24)`; and marking just the single tail scenario `idx = 63` as `cancelled = True` immediately separates `(standby = 24, spot = 0 / 2 / 3)` across $\alpha \in \{0.00, 0.50, 0.85\}$.
-
-### 6.4 HiGHS Strict MIP Relative Gap Tolerance (`mip_rel_gap = 0.0`) Remediation
-
-During the `ub_standby = 100` counterfactual audit, we discovered a subtle numerical pitfall in `scipy.optimize.milp` (HiGHS): its default relative MIP gap of `1e-4` translates to a **`$2.8–$8.8`** optimality tolerance on `$28k–$88k` objectives—the exact same order of magnitude as the `$8/day` standby slot fee (`docs/audit/tail_cvar_05782e8.md`). Across the 7-point $\alpha$ sweep at `ub_standby = 100, budget = $1,200, p_cancel = 0.00`, default HiGHS terminated at suboptimal `standby = 43` instead of true optimal `42` at three risk weights (`α = 0.25`: `+$4.1525/day` error; `α = 0.50`: `+$0.9742/day`; `α = 0.57`: `+$0.0843/day`). Across the full 45-solve experimental grid (3 regimes × 5 $p_{\text{cancel}}$ × 3 $\alpha$), default `1e-4` produced **`8/45` suboptimal solutions** (`+$0.6284` to `+$2.0281/day` errors). Enforcing `options={"mip_rel_gap": 0.0}` matched `1e-9` across all 45 solves (`all_strict_1e9_match_strict_0 = True`), eliminating **`8/8`** suboptimalities while adding only **`+1.45 ms`** mean solve time (`16.90 ms` mean / `24.44 ms` max vs. `15.45 ms` / `23.40 ms` default).
-
-### 6.5 Training-Period Tail Sailing Cancellation Prior: Structural Mechanism and Negative Result
-
-To test whether exposing Stage-1 optimization to blank-sailing risk strictly on training data resolves `sailing_cancellation` underperformance (`docs/audit/tail_cvar_05782e8.md`), we modeled vessel cancellation as an independent Bernoulli prior $C \sim \text{Bernoulli}(p_{\text{cancel}})$ over $p_{\text{cancel}} \in \{0.00, 0.02, 0.05, 0.10, 0.15\}$. For $p_{\text{cancel}} > 0$, each of the 64 training source days expands into two branches—non-cancelled (weight $(1 - p_{\text{cancel}})/64$) and training-panel cancelled with 10-day Action D SLA delay (weight $p_{\text{cancel}}/64$)—yielding a 128-scenario probability-weighted $\text{CVaR}_{0.95}$ MILP solved with strict `mip_rel_gap = 0.0` across three capacity/budget regimes:
-- **Regime 1 (Current Constraints: `ub = 24, budget = $1,200`):** At $p_{\text{cancel}} \in \{0.10, 0.15\}$, compound surge-plus-cancellation tail risk shifts $\alpha = 0.85$ to `(24, 0, 1)` (`$224/day`), differentiating from $\alpha = 0.00/0.50$ at `(24, 0, 0)`.
-- **Regime 2A (`ub = 100, budget = $1,200`) & 2B (`ub = 100, budget = $1,300`):** Increasing $p_{\text{cancel}}$ to `0.10` and `0.15` induces risk-neutral $\alpha = 0.00$ to cut stranded standby bookings (`42 → 38 → 32` in 2A; `45 → 38 → 32` in 2B), while risk-averse $\alpha = 0.50/0.85$ retain high standby (`42/43` in 2A; `46/46` in 2B) to guard against the non-cancelled `2.2×` surge tail (`idx = 63`, `$167.8k` loss). Overall, **`12 of 15`** `(regime, p_cancel)` cells produced differentiated bookings across $\alpha$.
-
-**Structural Negative Finding Preserved:** Despite genuine Stage-1 separation, **zero of 15** configurations beat the static heuristic on test `sailing_cancellation` mean cost or $\text{CVaR}_{0.95}$ (under either fixed $\alpha$ or validation-selected $\alpha$). Two mechanisms explain this structural boundary: (i) on pure blank-sailing days (every 3rd day, `pool_multiplier = 1.0`), pre-booked `standby` slots are completely voided while unreserved `base_alt = 8, base_spot = 6, base_next = 20` pools remain intact and already saturate the `$1,200/$1,300` daily budget and 8-approval supervisor cap, turning fixed reservation fees (`$192–$368/day`) into pure drag; and (ii) under the preset nominal-validation selector, all `15/15` regimes select $\alpha = 0.00$ because nominal validation contains no surge or cancellation shocks to reward high-$\alpha$ buffers.
-
-### 6.6 Same-Day Batch Oracle vs. Intraday Online Arrival Mechanics
-
-All V2.5 audits (`cvar_isolation`, `policy_ablation`, `sensitivity`) solve daily remediation in end-of-day batch mode (`oracle_batch`), seeing all orders arriving throughout the 24-hour day simultaneously. In real-time operations, coordinators process orders sequentially (`online_sequential`) or in intraday micro-waves (`online_wave_4h`, `online_wave_8h`) without knowing afternoon arrivals (`docs/audit/forecast_ablation_05782e8.md`). Without intraday budget pacing (e.g., dual shadow-price reservation or VIP budget fencing), early-morning orders greedily select high-unit-cost low-risk actions (B/C/E/F) that maximize single-order surplus, rapidly exhausting the `$1,200` daily budget. Afternoon and evening orders—including P1 VIP shipments—then arrive to an empty budget, stranding even pre-paid `standby = 24` slots and inverting the ranking of `E` versus unreserved `D`.
+**Critical Blind-Review Discovery (Offset 3-Layer Transitive Load Propagation):** Initial blind review (`docs/audit/v35_codex_blind_review.md`) caught a subtle **P0 physics bug** shared by both the validator and CP-SAT: computing top load via direct pairwise XY projection intersection missed indirect weight transferred through an offset middle box! In a deterministic 3-item counterexample—container `(8, 4, 8)`, bottom `C` `(6, 4, 4)` max top load `10 kg` at `(0,0,0)`, middle `B` `(8, 4, 2)` mass `10 kg` at `(0,0,4)`, top fragile `A` `(2, 4, 2)` mass `2 kg` at `(6,0,6)`—`A` and `C` touched only at boundary `x = 6` (zero XY overlap), causing both solvers to certify `176 mm³` as `OPTIMAL` with `0` violations despite `C` actually bearing `10 + 2 = 12 kg` (`+20%` overload). Rebuilding both validator and CP-SAT around **direct contact-DAG reachability with per-source boolean deduplication** (preventing double-counting on diamond split-merge paths, verified at `15 kg → 192 mm³` feasible vs. `14 kg` rejected) fixed the counterexample cleanly to **`160 mm³` `OPTIMAL`** (`C + B`), while also closing swept $-X$ extraction clearance, door-frame clearance, strict integer/finite input validation, and union-area support diagnostics (`56/56` tests passing, `APPROVED`).
 
 ---
 
-## 7. Experimental Results
+## 8. Experimental Results
 
-To avoid conflating incompatible experimental scopes, every table below explicitly states its exact evaluation cohort, solver backend, and audit artifact source. All financial figures are modeled illustrative USD costs under fixed contracted selling revenue (`$3,103,176.99` across 147 nominal days / `9,766` orders, `$21,110.05/day`).
+All numerical claims below are traced verbatim to their respective V3.0–V3.6 audit artifacts. Financial figures are modeled USD under fixed 147-day contracted selling revenue (`$3,103,176.99` nominal, `$21,110.05/day`).
 
-### 7.1 Isolated 147-Day × 5-Scenario Stress Validation and Three-Run Nominal Ledger Reconciliation
+### 8.1 Offline Isolated $\text{CVaR}_{0.95}$, Clean `A–G` Attribution, Sensitivity, and Tail Priors (V3.0 Foundation)
 
-Table 7.1 reports the primary strictly isolated 147-day CP-SAT evaluation (`docs/audit/cvar_isolation_95a77d0.md`, runtime `33.27 s`, `fit_book_select = 2.46 s`, Stage-1 MILP times `[15.36, 11.00, 10.75] ms`). Validation selected $\alpha = 0.0$ (`$61,535.84` mean, `$82,607.77` $\text{CVaR}_{0.95}$ identical across $\alpha \in \{0.00, 0.50, 0.85\}$, tie-broken to smallest $\alpha$).
+Removing the 4,272-order legacy test leak shifted `demand_surge` mean cost upward by `+$879.10/day` (`$34,778.10 → $35,657.20`) and flipped modeled surge net margin from positive (`+0.25%`) to negative (`-0.23%`). Across the isolated 147-day × 5-scenario matrix (`docs/audit/cvar_isolation_95a77d0.md`, `policy_ablation_95a77d0.md`, `forecast_ablation_05782e8.md`):
+- **Clean Single-Factor Attribution (`D → D+_cap → E/F/G`):** Inserting forecast-free `D+_cap` (`standby = 24`, `$192/day`) reproduced `E = F = G` (`$19,276.92/day` nominal, `98.23%` fulfillment, `8.68%` margin, `$67,741.43/day` $\text{CVaR}_{0.95}$) with **`$0.00`** difference across all five scenarios—proving **100.00%** of `E - D` savings (`-$100,896.23` nominal, `-$231,650.58` surge, `-$242,983.35` slot reduction, `-$106,289.76` rate spike, `-$58,527.78` cancellation) comes from paid capacity and **0.00%** from V2.5's 63-day mean forecast. Marginal greedy `C` (`$21,141.10/day`) was worse than arrival-order rule `B` (`$20,331.50/day`) in `4/5` scenarios (`+$809.60/day` nominal).
+- **Blank-Sailing & Sensitivity Boundaries (`sensitivity_95a77d0.md`, `tail_cvar_05782e8.md`):** Locked `α = 0` (`$20,901.41/day`, $\text{CVaR}_{0.95}$ `$78,403.97`) lost to the static heuristic (`$20,834.57`, `$77,834.01`) in `sailing_cancellation`; halving daily budget `$1,200 → $600` reversed `demand_surge` advantage into a loss (`-$717.84 → +$299.01/day` mean; `-$2,181.39 → +$2,617.97/day` $\text{CVaR}_{0.95}$). Relaxing `ub_standby: 24 → 100` turned `demand_surge` margin positive (`+0.51%` to `+1.00%` at `standby = 32–46`) at a quiet-day price (`+$133.81/day` nominal for `standby = 42` vs. `24`).
 
-**Table 7.1 — Isolated 147-Day × 5-Scenario Stress Matrix (`cvar_isolation_95a77d0.md`, CP-SAT Backend)**
+### 8.2 V3.1 Causal Demand-Surge Replay (`8,307 → 0` Prefix Fix) and NHPP vs. NB Arrivals
 
-| Scenario | Policy | Mean Cost/d (USD) | $\text{CVaR}_{0.95}$/d (USD) | Fulfillment % | Unfulfilled % | Net Margin % | Gross Margin $\Delta$ (pp) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| **Nominal** | No Remediation | 22,450.10 | 83,512.19 | 60.65 | 39.35 | -6.35 | -26.69 |
-| **Nominal** | Static Heuristic | 19,549.09 | 71,507.03 | 95.74 | 4.26 | 7.39 | -12.95 |
-| **Nominal** | **Locked $\alpha = 0$ (= RN / .5 / .85)** | **19,279.31** | **67,741.43** | **98.20** | **1.80** | **8.67** | **-11.67** |
-| **Demand Surge** *(1.56×/2.20×)* | No Remediation | 40,233.95 | 165,723.59 | 49.35 | 50.65 | -13.09 | -33.44 |
-| **Demand Surge** | Static Heuristic | 36,373.09 | 150,412.58 | 76.60 | 23.40 | -2.24 | -22.59 |
-| **Demand Surge** | **Locked $\alpha = 0$ (= RN / .5 / .85)** | **35,657.20** | **147,961.34** | **85.54** | **14.46** | **-0.23** | **-20.58** |
-| **Slot Reduction** *(-50%)* | No Remediation | 24,463.43 | 91,338.02 | 43.07 | 56.93 | -15.89 | -36.23 |
-| **Slot Reduction** | Static Heuristic | 21,894.99 | 79,735.72 | 73.19 | 26.81 | -3.72 | -24.06 |
-| **Slot Reduction** | **Locked $\alpha = 0$ (= RN / .5 / .85)** | **20,591.27** | **74,674.32** | **95.44** | **4.56** | **2.46** | **-17.88** |
-| **Freight Rate Spike** | No Remediation | 22,450.10 | 83,512.19 | 60.65 | 39.35 | -6.35 | -26.69 |
-| **Freight Rate Spike** | Static Heuristic | 19,566.56 | 71,730.75 | 95.72 | 4.28 | 7.31 | -13.03 |
-| **Freight Rate Spike** | **Locked $\alpha = 0$ (= RN / .5 / .85)** | **19,079.14** | **67,705.28** | **98.00** | **2.00** | **9.62** | **-10.72** |
-| **Sailing Cancellation** | No Remediation | 23,699.06 | 88,527.36 | 47.27 | 52.73 | -12.26 | -32.60 |
-| **Sailing Cancellation** | **Static Heuristic** | **20,834.57** | **77,834.01** | 83.71 | 16.29 | **1.30** | **-19.04** |
-| **Sailing Cancellation** | Locked $\alpha = 0$ (= RN / .5 / .85) | 20,901.41 | 78,403.97 | **85.16** | **14.84** | 0.99 | -19.35 |
+Replaying Strategy D (`no booking`, 147 test days, `16,528` total surge orders under PCG64 seed `2028`: `117d` at `1.56×`, `30d` at `2.20×`; `docs/audit/v31_causal_surge_fix.md`) quantifies the exact economic shift of fixing the `8,307` prefix leaks:
 
-*Comparison with Legacy Test-Informed Simulation (`cvar_stress.json`):* Removing test-set leakage shifted `demand_surge` mean cost upward by `+$879.10/day` (`$34,778.10 → $35,657.20`) and $\text{CVaR}_{0.95}$ by `+$6,637.04/day` (`$141,324.30 → $147,961.34`), flipping modeled `demand_surge` net margin from positive (`+0.25%`) to negative (`-0.23%`)—demonstrating how test contamination can create illusory profitability.
+| Strategy D Demand-Surge Mode (`16,528` Orders) | Total Cost Legacy → Causal (USD $\Delta$) | Unfulfilled Legacy → Causal | Fulfillment Legacy → Causal ($\Delta$ pp) | Daily $\text{CVaR}_{0.95}$ Legacy → Causal ($\Delta$) |
+|---|---:|---:|---:|---:|
+| Full-Day Batch (`oracle_batch`) | 5,476,112.16 → 5,481,208.77 (`+5,096.61`) | 4,127 → 4,142 | 75.03% → 74.94% (`-0.09`) | 154,485.97 → 152,552.64 (`-1,933.34`) |
+| Online Sequential | 5,770,766.91 → 5,787,731.07 (`+16,964.16`) | 5,835 → 5,859 | 64.70% → 64.55% (`-0.15`) | 162,569.65 → 160,947.94 (`-1,621.71`) |
+| Online 4h Wave | 5,722,717.53 → 5,740,534.59 (`+17,817.06`) | 5,584 → 5,640 | 66.21% → 65.88% (`-0.34`) | 161,391.21 → 159,694.41 (`-1,696.80`) |
+| Online 8h Wave | 5,661,808.99 → 5,675,056.19 (`+13,247.20`) | 5,343 → 5,365 | 67.67% → 67.54% (`-0.13`) | 157,987.51 → 156,413.89 (`-1,573.62`) |
 
-**Table 7.2 — Exact Three-Run Nominal Horizon Ledger Reconciliation (147 Days, 9,766 Orders, 5,923 Primary Allocations, `$3,103,176.99` Fixed Revenue, `$28,224.00` Reservation Fees)**
+In the companion 1,000-day arrival simulation (`seed = 2028`), Negative Binomial (NB) arrivals matched NHPP daily means (`86.84–113.67` vs. `87.09–114.66` orders/day) while generating substantially heavier variance and hourly peaks: normal workday variance `90.96` vs. `272.68` (busiest-hour P95 `11` vs. `20`), month-end surge `116.17` vs. `524.24` (P95 `17` vs. `34`), and bulk-client waves `103.02` vs. `2,289.41` (P95 `40` vs. `106.05`).
 
-Because three separate V2.5 audits evaluated the exact same nominal test orders, shock map, and `standby = 24` booking under slightly different daily recourse solver stopping rules, Table 7.2 reconciles their exact horizon ledgers (`docs/Technical-Report.md`):
+### 8.3 V3.2 Online Stochastic Capacity Allocation (147-Day Out-of-Sample Benchmark)
 
-| Audit Run & Solver Configuration | Buying (USD) | Remediation (USD) | SLA Penalty (USD) | Unresolved Penalty (USD) | Unresolved Orders | Horizon Total incl. Fees (USD) | Daily Mean (USD/d) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Isolated Selected** *(CP-SAT, `0.25s` wall-time, 0.5% gap)* | 2,395,330.30 | 166,807.86 | 110,692.36 | 133,003.42 | 176 | 2,834,057.94 | **19,279.31** |
-| **Ablation G** *(CP-SAT, `0.25` det. work, seed 2026, 0.5% gap)* | 2,395,697.55 | 166,742.91 | 110,810.60 | 132,232.58 | 173 | 2,833,707.64 | **19,276.92** |
-| **Sensitivity Locked** *(HiGHS MILP, float action coeffs)* | 2,395,935.05 | 167,227.59 | 110,455.06 | 131,964.42 | 169 | 2,833,806.12 | **19,277.59** |
+Table 8.1 presents the primary 147-day out-of-sample benchmark (`docs/audit/v32_online_allocation_study.md`, `docs/audit/v32_codex_blind_review_and_joint_ablation.md`, nominal `$1,200/day` budget, `standby = 24`, exact V2.6 baseline parity verified):
 
-The entire cross-run spread (`$350.30 / 147 = $2.3830/day` between Isolated and Ablation G; `$251.82 / 147 = $1.7131/day` between Isolated and Sensitivity; `$98.48 / 147 = $0.6699/day` between Sensitivity and Ablation G) reflects solver search/rounding differences on near-tied days (Ablation G reached `FEASIBLE` rather than `OPTIMAL` on `12` nominal, `7` surge, `9` slot-reduction, `35` rate-spike, and `9` cancellation days) and is never interpreted as a policy gain.
+**Table 8.1 — 147-Day Online Capacity Allocation Main Benchmark (Same-Objective vs. Cross-Objective Strictly Separated)**
 
-### 7.2 Clean Single-Factor Policy Ablation (`A–G` + `D+_cap` / `D+_half`)
+| Policy | Mean Cost ($/d) | vs. Myopic ($/d, %) | **Same-Obj Acct Rec. %** | Cross-Obj CP-SAT Ref. % | Risk $J$ Gap % | Emp. Ratio (C / $J$) | Fulfill % | P1 VIP % | Early Depl. % | Latency p50 / p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `offline_accounting_oracle` | **18,711.46** | +2,931.20 (+13.54%) | **100.00%** | 123.90% | 69.46% | 1.0000 / 1.1006 | 99.65 | 99.82 | 0.0 | — (batch) |
+| `offline_clairvoyant` (CP-SAT) | 19,276.92 | +2,365.74 (+10.93%) | 80.71% | 100.00% | 99.83% | 1.0302 / 1.0006 | 98.23 | 96.35 | 0.0 | — (batch) |
+| `offline_clairvoyant_exact` | 19,277.59 | +2,365.07 (+10.93%) | 80.69% | 99.97% | 100.00% | 1.0303 / 1.0000 | 98.27 | 96.44 | 0.0 | — (batch) |
+| `online_wave_8h` | 21,352.73 | +289.93 (+1.34%) | 9.89% | 12.26% | 15.02% | 1.1412 / 1.2798 | 87.81 | 76.89 | 0.0 | — (batch) |
+| `online_wave_4h` | 21,489.94 | +152.72 (+0.71%) | 5.21% | 6.46% | 8.15% | 1.1485 / 1.3024 | 86.94 | 74.89 | 0.0 | — (batch) |
+| `myopic_online` | 21,642.66 | +0.00 (+0.00%) | 0.00% | 0.00% | 0.00% | 1.1567 / 1.3293 | 85.93 | 74.06 | 44.9 | 0.011 / 0.015 |
+| **`dynamic_budget_pacing`** | **19,379.38** | **+2,263.28 (+10.46%)** | **77.21%** | 95.67% | 74.12% | **1.0357** / 1.0852 | **98.08** | **94.61** | **0.0** | **0.014 / 0.025** |
+| **`nested_protection_emsrb`** | 19,399.36 | +2,243.30 (+10.37%) | **76.53%** | 94.82% | 78.10% | 1.0368 / 1.0721 | 97.50 | 93.97 | 0.7 | 0.018 / 0.028 |
+| **`online_dual_bid_price`** | 19,463.86 | +2,178.80 (+10.07%) | **74.33%** | 92.10% | 84.65% | 1.0402 / 1.0505 | 95.63 | 89.04 | 4.1 | 0.018 / 0.027 |
+| **`rolling_horizon_mpc`** | 19,421.30 | +2,221.36 (+10.26%) | **75.78%** | 93.90% | **85.95%** | 1.0379 / **1.0463** | 96.59 | 92.51 | **0.0** | 3.340 / 4.762 |
+| **`hybrid_dual_protection`** | 19,436.54 | +2,206.12 (+10.19%) | **75.26%** | 93.25% | 84.16% | 1.0388 / 1.0522 | 95.55 | 89.86 | 4.8 | 0.027 / 0.036 |
 
-Combining the seven-policy ablation (`policy_ablation_95a77d0.md`, runtime `112.29 s`) with the forecast-free capacity ladder (`forecast_ablation_05782e8.md`, exact V2.5 parity verified across all 5 scenarios) isolates every algorithmic component cleanly:
-- **A:** No remediation, zero booking.
-- **B:** Arrival-order business rule (`A→B→D→E→C→F` first feasible), zero booking *(distinct from legacy static heuristic)*.
-- **C:** Global marginal-savings greedy ranking, zero booking.
-- **D:** Daily CP-SAT optimization, zero booking.
-- **`D+_half` / `D+_cap`:** Daily CP-SAT with fixed forecast-free standby buffers (`12` slots / `$96/day` and `24` slots / `$192/day`).
-- **E / F / G:** Daily CP-SAT with HiGHS Stage-1 booking using 63-day mean forecast (`E`), 64-scenario risk-neutral SAA (`F`), and 64-scenario validation-selected $\text{CVaR}_{0.95}$ (`G`).
+- **Paired Block-Bootstrap Inference:** All five challengers strongly outperform both Myopic (7-day block 95% CIs from `[-$3,759.32, -$1,013.86]` for Pacing to `[-$3,725.26, -$881.44]` for Dual; descriptive Wilcoxon $p \le 1.820 \times 10^{-21}$) and 8h wave batching (`-$1,888.87` to `-$1,973.35/day`, all 7-day block 95% CIs strictly below `-$737.07/day`; descriptive Wilcoxon $p \le 1.192 \times 10^{-20}$). Among challengers, cash-cost differences vs. Dual have 7-day block CIs crossing zero (`[-$222.51, +$75.13]` for Pacing $-$ Dual), whereas on risk objective $J$, MPC (`$10,010.12/day`, `85.95%` gap closure) and Dual (`$10,051.13/day`, `84.65%`) clearly beat Pacing (`+$331.81/day`, 95% CI `[+$132.76, +$586.55]`) and EMSR-b (`+$206.45/day`, `[+$70.66, +$383.37]`).
+- **Solver Gap Disclosure:** `offline_clairvoyant` (CP-SAT) terminated `135 OPTIMAL / 12 FEASIBLE`; HiGHS default risk oracle (`mip_rel_gap = 1e-4`) had **`11` non-zero gap days** (max `9.835e-05`), verified by strict `mip_rel_gap = 0.0` re-solve to shift objective by `<= 1.128e-09 USD`; `offline_accounting_oracle` achieved **`147/147` OPTIMAL** (`0` non-zero gap days).
+- **Three-Way Sequential Attribution (`docs/audit/v32_joint_ablation.json`, V3.1 Causal Generator):** Decomposing `myopic → flat_pacing → dynamic_budget_pacing → priced_pacing` across six scenarios isolates each mechanism's incremental daily savings (7-day block 95% CI):
 
-**Table 7.3 — Seven-Policy Nominal Ablation (`policy_ablation_95a77d0.md`) and Five-Scenario Attribution (`forecast_ablation_05782e8.md`)**
+| V3.1 Causal Scenario | ① Threshold & Uniform Pacing ($/d) | ② Rolling Intraday CDF Forecast ($/d) | ③ Causal LP Shadow Price ($/d) | `cash_oracle` / `myopic` / `priced_pacing` ($/d) |
+|---|---:|---:|---:|---|
+| **`nominal`** | **`+$2,169.91`** `[992.14, 3,586.49]` | **`+$93.37`** `[11.20, 196.45]` | **`+$338.55`** `[175.91, 548.48]` | `$18,711.46` / `$21,642.66` / **`$19,040.82` (`88.8%`)** |
+| **`demand_surge`** | **`+$3,242.59`** `[1,909.40, 4,845.29]` | `-$0.27` `[-31.65, 34.82]` | **`+$52.05`** `[14.87, 93.91]` | `$34,377.26` / `$39,297.94` / **`$36,003.57` (`67.0%`)** |
+| **`slot_reduction`** | **`+$2,052.12`** `[740.03, 3,607.83]` | **`+$39.49`** `[14.30, 65.78]` | **`+$200.44`** `[115.92, 302.89]` | `$19,916.56` / `$22,887.12` / **`$20,595.08` (`77.2%`)** |
+| **`freight_rate_spike`** | **`+$1,693.67`** `[579.37, 3,037.58]` | **`+$103.24`** `[25.19, 201.18]` | **`+$239.46`** `[85.72, 436.97]` | `$18,711.46` / `$21,047.74` / **`$19,011.37` (`87.2%`)** |
+| **`sailing_cancellation`** | **`+$1,731.70`** `[876.46, 2,784.45]` | `+$12.58` `[-47.54, 74.61]` | **`+$220.34`** `[100.82, 377.05]` | `$20,212.12` / `$22,991.35` / **`$21,026.73` (`70.7%`)** |
+| **`combined`** | **`+$1,056.12`** `[301.61, 2,000.58]` | `-$64.93` `[-174.13, 2.31]` | **`+$23.91`** `[0.91, 55.15]` | `$39,369.41` / `$42,745.91` / `$41,730.83` (`30.1%`; MPC **`$41,155.72`, `47.1%`**) |
 
-| Nominal Policy | 147-Day Total Cost (USD) | Daily Mean (USD/d) | Fulfillment % | Net Margin % | $\text{CVaR}_{0.95}$ (USD/d) | $\Delta$ vs. Previous Step (USD/d) |
-|---|---:|---:|---:|---:|---:|---:|
-| **A** (No Remediation) | 3,300,164.52 | 22,450.10 | 60.65 | -6.35 | 83,512.19 | — |
-| **B** (Arrival-Order Rule) | 2,988,730.83 | 20,331.50 | 94.96 | 3.69 | 77,480.52 | `-2,118.60` (`B - A`) |
-| **C** (Marginal Greedy) | 3,107,741.83 | 21,141.10 | 81.85 | -0.15 | 77,489.84 | **`+809.60`** (`C - B`, *negative*) |
-| **D** (CP-SAT, Zero Booking) | 2,934,603.87 | 19,963.29 | 93.28 | 5.43 | 72,688.76 | `-1,177.81` (`D - C`) |
-| **`D+_half`** (`standby = 12`, No Forecast) | 2,853,284.62 | 19,410.10 | 96.68 | 8.05 | 69,342.54 | `-553.19` (`D+_half - D`) |
-| **`D+_cap`** (`standby = 24`, No Forecast) | **2,833,707.64** | **19,276.92** | **98.23** | **8.68** | **67,741.43** | `-133.18` (`D+_cap - D+_half`) |
-| **E = F = G** (Mean / SAA / CVaR MILP) | **2,833,707.64** | **19,276.92** | **98.23** | **8.68** | **67,741.43** | **`$0.00`** (`E - D+_cap`, `F - E`, `G - F`) |
+- **Stratification & 10-Regime Phase Transition:** Threshold pacing captures `~95.9%` of Pacing's nominal savings, LP shadow pricing adds positive savings in all six scenarios (lifting nominal `priced_pacing` to `88.8%` recovery), and rolling CDF forecasting turns negative under combined shocks (`-$64.93/day`) where MPC (`$41,155.72/day`, `47.1%`) outperforms Pacing by `$599.01/day`. Across the 10-regime scarcity sweep, three zones emerge: (i) budget starvation (`0.50×`, `0.70×`, `tight_0.7B_0.75S`) favors EMSR-b (`80.1%–86.4%` recovery); (ii) moderate scarcity and single-dimension shocks (`0.85×`, `1.00×`, `slot_reduction_0.50x`, V3.1 `demand_surge_1.65x`) favor Pacing (`65.9%–83.4%`) on cash and MPC on $J$; and (iii) abundant budgets (`1.20×`, `2.00×`, `no_standby`) expose rigid heuristic over-throttling (EMSR-b drops to `31.0%` at `2.00×`), where LP-informed Dual/Hybrid lead (`52.7%–73.6%`). Causal rolling 30-day priors cut full-horizon risk $J$ by `-$301.53` (Dual), `-$332.35` (Hybrid), and `-$148.97/day` (MPC) relative to frozen priors across the October 2017 regime shift.
 
-**Table 7.4 — Exact Attribution of `E - D` Cost Savings Across All Five Scenarios (`forecast_ablation_05782e8.md`)**
+### 8.4 V3.3 Multilingual Logistics RAG & Deterministic Approval Gating
 
-| Scenario | `E - D` Total $\Delta$ (USD) | Paid Capacity (`D+_cap - D`) | Forecast (`E - D+_cap`) | Paid Capacity Share % | Forecast Share % | Half-Cap (`D+_half - D`) Share % | `E - D` $\text{CVaR}_{0.95}$ $\Delta$ (USD) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Nominal** | -100,896.23 | -100,896.23 | +0.00 | **100.00%** | **0.00%** | 80.60% | -4,947.33 |
-| **Demand Surge** | -231,650.58 | -231,650.58 | +0.00 | **100.00%** | **0.00%** | 56.54% | -6,415.98 |
-| **Slot Reduction** | -242,983.35 | -242,983.35 | +0.00 | **100.00%** | **0.00%** | 59.03% | -6,135.01 |
-| **Freight Rate Spike** | -106,289.76 | -106,289.76 | +0.00 | **100.00%** | **0.00%** | 81.11% | -4,883.65 |
-| **Sailing Cancellation** | -58,527.78 | -58,527.78 | +0.00 | **100.00%** | **0.00%** | 86.47% | -1,348.10 |
+Table 8.2 reports the held-out test (`N = 156`, unified `top_k = 5`; `docs/audit/v33_multilingual_rag_report.md`, `docs/audit/v33_codex_blind_review.md`) ablation alongside the V3.0 frozen baseline (`13.33%` ZH R@3 on `docs/audit/rag_eval_report.json`):
 
-Two additional negative results emerge cleanly from Table 7.3–7.4: (1) marginal-savings greedy `C` incurs higher mean cost than simple arrival-order rule `B` in four of five scenarios (`+$809.60/d` nominal, `+$599.77/d` surge, `+$266.26/d` rate spike, `+$527.32/d` cancellation; only `-$62.88/d` better in `slot_reduction`), proving that added heuristic complexity does not guarantee improvement; and (2) `E`, `F`, and `G` produce identical daily outcomes across all five scenarios (`demand_surge` margin `-0.2836%`), providing zero evidence of incremental gain from the 64-scenario distribution or $\text{CVaR}_{0.95}$ selector at default bounds.
+**Table 8.2 — V3.3 Offline Multilingual RAG Ablation (Held-Out Test `N = 156`, Unified `top_k = 5`)**
 
-### 7.3 Six-Dimensional Parameter Sensitivity and Sign-Reversal Brackets
+| Variant | EN R@3 | ZH R@3 | Mixed R@3 | Multi-Doc R@5 (Full@5) | Full SOP Cite Cov | Correct Abstain | ZH False Abstain | Approval F1 (TP/FP/FN) | Ret p50 / p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline (V3.0 ASCII BM25 + EN ONNX) | 100.0% | 31.2% | 96.9% | 76.9% (53.8%) | 73.8% | 11.8% | 12.5% | 87.4% (38/11/0) | 36.48 / 39.18 |
+| Variant A (CJK N-gram + EN Stem BM25) | 100.0% | 100.0% | 100.0% | 96.2% (92.3%) | 98.4% | 17.6% | 0.0% | 93.8% (38/5/0) | 0.38 / 0.56 |
+| Variant B (+ Bilingual Glossary) | 100.0% | 100.0% | 100.0% | 92.3% (84.6%) | 96.7% | 14.7% | 0.0% | 93.8% (38/5/0) | 0.62 / 0.96 |
+| Variant C (+ Multi-Channel Hybrid RRF) | 100.0% | 96.9% | 100.0% | 92.3% (84.6%) | 96.7% | 8.8% | 0.0% | 92.7% (38/6/0) | 37.52 / 38.27 |
+| **Variant D (+ Reranker + Guardrails)** | **96.9%** | **96.9%** | **100.0%** | **96.2% (92.3%)** | **98.4%** | **100.0%** | **0.0%** | **93.8% (38/5/0)** | 39.49 / 40.60 |
 
-We conducted a one-factor sensitivity grid (`docs/audit/sensitivity_95a77d0.md`, HiGHS recourse backend, `299.158 s`, `170` unique evaluations across `18` factor-level settings × `5` scenarios × locked/reoptimized modes) over daily budget (`$600 / $1,200 / $1,800`), capacity scale (`0.5× / 1.0× / 1.5×`), deterministic SLA penalty scale (`0.5× / 1.0× / 1.5×`), additive delay-risk bias (`-0.10 / 0 / +0.10`), fixed $\alpha$ (`0.0 / 0.5 / 0.85`), and temporary spot/air procurement rate scale (`0.5× / 1.0× / 1.5×`). Only the `$600` budget altered Stage-1 reoptimization (`standby: 24 → 20`, `$160/day`), which saved `$1.02/day` nominally but *increased* `demand_surge` cost by `+$39.92/day` (`-1.34 pp` fulfillment) relative to keeping `standby = 24`.
+Key verification outcomes:
+- **Cross-Lingual Recovery:** On the V3.0 frozen 50-query benchmark, Variant D lifts `ZH_crosslingual` Recall@3 from **`13.33%`** (6-SOP V3.0 frozen) / `46.7%` (16-SOP baseline) to **`100.0%`** (`0.0%` ZH false abstention); on the harder 156-query held-out test set, Variant D reaches **`96.9%`** ZH R@3 (`0.0%` ZH false abstention) and **`100.0%`** exact `(sop_id, chunk_id)` pair validity across `655` citations (per-citation SOP/chunk precision honestly reported at `50.8% / 24.6%` under `top_k = 5`). Direct API E2E parity holds identically with `order_id = None` and `order_id = ORD-76705` (`34/34` abstentions, `24/26` multi-doc full SOP hits).
+- **Honest Zero-Special-Casing Approval & Structural Hardening:** After removing all `$38` / `CAR-REG-04` exemptions caught in blind review, approval evaluation on all `156` held-out queries reports **`TP = 38, FP = 5, TN = 113, FN = 0`** (`Precision = 88.4%`, `Recall = 100.0%`, **`F1 = 93.8%`**; FP IDs: `EN-023`, `ZH-044`, `MIX-035`, `MIX-048`, `INS-018`; retrieval/abstention misses: `4/156`—`EN-043`, `ZH-043`, `MD-021`, `MD-030`). Six blind-review hardening rounds eliminated five structural root causes—formatted currency parsing (`$1,250`, `$44.50`), split-verb/possessive/DG-omission/binding-quote intent gating, post-LLM authorization contradiction blocking, full signed/unit 3D dimension parsing (180/180 negative/zero/positive unit tests + `90/90` per API route), and `zh-TW` `内` (`U+5185`) character leaks—earning `APPROVED` (`22/22` V3.3 tests passing).
 
-**Table 7.5 — Observed Policy-vs.-Heuristic Sign-Reversal Brackets (`sensitivity_95a77d0.md`, HiGHS Backend; Negative $\Delta$ Favors Policy)**
+### 8.5 V3.5 Five-Algorithm 3D Bin-Packing Study (Nine Physical Constraints)
 
-| Factor & Perturbation | Scenario | Metric Reversed | Nominal-Param $\Delta$ vs. Heuristic | Perturbed $\Delta$ vs. Heuristic | Interpretation / Mechanism |
-|---|---|---|---:|---:|---|
-| **Budget** `$1,200 → $600` | `demand_surge` | Mean Cost / $\text{CVaR}_{0.95}$ | `-$717.84` / `-$2,181.39` | **`+$299.01` / `+$2,617.97`** *(reopt: `+$338.93` / `+$2,585.97`)* | Tight budget starves recourse (`72.40%` fulfillment, `-4.74%` margin); bracket `$600–$1,200`. |
-| **Capacity** `1.0× → 1.5×` | `nominal` | Mean Cost | `-$271.50` | **`+$175.59`** *($\text{CVaR}_{0.95}$ stays `-$1,409.66`)* | Ample unreserved capacity lifts heuristic enough to reverse cost ranking (`9.94%` vs `10.78%` margin). |
-| **Capacity** `1.0× → 0.5×` | `sailing_cancellation` | Mean Cost | `+$59.91` | **`-$656.42`** *($\text{CVaR}_{0.95}$ stays `+$159.26`)* | Severe base-pool scarcity makes optimization beat heuristic on mean cost even with cancellations. |
-| **Budget** `$1,200 → $1,800` | `sailing_cancellation` | $\text{CVaR}_{0.95}$ | `+$530.17` | **`-$119.45`** *(mean cost stays `+$170.31`)* | Budget relief reverses cancellation tail-cost disadvantage. |
-| **Risk-Score Bias** `0 → -0.10` | `sailing_cancellation` | Mean Cost / $\text{CVaR}_{0.95}$ | `+$59.91` / `+$530.17` | **`-$31.95` / `-$118.31`** | Scoring-surrogate sensitivity only (realized delay process unchanged). |
-| **Temp. Procurement** `1.0× → 0.5×` & `1.5×` | `sailing_cancellation` | Mean Cost | `+$59.91` | **`-$221.82`** (`0.5×`) & **`-$15.58`** (`1.5×`) | Non-monotonicity from surrogate breach objective & `$45` air floor; precludes single linear threshold. |
+From `docs/audit/v35_bin_packing_study.md` and `docs/audit/v35_bin_packing_study.json` (blind-review `APPROVED` in `docs/audit/v35_codex_blind_review.md`), Table 8.3 summarizes the 4-scenario common comparison (`weak-8`, `weak-10`, `weak-12`, `strict`) and key stress scenarios across `53` benchmark rows (`48` feasible plans, `5` CP-SAT timeouts, **`0` violations across all nine constraints**):
 
-No mean-cost or $\text{CVaR}_{0.95}$ sign reversals were observed on the SLA penalty (`0.5×–1.5×`) or risk-weight (`0.0–0.85`) grids. Additionally, nominal budget relief from `$1,200 → $1,800` raised nominal mean cost by `+$131.29/day` (`$19,277.59 → $19,408.88`) while lifting fulfillment `+0.72 pp` (`98.27% → 98.99%`) and cutting $\text{CVaR}_{0.95}$ (`-$374.04/day`), highlighting non-monotonicity between surrogate recourse objectives and reported accounting cost.
+**Table 8.3 — V3.5 3D Bin-Packing Five-Algorithm Comparison & Constraint Sensitivity (Seed `35`, OR-Tools `9.15.6755`)**
 
-### 7.4 Tail Cancellation Prior and Relaxed Bounds: Positive Demand-Surge Margin and Trade-Offs
+| Algorithm | Common 4-Case Mean Time (ms) | Common Util. % | Common Load Rate % | `weak-25` Util. % (ms) | `strong` (25) Util. % | `strict` (25) Util. % ($\Delta$ pp vs `weak-25`) | `stops-2` / `stops-3` $\Delta$ pp | `weak-70` Util. % (ms) | Violations (9 Rules) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **FFD** | **7.99** | 49.27 | 81.00 | 69.01 (2.99) | 79.37 | 35.56 (`-33.46`) | `+0.00` / `-12.45` | 71.11 (6.42) | **0** |
+| **BFD** | 11.47 | 47.97 | 78.92 | 63.61 (18.76) | 70.37 | 35.56 (`-28.06`) | `+12.81` / `+5.74` | 71.11 (21.36) | **0** |
+| **EP** | 8.14 | 49.27 | 81.00 | 69.01 (3.37) | 78.06 | 35.56 (`-33.46`) | `+0.00` / `-12.45` | 71.11 (6.77) | **0** |
+| **GA** | 297.23 | **51.17** | **83.00** | **73.71** (275.18) | **80.99** | **43.14** (`-30.57`) | `-4.70` / `-3.94` | **74.25** (976.95) | **0** |
+| **CP-SAT** | 656.54 | 48.78 | 81.00 | `TIME_LIMIT` (1,000.97) | `TIME_LIMIT` | 33.59 (gap `56.59%`) | `TIME_LIMIT` / `TIME_LIMIT` | *(not run)* | **0** |
 
-Table 7.6 summarizes the isolated 147-day outcomes of introducing the training-period cancellation prior ($p_{\text{cancel}}$) and relaxing capacity/budget bottlenecks with strict HiGHS `mip_rel_gap = 0.0` (`docs/audit/tail_cvar_05782e8.md`, `418.88 s`, `70` unique scenario evaluations).
+Honest algorithmic findings:
+- **Exact vs. Heuristic Frontier:** CP-SAT certified `OPTIMAL` on all three small cases (`weak-8`: `42.55%` in `425.04 ms`; `weak-10`: `54.40%` in `320.83 ms`; `weak-12`: `64.59%` in `878.92 ms`, where BFD trailed optimal by `8.06%`), returned a feasible solution (`33.59%`, `56.59%` bound gap) on `strict` in `1,001.37 ms`, and hit **`TIME_LIMIT` on `5/5` remaining 25-item probes** (`weak-25`, `homogeneous`, `strong`, `stops-2`, `stops-3`). GA beat CP-SAT's 4-case mean (`51.17%` vs. `48.78%`) solely because of `strict` (`43.14%` vs. `33.59%`, `8` vs. `6` items under `1 s`), yet tied EP on `6/11` scenarios—meaning extra search does not always pay off.
+- **Constraint Impact & Witness Audit:** Strict payload (`1,850 kg`), top-load (`100 kg`), and fragility reduced utilization by **`-28.06` to `-33.46` percentage points** across heuristics. Every one of the `48` returned plans was independently re-verified for union support, rational CoG, contact-DAG deduplicated load, and sequential extraction, and confirmed feasible (`48/48`) by fixing placements inside CP-SAT.
 
-**Table 7.6 — Regime Comparison: Turning Demand-Surge Margin Positive vs. Nominal & Cancellation Trade-Offs (`tail_cvar_05782e8.md`)**
+### 8.6 V3.6 Engineering Reliability, Latency, Fault Matrix, and Drift Verification
 
-| Regime & Unique Stage-1 Booking `(st, alt, sp)` | Daily Fee (USD) | Triggering `(p_cancel, α)` | Nominal Mean / Margin | Demand Surge Mean / Margin | Slot Red. Mean / Margin | Sailing Cancel Mean / vs. Heur. / $\text{CVaR}_{0.95}$ |
-|---|---:|---|---:|---:|---:|---:|
-| **R1** (`ub=24, $1,200`): `(24, 0, 0)` | $192 | All `p ≤ .05`; `p ≥ .10, α ≤ .5` | `$19,279.31` / `8.67%` | `$35,657.20` / **`-0.23%`** | `$20,591.27` / `2.46%` | `$20,901.41` / `+$66.84` / `$78,403.97` |
-| **R1** (`ub=24, $1,200`): `(24, 0, 1)` | $224 | `p ∈ {.10, .15}, α = .85` | `$19,311.57` / `8.52%` | `$35,695.08` / `-0.34%` | `$20,611.66` / `2.36%` | `$20,931.26` / `+$96.69` / `$78,435.97` |
-| **R2A** (`ub=100, $1,200`): `(42, 0, 0)` | $336 | `p ≤ .05, α ≤ .5`; `p ≥ .10, α = .5` | `$19,413.12` / `8.04%` | `$35,354.78` / **`+0.62%`** | `$20,582.43` / `2.50%` | `$21,036.93` / `+$202.36` / `$78,543.43` |
-| **R2A** (`ub=100, $1,200`): `(43, 0, 0)` | $344 | All `p`, `α = .85` | `$19,421.12` / `8.00%` | `$35,352.74` / **`+0.63%`** | `$20,590.43` / `2.46%` | `$21,044.93` / `+$210.36` / `$78,551.43` |
-| **R2A** (`ub=100, $1,200`): `(32, 0, 0)` | $256 | `p = .15, α = .00` *(val-selected)* | `$19,332.60` / `8.42%` | `$35,394.63` / **`+0.51%`** | **`$20,530.30`** / `2.75%` | `$20,956.17` / `+$121.60` / `$78,463.43` |
-| **R2B** (`ub=100, $1,300`): `(46, 0, 0)` | $368 | All `p`, `α ∈ {.50, .85}` | `$19,489.57` / `7.68%` | **`$35,218.85`** / **`+1.00%`** | `$20,625.70` / `2.29%` | `$21,095.41` / `+$280.67` / `$78,591.27` |
-| **R2B** (`ub=100, $1,300`): `(32, 0, 0)` | $256 | `p = .15, α = .00` *(val-selected)* | `$19,378.37` / `8.20%` | `$35,266.45` / **`+0.87%`** | **`$20,521.48`** / `2.79%` | `$20,984.14` / `+$169.40` / `$78,479.27` |
-
-Relaxing the artificial `standby ≤ 24` cap turns `demand_surge` net gross margin positive for the first time (`+0.51%` to `+0.63%` in Regime 2A; `+0.87%` to `+1.00%` in Regime 2B, raising surge fulfillment from `85.54%` up to `90.51%`). Adding the $p_{\text{cancel}} = 0.15$ prior creates a balanced Pareto compromise under risk-neutral selection (`standby = 32`): relative to `(42, 0, 0)` in Regime 2A, it recovers `-$80.52/day` in nominal and `-$80.76/day` in `sailing_cancellation` while retaining positive `+0.51%` surge margin and lowering `slot_reduction` cost to `$20,530.30/day`. Conversely, adding `spot = 1` under Regime 1 (`α = 0.85`, `+$32/day`) strictly increases costs in all five scenarios (`+$32.26/day` nominal, `+$29.85/day` cancellation) for negligible (`+0.02–0.05 pp`) fulfillment gain.
-
-### 7.5 Five-Fold Expanding-Window Walk-Forward Stability and Intraday Online Degradation
-
-**Walk-Forward Stability (`forecast_ablation_05782e8.md`):** Partitioning the 147 test days into five chronological folds (`30 / 30 / 29 / 29 / 29` days) and strictly refitting delay rates and Stage-1 bookings before each fold (maintaining a 7-day label maturity cutoff: `2017-08-30` through `2017-12-26`) confirms minimal delay-rate drift (`max_abs_drift` `0.0035–0.0052` across folds). Both `wf_mean_book` and `wf_cvar_selected` remained locked at `standby = 24` ($\alpha = 0.00$) across all five folds, matching `wf_E_static_book_refit_rates` with `$0.00/day` difference in every scenario (`$19,276.78/day` nominal vs. `$19,276.92/day` static `E`). Meanwhile, `wf_ewma_point` dropped standby down to `19.4–20.9` in Folds 2–5, reproducing the same stress degradation (`$35,761.10/day` vs. `$35,681.68/day` in `demand_surge`).
-
-**Intraday Online Arrival Degradation:** Table 7.7 quantifies the operational penalty of removing same-day batch lookahead (`oracle_batch`) across four arrival granularities (`online_wave_8h`, `online_wave_4h`, `online_sequential`), verified for strict zero-lookahead invariance (truncating orders after `11:00` leaves `00:00–11:00` decisions unchanged).
-
-**Table 7.7 — Intraday Online Arrival Degradation vs. Same-Day Batch Oracle (`forecast_ablation_05782e8.md`, 147 Days)**
-
-| Scenario | Base Policy | Arrival Mode | Daily Mean (USD/d) | $\Delta$ vs. Oracle (USD/d) | 147-Day $\Delta$ (USD) | $\Delta$ $\text{CVaR}_{0.95}$ (USD/d) | Fulfillment % ($\Delta$ pp) | Unresolved Orders (P1 VIP) |
-|---|---|---|---:|---:|---:|---:|---:|---|
-| **Nominal** | **D** | `oracle_batch` | 19,963.29 | — | — | — | 93.28% | 656 (125) |
-| **Nominal** | **D** | `online_sequential` | 21,587.96 | **`+1,624.67`** | `+238,826.81` | `+7,808.45` | 84.48% (`-8.81 pp`) | 1,516 (314) |
-| **Nominal** | **E** | `oracle_batch` | 19,276.92 | — | — | — | 98.23% | 173 (40) |
-| **Nominal** | **E** | `online_wave_8h` | 21,352.73 | `+2,075.81` | `+305,143.45` | `+11,361.71` | 87.81% (`-10.41 pp`) | 1,190 (253) |
-| **Nominal** | **E** | `online_wave_4h` | 21,489.94 | `+2,213.02` | `+325,314.24` | `+12,013.14` | 86.94% (`-11.28 pp`) | 1,275 (275) |
-| **Nominal** | **E** | **`online_sequential`** | **21,642.66** | **`+2,365.73`** | **`+347,762.98`** | **`+12,947.78`** | **85.93% (`-12.30 pp`)** | **1,374 (284)** |
-| **Demand Surge** | **E** | `online_sequential` | 39,191.60 | **`+3,514.99`** | `+516,703.07` | `+14,421.20` | 66.89% (`-18.62 pp`) | 5,473 (818) |
-| **Slot Reduction** | **E** | `online_sequential` | 22,887.12 | **`+2,281.91`** | `+335,440.19` | `+11,954.54` | 84.62% (`-10.82 pp`) | 1,502 (319) |
-| **Rate Spike** | **E** | `online_sequential` | 21,047.74 | **`+1,962.60`** | `+288,502.27` | `+12,452.89` | 90.72% (`-7.27 pp`) | 906 (239) |
-| **Sailing Cancel** | **E** | `online_sequential` | 22,991.35 | **`+2,091.75`** | `+307,486.70` | `+7,633.55` | 72.73% (`-12.47 pp`) | 2,663 (423) |
-
-Notably, even 8-hour micro-batching (`online_wave_8h`) still forfeits `+$2,075.81/day` (`-10.41 pp` fulfillment) on policy `E` nominally, and unpaced `online_sequential` renders pre-booked `E` (`$21,642.66/day` nominal; `$22,991.35/day` cancellation) *more expensive* than unreserved `D` (`$21,587.96/day`; `$22,887.10/day`) because budget exhaustion strands pre-paid standby slots.
-
-### 7.6 System Engineering Latency Benchmarks, Hybrid RAG Evaluation, and Frontend Bundle Split
-
-To assess production readiness, we benchmarked the full FastAPI serving stack and solver kernels (`eval/benchmark_v28.py`, `v28_benchmark_05782e8.json`, `v28_engineering_audit_05782e8.md`) in an isolated ephemeral workspace (`synthetic_dataco_schema_fallback`, 11,999 unique orders, `seed = 42`, Apple M4 Pro 12-core / 48 GB RAM, Python `3.11.18`, ASGI `TestClient`; bootstrap timings: data prep `232.93 ms`, 4-model training `772.82 ms`, Chroma ONNX RAG index `299.04 ms`).
-
-**Table 7.8 — V2.8 Reproducible API & Prescriptive Solver Latency Benchmark (`v28_benchmark_05782e8.json`)**
-
-| Target Endpoint / Solver Kernel | Scale / Workload | Iter | p50 (ms) | p95 (ms) | Max (ms) | Throughput (ops/s) |
-|---|---|---:|---:|---:|---:|---:|
-| `GET /api/health` | Stateless health + artifact metadata | 30 | **1.233** | 1.503 | 1.580 | 791.36 |
-| `GET /api/orders?limit=50` | 500 cached scored orders, page 50 | 20 | **1.305** | 1.566 | 1.588 | 742.00 |
-| `GET /api/cvar-isolation/summary?source=frozen` | 5×6 frozen matrix (147d) + finite check | 20 | **1.691** | 2.023 | 2.028 | 569.22 |
-| `POST /api/optimize/batch` | $N = 30$, budget `$250`, 4 constraint families | 15 | **17.881** | 18.580 | 18.858 | 56.01 |
-| `GET /api/orders/{id}/inspect` | 1 order: Calibrated XGBoost + TreeSHAP + CFs | 20 | **26.429** | 28.056 | 28.422 | 38.11 |
-| `POST /api/copilot/chat` *(offline)* | Lookup + SHAP + CP-SAT + Hybrid RAG | 12 | **51.659** | 54.985 | 56.082 | 19.16 |
-| `GET /api/cvar-stress/simulate?mode=legacy` | Stratified 22d + HiGHS `S = 64` + 3-policy CP-SAT | 5 | **130.119** | 132.146 | 132.316 | 7.66 |
-| `GET /api/cvar-stress/simulate?mode=isolated` | Uncached `lock_policy()` + 22d + 3-policy CP-SAT | 3 | **1,160.396** | 1,162.047 | 1,162.230 | 0.87 |
-| **Kernel: OR-Tools CP-SAT (`N = 30`)** | 4 tiers, 4 constraint families (`OPTIMAL`) | 15 | **7.515** *(2.082 solver)* | 8.511 | 8.602 | 132.60 |
-| **Kernel: OR-Tools CP-SAT (`N = 100`)** | API max, 4 tiers, 4 constraints (`OPTIMAL`) | 10 | **12.923** *(6.288 solver)* | 13.429 | 13.458 | 76.92 |
-| **Kernel: HiGHS $\text{CVaR}_{0.95}$ MILP (`S = 64, α = .50`)** | 6 Stage-1 + 960 Stage-2 vars | 15 | **10.711** *(10.650 solver)* | 10.940 | 11.045 | 93.73 |
-| **Kernel: HiGHS $\text{CVaR}_{0.95}$ LP (`N = 147`)** | 148 LP vars (`abs_diff vs closed-form = 0.0`) | 30 | **0.720** *(0.004 closed)* | 0.877 | 0.906 | 1,342.17 |
-
-Core serving and optimization kernels are fast (`< 27 ms` p50 for SHAP inspection, `6.29 ms` solver p50 for `N = 100` CP-SAT, `10.65 ms` for `S = 64` HiGHS MILP), while benchmarking pinpointed an `8.9×` latency hotspot on `simulate?mode=isolated` (`1,160.40 ms` vs. `130.12 ms`) caused by uncached `lock_policy()` recomputation on every request.
-
-- **Grounded Hybrid RAG Evaluation (`docs/audit/rag_eval_report.json`):** On a self-authored 50-query SOP ablation (`6` SOP documents, `18` sections, fixed *a priori* raw-score abstention thresholds: vector similarity `0.28`, BM25 `4.5`, local ONNX `all-MiniLM-L6-v2`), `hybrid_rrf` achieved **`100%` Recall@3** (`95%` Recall@1, `0.975` MRR, `0.0%` false abstention, `36.59 ms` p50) on 20 English paraphrased queries and `80%` Recall@3 on 5 multi-SOP queries (`70%` abstention on 10 out-of-scope queries). Honestly reported limitation: under offline English-only ONNX embeddings, cross-lingual Chinese queries (`15` cases) achieved only **`13.33%` Recall@3** (`86.67%` false abstention), requiring multilingual embeddings in production.
-- **Historical Frontend Code-Splitting & Verification (`docs/audit/frontend_bundle_split_05782e8.md`):** Refactoring static imports in React 19 / Vite v6.4.6 into `React.lazy` + `Suspense` boundaries and an acyclic 5-vendor `manualChunks` DAG (`0` circular dependencies) reduced the entry `index-*.js` chunk by **`-95.2%`** (`935.44 kB → 45.17 kB`, gzip `269.24 kB → 16.92 kB`), cut the largest single JS chunk by **`-67.4%`** (`305.04 kB` `vendor-recharts`), cut initial HTML preload by **`-69.5%`** (`285.25 kB`), deferred `131.01 kB` of Copilot/Markdown code until tab switch, cleared Vite's `>500 kB` warning without altering the default threshold, and passed embedded browser verification with **`0` console errors**.
-- **Test & Code-Quality Audit (`v28_engineering_audit_05782e8.md`):** On the `05782e8` baseline prior to full-stack integration, combined backend test suites achieved **`136 passed, 29 skipped, 0 failed`** (`81` existing CI-fixture passes + `55` new V2.8 robustness checks; plus `10` Slot Radar and `10` LCL Consolidation tests in isolated branches), with `44.2%` stdlib `sys.settrace` lower-bound statement coverage across 25 `src/` modules (`94.0%` `optimizer.py`, `93.5%` `predict.py`, `91.1%` `causal_ipw.py`, `24.4%` `api/main.py` prior to V2.8 tests).
-
-> **V3.0.0 Post-Hardening Integration Addendum (`v27_v28_fullstack_integration.md`, `v28_benchmark_after_hardening.json`, `ui_signoff_codex.md`):** Following the `05782e8` engineering audit above, the integrated V3.0.0 full-stack release landed all prioritized P0/P1 hardening items without altering any frozen audit artifact or solver result:
-> 1. **Fingerprint-Keyed `lock_policy` Cache Speedup:** Adding `@lru_cache` keyed strictly by `(resolved_path, st_ino, st_mtime_ns, st_size)` of `train.csv`, `val.csv`, and `raw_path` plus `(n_scenarios, backend)`—explicitly excluding `test.csv` from the cache key—cut `GET /api/cvar-stress/simulate?mode=isolated` p50 latency from **`1,160.40 ms` → `108.54 ms`** (`-90.6%`, `10.7×` faster, `9.21 req/s`) on 22d synthetic parity, and reduced real DataCo 37-day `simulate_isolated_stress` from `3,196.4 ms` cold to **`595.2 ms`** warm (`-81.4%`, `5.4×` faster).
-> 2. **Mounted Routers, OpenAPI 3.1 & P0/P1 Reliability:** Mounting Slot Radar (`/api/v1/freight/*`) and LCL Consolidation (`/api/v1/lcl/*`) expanded `/openapi.json` to **26 paths** grouped under **7 semantic tags** with typed response models, request examples, HTTP `503` guards on missing artifacts (`/api/remediation/{day}`, `/api/copilot/chat`), `X-Request-ID` middleware, structured Python `logging`, Nginx `client_max_body_size 10m` / `proxy_read_timeout 120s`, `.dockerignore`, and `uv run --no-sync` (`docker compose config --quiet` exit `0`).
-> 3. **Full Regression & Six-Page Maritime Precision UI Verification:** Under the real public DataCo configuration, the integrated backend test suite reached **`200 passed, 0 skipped, 0 failed`** (`ruff` `0` errors). The six-page V3.0.0 UI (`Executive Overview`, `Shipment Operations`, `Risk Intelligence`, `Decision Optimizer`, `Simulation Lab`, `AI Copilot`) passed Round 7 sign-off (`APPROVED`) with a responsive **72/28 LCL canvas-inspector split** (`829.44 / 322.56 px` at `1440px`), `30/30` narrow-screen LCL interaction checks plus a `201`-width sweep (`320–1920px`, `0` console/HTTP errors), and a Vite production build of `2,223` modules with **`0` chunk warnings** and largest chunk `vendor-recharts` at **`305.05 kB`**. The final V3.0.0 entry weighs `65.68 kB` (`25.07 kB` gzip).
+From `docs/audit/v36_engineering_reliability_audit.json`, `docs/audit/v36_engineering_reliability_audit.md`, and `docs/audit/v36_codex_blind_review.md` (`APPROVED`):
+- **Offline Latency & Contract Coverage:** All **`37`** endpoint/locale/simulation invocations returned HTTP **`200`** in offline `TestClient` mode (`0` Python socket calls across `connect`, `connect_ex`, `getaddrinfo`, `sendto`; `31` OpenAPI operations pinned by recursive schema SHA-256). Representative medians (`p50 / p95 ms`): `GET /api/health` (`1.248 / 1.327`), `GET /api/orders` (`1.207 / 1.268`), `POST /api/v1/ops/drift-check` (`1.022 / 1.557`), `GET /api/v1/ops/reliability` (`2.629 / 3.052`), `POST /api/v1/lcl/plan` (`3.718 / 4.131`), `POST /api/optimize/batch` (`16.510 / 18.059`), `GET /api/orders/{id}/inspect` (`17.493 / 18.097`), `GET /api/v1/online-decision/study` (`23.107 / 23.985`), `POST /api/v1/copilot/chat` across all 5 locales (`43.103–46.311 / 43.538–46.910`), `POST /api/v1/online-decision/replay` (`101.998 / 107.776`), and live 37-day `GET /api/cvar-stress/simulate?mode=isolated` (`997.132 / 1036.495`).
+- **Fault-Injection & Drift Self-Check:** Missing model, damaged model (including mtime-preserving corruption), and corrupt SQLite all return safe HTTP **`503`** on scoring/data routes while `/api/health` stays `200` with `model_ready = false` (distinguishing `verified`, `loaded`, and `unavailable` without invoking `joblib.load` on unverified bytes). All `7` invalid-input probes (`malformed`, `budget`, `NaN`, `Inf`, `policy`, `index`, `oversize`) return **`422`** with unknown keys redacted; mocked CP-SAT timeout cleanly preserves `UNKNOWN + feasible greedy / TIME_LIMIT + empty allocations`. Drift self-check confirms stable sample **`ok`** (`PSI = 0.0`, `0` alerts) vs. shifted sample **`critical`** (`PSI = 10.3616`, mean shift `4.2258`, std shift `-1.0`, missing delta `+50%`, out-of-range `100%`, all 5 alerts triggered).
+- **Regression & Docker Static Boundary:** No-CSV CI workflow reproduction passed Ruff plus **`346 passed, 34 skipped, 0 failed`** (`1,260` warnings), V3.6 targeted **`43/43`** passing, and V3.5 targeted **`56/56`** passing. **Honest Docker Disclosure:** Colima's default socket was `missing` (`docker info` `failed`); `docker compose config -q`, entrypoint `bash -n`, and build-input checks `passed`, while `image_build` and `container_probe` were **`not run`** (and Compose `/api/health` checks HTTP liveness only, not scoring readiness).
 
 ---
 
-## 8. Industry Application
+## 9. System Architecture
 
-### 8.1 Layered Production System Architecture
+### 9.1 Full-Stack V3.1–V3.6 Architecture
 
-ChainCopilot separates data ingestion, calibrated prediction, combinatorial/stochastic optimization, freight domain engines, and human-in-the-loop review into five decoupled layers (`docs/architecture/system_architecture.md`), packaged for local one-click execution via Docker Compose (`frontend` Nginx on `:5173 → :80` proxying `/api/*` to FastAPI/Uvicorn `backend` on `:8000`, with pre-baked SQLite/Chroma seeds copied into named volumes so SOP markdown updates are never shadowed).
+ChainCopilot decouples data governance, predictive risk/drift analytics, offline/online prescriptive solvers, physical packing & grounded multilingual RAG, and an auditable Control Tower frontend behind a single ASGI verification boundary:
 
 ```mermaid
 flowchart TB
-    subgraph L1["1. Data & SOP Feeds"]
-        D_RAW["Public DataCo / Synthetic Fallback"] --> D_PREP["Leakage Audit + 70/15/15 Split + 7d Gap"]
-        D_SOP["Enterprise SOP Corpus (6 SOPs, 18 Sections)"]
-        D_PREP --> D_DB["SQLite Operational DB"]
+    subgraph L1["1. Data, SOP & Integrity Layer"]
+        RAW["Public DataCo CSV / CI Synthetic Fallback"] --> PREP["Leakage Blacklist + 7d Gap + V3.1 Causal Stream"]
+        SOP["16 Bilingual SOPs (49 Sections) + Glossary"]
+        SHA["SHA-256 Registry (.joblib.sha256 / Env Pin)"]
+        PREP --> DB["SQLite Operational Store"]
     end
-    subgraph L2["2. Predictive & Causal Audit"]
-        ML["Calibrated XGBoost + Actionable TreeSHAP"]
-        IPW["IPW / AIPW Confounding Audit"]
-        FC["Causal Rolling Forecasters (EWMA / Ridge / Poisson)"]
-        D_PREP --> ML
-        D_PREP --> IPW
-        D_PREP --> FC
+    subgraph L2["2. Predictive & Drift Monitoring Layer"]
+        ML["Isotonic XGBoost + Actionable TreeSHAP + IPW/AIPW"]
+        DRIFT["V3.6 Drift Monitor (PSI / Moments / Missing / Range)"]
+        PREP --> ML
+        ML --> SHA
+        PREP --> DRIFT
     end
-    subgraph L3["3. Prescriptive Solvers"]
-        CPSAT["OR-Tools CP-SAT (Batch & 6-Action Remediation)"]
-        SAA["Exact-PMF & MC-SAA Wave Dispatch"]
-        CVAR["HiGHS Rockafellar-Uryasev CVaR95 MILP (gap=0.0)"]
-        ML --> CPSAT
-        FC --> CVAR
-        D_PREP --> SAA
+    subgraph L3["3. Prescriptive & Physical Solvers"]
+        ONLINE["V3.2 Online Controllers (Pacing / EMSR-b / Dual / MPC / Hybrid)"]
+        CVAR["HiGHS CVaR95 (gap=0.0) + CP-SAT + Exact-PMF"]
+        PACK["V3.5 3D Bin Packing (FFD/BFD/EP/GA/CP-SAT, 9 Rules)"]
+        ML --> CVAR
+        CVAR --> ONLINE
     end
-    subgraph L4["4. Freight Domain & Grounded Copilot"]
-        RADAR["Carrier Slot Radar (Read-Only, Synthetic Codes)"]
-        LCL["LCL 3D Consolidation Studio (Extreme-Point + CTU)"]
-        COP["Hybrid RAG (BM25 + Vector) + Offline Fallback Copilot"]
-        D_SOP --> COP
-        CPSAT --> COP
-        CVAR --> COP
+    subgraph L4["4. Multilingual Copilot & Freight Domain"]
+        RAG["V3.3 Hybrid RAG (CJK N-gram + RRF + Reranker + Gates)"]
+        RADAR["Read-Only Carrier Slot Radar + LCL 3D Studio"]
+        SOP --> RAG
+        SHA --> RAG
     end
-    subgraph L5["5. Serving & Human Governance"]
-        API["FastAPI OpenAPI 3.1 (26 Paths, 7 Tags, Non-Fallback 503)"]
-        UI["React 19 + Vite 6-Page Maritime Precision SPA (5-Part Cards)"]
+    subgraph L5["5. Reliable API & Light-First Control Tower UI"]
+        ASGI["ASGI Request-ID + JSON Logs (512 Ring) + Redaction"]
+        API["FastAPI OpenAPI 3.1 (31 Contracts, 503/422 Guards)"]
+        UI["React 19 + Vite Light-First Control Tower (5 Locales, 6 Pages)"]
+        ONLINE --> API
+        PACK --> API
+        RAG --> API
         RADAR --> API
-        LCL --> API
-        COP --> API
+        DRIFT --> API
+        ASGI --> API
         API <--> UI
     end
 ```
 
-### 8.2 Integration into the Ten-Step Workflow and Three Core Operational Scenarios
+### 9.2 V3.4 Minimal Light-First Control Tower UI
 
-To bridge quantitative solver outputs and real freight desks, ChainCopilot standardizes exception handoffs into a **five-part decision packet** (`src/reasoning/carrier_slot_radar.py`): *(1) What Happened $\rightarrow$ (2) Quantified Options Table (4 alternatives) $\rightarrow$ (3) Why Recommended $\rightarrow$ (4) Risks & Preserved Negative Findings $\rightarrow$ (5) Mandatory Human Approvals Checklist* (all approvals flagged `cannot_auto_execute = True`):
+Upgrading V3.0's dark Maritime Precision workbench, V3.4 (`docs/audit/v34_ui_codex_closeout.md`, `docs/audit/v34_ui_codex_blind_review.md`, **`APPROVED`**) delivers a minimal light-first Control Tower (`Light / Dark / System` theme switcher; `16px` root / `20/14/12px` type scale; `8/16/24px` grid; `en`, `zh-CN`, `zh-TW`, `ja`, `es` complete UI localization) across six primary pages plus dedicated LCL 3D and Online Decision Lab views:
+- **Decision Honesty & Visibility:** Separates global `/api/metrics` from uploaded CSV queues (`174 × $12 = $2,088` estimated demand vs. `$250` cap = `$1,838` estimated overage, eliminating fabricated progress bars); pins latest Copilot cards to top with a sticky, keyboard-focusable `role="alert"` approval banner (remaining visible at `y = 290–360px` after scrolling `350px` on a `1,058px` `$60` supervisor-approval response).
+- **Accessibility & Responsive Sign-Off:** Verified sRGB contrast `#4B5563` on `#F9FAFB` (`7.23:1`) and `#F3F4F6` (`6.87:1`); `64` production-bundle viewport measurements across `1440×900` (all 5 locales × 8 views) and `1366×768`, `390×844`, `320×768` (EN × 8 views) with **`0px` horizontal overflow**, **`0` console errors/warnings**, `50/50` unclipped strategy-selector checks across 5 locales × 5 widths, `19` live API endpoints exercised, and `8/8` desktop screenshots (`v34-light-01-overview.png` through `v34-light-06-copilot.png`) scored **`9/10`** in independent blind review. Production Vite build: `tsc --noEmit` `0` errors, `node --test` `4/4`, entry `113.68 kB` (`45.04 kB` gzip), largest chunk `vendor-recharts` `315.88 kB` (`75.84 kB` gzip), `0` chunk warnings.
 
-1. **Scenario 1 — Ocean Export Capacity Shortage / Rollover (`CNTXG → DEHAM`, 72h Pre-Cutoff):** Primary carrier drops to `SOLD_OUT`. Compares switching to alternate contract carrier (`OCEAN-BETA`, `+$210/FEU`, `+1d` ETD) vs. spot (`OCEAN-GAMMA`, `+$670/FEU`) vs. deferring (`+7d`). Grounded in V2.5 `slot_reduction` (`-50%`), where remediation lifts fulfillment from `43.07%` (`-15.89%` margin) to `95.44%` (`+2.46%` margin, `$20,591.27/day`), while explicitly flagging non-binding slot release races and LCL customs manifest re-linking overhead.
-2. **Scenario 2 — Peak-Season Intraday Demand Surge (`1.56×–2.20×`):** Compares pre-booked standby (`24` slots, `$192/day`) + daily CP-SAT (`$35,676.61/day`, `85.50%` fulfillment) against zero-booking CP-SAT (`$37,252.46/day`, `75.03%`) and rule triage. Explicitly discloses negative findings on the card: net gross margin remains negative (`-0.23%` isolation / `-0.28%` ablation) at `ub = 24`, `E = F = G` hit the same corner cap, and `D → E` is driven by paid buffer capacity rather than forecasting.
-3. **Scenario 3 — Pre-Cutoff Blank Sailing & Selective Sea-to-Air Triage (48h Pre-Cutoff):** Combines alternate ocean (`B`), split shipment (`E`), and selective lightweight VIP sea-to-air (`F`). Explicitly discloses the negative V2.5/V2.6 blank-sailing result: pre-booked primary standby (`24` slots) fails structurally when vessels cancel (`$20,901.41` vs. `$20,834.57` static heuristic; $\text{CVaR}_{0.95}$ `$78,403.97` vs. `$77,834.01`), requiring human supervisor review and written customer surcharge consent before executing air conversion.
+### 9.3 V3.6 Tamper-Evident Integrity, Non-Leaking Logging, and Migration Safety
 
-### 8.3 De-Branded Carrier Capacity and Slot Radar (`carrier-slot-radar-v1.0`)
-
-Extracting operational patterns from manual carrier-portal monitoring workflows while stripping 100% of carrier brand names, credentials, session tokens, and live URLs (`v26_carrier_slot_radar_05782e8.md`, `10/10` unit/API tests passing, `0` brand leaks), the **Carrier Capacity & Slot Radar** (`src/reasoning/carrier_slot_radar.py`, `src/api/radar_routes.py`, `CarrierSlotRadarPanel.tsx`) operates over synthetic carriers (`OCEAN-ALPHA` through `OCEAN-DELTA`) with strict read-only safety contracts (`read_only_monitoring = True`, `auto_booking_enabled = False`):
-- **Canonical Normalization:** $O(1)$ bilingual UN/LOCODE port resolution (`normalize_port`) and container equipment canonicalization (`40HC` / `40ft High Cube` $\rightarrow$ `40HQ`, `20GP`, `40GP`, `45HQ`).
-- **State-Diff Alerting & Operational Hygiene:** Prunes stale `ETD < start_date`, distinguishes `SOLD_OUT`, `LOW_STOCK`, `AVAILABLE`, `UNKNOWN_AVAILABLE`, and `CANCELLED`, enforces 30-minute per-sailing cooldown with critical-escalation overrides (`SLOT_DEPLETED`, `SAILING_CANCELLED`, fresh `SLOT_RELEASED_SUFFICIENT`), mutes audio during `22:00–08:00` quiet hours while preserving console/webhook routing, applies progressive HTTP 429 backoff (`[3, 5, 7, 10]` min + 2 min global cooldown + auto-pause at 5 consecutive 429s), and aggregates 30-day UTC+8 slot-release window hit rates.
-- **Multi-Factor Alternate Carrier Ranking:** Scores open sailings by capacity coverage (`35%`), freight rate vs. benchmark (`30%`), schedule reliability (`20%`), and transit fit (`15%`), attaching tiered approval tags (`Auto` / `Supervisor` / `Operations Manager`).
-
-### 8.4 De-Branded LCL 3D Container Consolidation Studio
-
-The **LCL Container Consolidation Studio** (`src/reasoning/lcl_consolidation.py`, `src/api/lcl_routes.py`, `LclConsolidationStudio.tsx`; `10/10` tests passing, `0` brand leaks; `v26_lcl_consolidation_05782e8.md`) implements deterministic 3D extreme-point bin packing (`space`, `safety`, and `efficiency` strategies) across ISO `20GP` (`589 × 235 × 239 cm`, door `234 × 228 cm`, `21,700 kg`, `33.081 CBM`), `40GP` (`1203 × 235 × 239 cm`, `26,600 kg`, `67.567 CBM`), and `40HQ` (`1203 × 235 × 269 cm`, door `234 × 258 cm`, `26,400 kg`, `76.048 CBM`) dry containers with synchronized SVG 3D isometric cutaway and 2D orthographic (Top, Side Elevation, Door Cross-Section) inspection.
-
-**Table 8.1 — Synthetic LCL 3D Consolidation & LCL-vs.-FCL Economic Benchmarks (`v26_lcl_consolidation_05782e8.md`, Tagged `synthetic_demo_data` / `synthetic_demo_rates`)**
-
-| Synthetic Preset (Lane, Container / Strategy) | Placed Pieces | Volume Util. | Weight Util. | Topological Steps (Violations) | Economic Recommendation (Synthetic Tariff) |
-|---|---:|---:|---:|---:|---|
-| `machinery_consolidation_20gp` (`CNSHA → DEHAM`, `20GP` / `safety`) | 59 / 59 | `19.429 / 33.081 CBM` (`58.7%`) | `5,664 kg` (`26.1%`) | 8 steps (`0`) | **`20GP` FCL** (`$1,850` vs. LCL `$2,480.45`, saves `$630.45`) |
-| `multipallet_highcube_benchmark` (`CNNGB → NLRTM`, `40HQ` / `space`) | 74 / 74 | `35.681 / 76.048 CBM` (`46.9%`) | `6,481 kg` (`24.5%`) | Door check (`0`)* | **`40HQ` FCL** (`$3,350` vs. LCL `$4,317.00`, saves `$967.00`) |
-| `heavy_nonstack_constraints` (`CNSHA → SGSIN`, `20GP` / `efficiency`) | 32 / 32 | `11.813 / 33.081 CBM` (`35.7%`) | `7,036 kg` (`32.4%`) | Support DAG (`0`) | **LCL** (`$1,619.81` vs. `20GP` FCL `$1,850.00`) |
-
-*\*In `multipallet_highcube_benchmark`, `236 cm`-tall racks are cleanly rejected in `20GP`/`40GP` (`228 cm` rear door height) and accepted only in `40HQ` (`258 cm` rear door). Under default synthetic tariffs (`$95/W/M` + `$285` fixed + `$18/W/M` CFS vs. FCL `$1,850 / $3,100 / $3,350`), breakeven thresholds are `13.85 W/M` (`20GP`), `24.91 W/M` (`40GP`), and `27.12 W/M` (`40HQ`).*
-
-### 8.5 Anonymous Freight Forwarding Practitioner Validation Framework
-
-To validate whether ChainCopilot's workflows, approval bands (`≤ $35` Auto / `$35–$150` Supervisor / `> $150` Manager), and explicit risk disclosures match frontline ocean forwarding realities without exposing any employer or client data, we authored a structured bilingual 5–10 minute **Anonymous Ocean Freight Forwarding Practitioner Validation Guide** (covering five sections: rollover triage priority, mandatory supervisor/manager sign-off boundaries, carrier-switching and blank-sailing failure points, shipper surcharge acceptance conditions, and 1–5 Likert fit scoring of the 5-part decision card, recorded solely by anonymous role and trade-lane category).
-
-> **Honest Field-Collection Status Disclosure.** As of this V3.0.0 release, **the anonymous practitioner validation questionnaire and aggregation log are finalized and ready for field administration, but zero practitioner interviews have been conducted or entered yet**. No empirical practitioner scores, quotes, calibrated threshold overrides, or qualitative field claims are reported or fabricated anywhere in this paper.
+Model training (`src/ml/train.py`) and TF-IDF indexing (`src/rag/index.py`) emit paired `.joblib.sha256` sidecars; environment-pinned `RISK_MODEL_SHA256` and `TFIDF_MODEL_SHA256` take precedence over local sidecars (preventing silent trust of modified local files, while noting that local sidecars alone cannot defend against an adversary who modifies both model and sidecar simultaneously). Raw Uvicorn (`--no-access-log`) and Nginx access logs are disabled; application INFO logs emit route templates and server-generated request IDs into JSON logs + a 512-entry in-memory ring buffer, preserving emitted status codes with `RESPONSE_INTERRUPTED` on mid-stream faults, and `src/ops/public_reports.py` recursively projects audit reports to logical filenames only.
 
 ---
 
-## 9. Limitations
+## 10. Industry Validation
 
-A credible applied research study must clearly bound what its evidence can and cannot establish:
+### 10.1 Operational Integration: Three Scenarios, Read-Only Slot Radar, and LCL 3D Studio
 
-1. **Single Retrospective Public Dataset (No External Multi-Carrier Validation):** All predictive and prescriptive evaluations rely on the public DataCo dataset (2015–2018), whose 147-day test split has been inspected across iterative V2.3–V2.6 studies. Even under strict train-only fitting and lock-before-test-read isolation, this constitutes *retrospective historical reanalysis*, not fresh external validation across independent carriers, trade lanes, or post-2018 freight market regimes.
-2. **Illustrative Synthetic Commercial Parameters:** All freight tariffs, standby/spot/air reservation fees, daily budgets (`$1,200`), approval limits (`8` supervisor / `4` manager), LCL/FCL rate cards, and disruption multipliers (`1.56×/2.20×` surge, `-50%` slot reduction, stride-3 cancellations) are illustrative synthetic sample parameters rather than live carrier contracts or audited enterprise P&L figures.
-3. **Label-Proxy, Clock-Rule, and Causal Identification Boundaries:** DataCo's late-delivery target omits `1,650` late cancellations, exhibits severe product-category drift (`8,479` unseen-category test orders), and is dominated within `Same Day` by a deterministic noon clock rule (`AUC 0.9918 → 0.4885` at constant hour). Observational IPW/AIPW estimates cannot remove unmeasured urgency or capacity confounding, nor can they identify the causal effect of expediting a shipment against a *fixed* original customer deadline when tier upgrades change scheduled delivery days.
-4. **Structural Failure of Primary Standby Under Blank Sailings:** Pre-booked primary-carrier standby capacity is voided on vessel-cancellation days, causing all 15 tested `(regime, p_cancel)` $\text{CVaR}_{0.95}$ configurations to underperform the static heuristic on `sailing_cancellation` mean cost and $\text{CVaR}_{0.95}$, while nominal validation selection systematically prefers $\alpha = 0.00$.
-5. **Severe Intraday Online Arrival Bottleneck:** Removing same-day batch lookahead degrades performance sharply (`+$2,365.73/day`, `-12.30 pp` fulfillment for policy `E` nominally) due to unpaced early-day budget depletion and stranded pre-booked standby slots.
-6. **Model-Fidelity and Solver-Certificate Gaps:** Stage-1 MILP uses two aggregate size classes (`small`/`large`) to approximate order-level Stage-2 CP-SAT recourse; under deterministic work limits (`max_deterministic_time = 0.25`), CP-SAT returned `FEASIBLE` rather than `OPTIMAL` on `12/7/9/35/9` days across the five scenarios for policy `G`. Likewise, LCL 3D packing uses a fast deterministic extreme-point heuristic over standard dry containers (`20GP`/`40GP`/`40HQ`) rather than a globally exact 3D MIP or special-equipment (`OT`/`OS`) solver.
-7. **Remaining Engineering & Uncollected Field Validation Gaps:** While the V3.0.0 integration landed the P0/P1 backlog from `v28_engineering_audit_05782e8.md` (cutting `simulate?mode=isolated` p50 from `1,160.40 ms` to `108.54 ms`, adding HTTP `503` missing-artifact guards, structured `logging` + `X-Request-ID`, Nginx `10m`/`120s` hardening, `.dockerignore`, `uv run --no-sync`, 26 mounted OpenAPI paths, and `200` passing backend tests), concrete production gaps remain: offline English ONNX cross-lingual Chinese RAG retrieval stays at **`13.33%` Recall@3** (requiring multilingual embeddings in production), CI synthetic-fixture runs still skip 29 real-CSV-gated tests (`44.2%` baseline lower-bound trace coverage on `05782e8`), optional local reboot auto-start is not configured, and **zero practitioner interviews** have been collected to date.
+ChainCopilot packages solver outputs for frontline coordinators into a standardized **five-part decision packet** (`What Happened → 4-Option Quantified Comparison → Why Recommended → Risks & Preserved Negative Findings → Mandatory Human Approvals Checklist`, with `cannot_auto_execute = True`) across three one-click operational scenarios:
+1. **Capacity Shortage / Rollover (`CNTXG → DEHAM`, 72h Pre-Cutoff):** Compares alternate contract carrier (`OCEAN-BETA`), spot (`OCEAN-GAMMA`), and deferral against V2.5 `slot_reduction` (`-50%`, lifting fulfillment `43.07% → 95.44%`, margin `-15.89% → +2.46%`) while flagging LCL customs manifest re-linking overhead.
+2. **Peak-Season Intraday Demand Surge (`1.56×–2.20×`):** Links `Online Decision Lab` intraday budget pacing (`$19,379.38` nominal / `$36,055.61` surge vs. `$39,297.94` Myopic) directly to explicit negative-margin disclosures (`-0.23%` at `ub = 24`).
+3. **Pre-Cutoff Blank Sailing & Selective Sea-to-Air Triage (48h Pre-Cutoff):** Explicitly discloses that primary standby fails structurally on cancelled vessels (`$20,901.41` vs. `$20,834.57` heuristic), enforcing mandatory manager sign-off and written shipper consent before sea-to-air conversion.
 
----
+Supporting domain modules—**Carrier Slot Radar** (read-only over synthetic `OCEAN-ALPHA`–`OCEAN-DELTA`, 30m cooldown, `22:00–08:00` quiet hours, `[3, 5, 7, 10]`m 429 backoff, `0` brand leaks) and **LCL 3D Consolidation Studio** (`72/28` desktop split, ISO `20GP`/`40GP`/`40HQ` extreme-point packing, CoG target, CTU Code Annex 7 §2.3.8 dunnage, synthetic LCL-vs.-FCL breakevens `13.85 / 24.91 / 27.12 W/M`)—translate optimization into concrete desk actions.
 
-## 10. Conclusion and Future Work
+### 10.2 Anonymous Practitioner Validation Protocol & Four Structured Simulation Tasks
 
-This paper presented **ChainCopilot**, an end-to-end predictive, prescriptive, and domain-integrated freight forwarding decision platform evaluated under strict chronological isolation and transparent negative-result reporting. Methodologically, our investigation demonstrates that rigorous self-auditing matters as much as algorithmic sophistication: detecting and fixing a 4,272-order test-set booking leak reversed an illusory positive `demand_surge` margin (`+0.25% → -0.23%`); clean single-factor ablations proved that **100.00%** of `E - D` cost savings came from paid standby capacity rather than mean forecasting; rolling causal demand forecasters revealed an asymmetric newsvendor paradox where lower point-forecast MAE worsened stress outcomes; LP/MILP shadow-price diagnostics uncovered both the corner plateau at `standby = 24` and `8/45` HiGHS default-gap suboptimalities eliminated by `mip_rel_gap = 0.0`; and intraday arrival simulation exposed a `+$2,365.73/day` unpaced budget-exhaustion failure hidden by batch evaluation. On the systems side, ChainCopilot combines sub-15 ms core CP-SAT and HiGHS kernels, a `93.0%` reduction in entry JavaScript, strict provenance governance, and de-branded read-only Slot Radar and 3D LCL Consolidation modules mapped to a 10-step export workflow.
+To empirically validate workflow realism, approval bands (`≤ $35` Auto / `$35–$150` Supervisor / `> $150` Manager), and negative-finding trustworthiness without exposing any employer, customer, or rate-card data, we finalized a bilingual 5–10 minute **Anonymous Ocean Freight Forwarding Practitioner Validation Guide** (`docs/industry/`, recording role and trade-lane category only) paired with **four structured hands-on simulation walkthrough tasks**:
+1. **Task 1 (Rollover Triage & Slot Radar):** Review a 72h pre-cutoff `SOLD_OUT` alert, evaluate alternate carrier rankings, and audit the 5-part decision card's human approval checklist.
+2. **Task 2 (Intraday Surge Pacing in Online Decision Lab):** Compare `Myopic Online` morning budget exhaustion against `Dynamic Budget Pacing` and `Receding-Horizon MPC` across nominal and surge timelines, rating whether shadow-price hurdle rates match desk escalation logic.
+3. **Task 3 (LCL 3D Consolidation & LCL-vs.-FCL Breakeven):** Inspect a 3D multi-pallet stowage plan (`72/28` blueprint + CoG + rear-door clearance + top-load constraints) and verify when consolidating into `20GP`/`40HQ` FCL beats LCL.
+4. **Task 4 (Multilingual Copilot & Red-Line Approval Gating):** Query the Copilot in English or Chinese on a `$60` carrier reroute and an unauthorized release-without-original-B/L request, confirming sticky Supervisor Approval visibility and mandatory abstention.
 
-Five concrete directions define our next research and engineering phase:
-1. **Intraday Budget Pacing and VIP Priority Protection:** Formulate online dual-price / shadow-price budget pacing and reserved VIP budget tranches (via Lagrangian relaxation or approximate dynamic programming) to close the `+$2,365.73/day` and `+244` P1 VIP unresolved gap between sequential online arrival and batch oracle execution.
-2. **Cross-Carrier Flexible Buffers and Multi-Regime Validation:** Replace single-carrier standby buffers (which fail on blank sailings) with multi-carrier transferable slot options and stress-aware validation selectors that hedge both surge and cancellation regimes without test-set leakage.
-3. **Multi-Carrier External Empirical Validation:** Partner on anonymized, timestamped real-world freight logs recording original customer deadlines, live booking-time quotes, carrier confirmations, actual arrival receipts, and cancellation events to test external generalizability beyond DataCo.
-4. **Anonymous Practitioner Field Survey Execution:** Administer the finalized 5–10 minute anonymous ocean freight practitioner validation questionnaire across diverse export lanes (`OP`, `CS`, `Pricing`, `Supervisor`, `Manager`), calibrate SOP approval bands empirically, and encode top recurring operational constraints (Letter of Credit latest shipment dates, Detention & Demurrage free-time clocks, dangerous goods segregation) directly into CP-SAT.
-5. **Remaining Production Engineering Polish (P2):** With the P0/P1 V2.8 backlog landed in V3.0.0 (`lock_policy` fingerprint cache cutting isolated simulation p50 `-90.6%` to `108.54 ms`, HTTP `503` missing-artifact guards, structured `logging` + `X-Request-ID`, `.dockerignore` / Nginx `10m` & `120s` / `uv run --no-sync`, and 26 mounted OpenAPI paths across Slot Radar and LCL Consolidation), remaining P2 items include upgrading offline RAG to multilingual embeddings for Chinese SOP retrieval (`13.33%` current Recall@3), env-scoped CORS hardening, unified experiment provenance envelopes on legacy JSONs, and optional reboot-persistent local service scripts.
+> **Honest Field-Collection Disclosure (`0` Interviews Collected).** As of this V3.7 release, the anonymous bilingual practitioner questionnaire (`docs/industry/`) and the four structured simulation walkthrough tasks are **finalized and ready for offline administration, but `0` practitioner interviews and `0` hands-on evaluation sessions have been collected to date**. No empirical practitioner scores, quotes, calibrated threshold overrides, or qualitative field findings are fabricated or implied anywhere in this report.
 
 ---
 
-## 11. References
+## 11. Limitations
 
-1. Rockafellar, R. T., & Uryasev, S. (2000). Optimization of conditional value-at-risk. *Journal of Risk*, 2(3), 21–41.
-2. Rockafellar, R. T., & Uryasev, S. (2002). Conditional value-at-risk for general loss distributions. *Journal of Banking & Finance*, 26(7), 1443–1471.
-3. Shapiro, A., Dentcheva, D., & Ruszczyński, A. (2021). *Lectures on Stochastic Programming: Modeling and Theory* (3rd ed.). Society for Industrial and Applied Mathematics (SIAM).
+1. **Retrospective Single-Dataset Scope (`historical_reanalysis`):** All predictive, forecasting, $\text{CVaR}_{0.95}$, and online allocation experiments evaluate the same public 2015–2018 DataCo panel (`147` serially correlated test days) paired with illustrative synthetic Tianjin–Europe tariffs, budgets, and disruption multipliers. Even with strict lock-before-test-read isolation and 7-day block bootstrap CIs, repeated historical evaluation cannot replace external multi-carrier prospective trials.
+2. **Predictive Identification & Clock-Rule Boundaries:** DataCo's target flag omits `1,650 / 2,855` late cancellations, exhibits `8,479` unseen-category test orders, has weak intra-tier AUC on `Standard Class` (`0.5339`), and is dominated inside `Same Day` by a noon clock rule (`AUC 0.9918 → 0.4885` at constant hour). Observational IPW/AIPW estimates cannot eliminate unmeasured urgency or decouple tier upgrades from deadline changes.
+3. **Prescriptive & Online Control Failure Modes:** Pre-booked primary standby structurally loses to the static heuristic on `sailing_cancellation` (`0/15` tail-prior configs win); rolling intraday CDF forecasting turns flat/negative under causal surges (`-$0.27/day`) and combined shocks (`-$64.93/day`); `online_dual_bid_price` degrades during unforecasted pressure spikes (`66.59%` accounting recovery on 37 pressure days, `55.32%` under V3.1 surge); pacing/EMSR-b over-throttle when budgets are abundant (`31.0%–44.6%` at `budget_2.00x`); and `offline_clairvoyant` (CP-SAT) terminates `FEASIBLE` on `12/147` nominal days.
+4. **Offline Deterministic RAG Boundaries:** Because `multilingual-e5` and `BGE-M3` weights are not installed locally, Variant D relies on deterministic CJK n-grams, a curated bilingual glossary, and lexical/structural guardrails rather than neural NLI or multilingual dense encoders. The 156-query test split is a **known-set regression benchmark** sharing 18 topics with `dev`; novel slang or unseen adversarial circumlocutions may still evade deterministic patterns, and `citation_pair_validity = 100.0%` verifies index pairing rather than human claim-level entailment.
+5. **3D Bin-Packing Planning Boundaries:** V3.5 models integer axis-aligned static geometry with straight-line $-X$ extraction and conservative contact-DAG weight propagation; it omits vehicle dynamics, cargo lashing/friction, forklift turning radii, and real load-safety certification. Under a 1-second budget, CP-SAT times out on `5/6` 25-item instances (`strict` returns `FEASIBLE` with `56.59%` bound gap) and is not run at 45/70 items.
+6. **Engineering Verification & Uncollected Field Validation Gaps:** V3.6 offline network verification intercepted Python socket calls inside `TestClient` only (not OS-level sandboxing or native library tracing); CP-SAT timeouts were mocked rather than wall-clock timed; **Colima's Docker socket was unavailable locally**, so Docker image builds, container runtime probes, and live container logs were **`not run`** (and Compose `/api/health` verifies HTTP liveness only, not model/SQLite scoring readiness); local `.joblib.sha256` sidecars require read-only distribution or independent env pins to resist joint tampering; and **`0` practitioner interviews** have been collected offline to date.
+
+---
+
+## 12. Conclusion
+
+This report assembled and fact-checked the complete **ChainCopilot V3.1–V3.6** research and engineering arc—tracing how predictive analytics, two-stage stochastic optimization, online sequential control, grounded multilingual RAG, constrained 3D bin packing, and tamper-evident systems engineering reinforce one another when subjected to adversarial self-audits and independent blind review.
+
+Across six empirical iterations, four durable lessons stand out:
+1. **Causal Rigor Reveals True Value Drivers:** Fixing a `4,272`-order legacy booking leak and an `8,307 / 9,619` surge-prefix leak, separating paid capacity (`100.00%`) from mean forecasting (`0.00%`), and strictly isolating same-objective accounting recovery (**`74.33%–77.21%`**) from cross-objective CP-SAT ratios (`92.10%–95.67%`) prevented inflated claims and pinpointed why threshold pacing (`+$2,169.91/day`) and causal LP shadow pricing (`+$338.55/day`) drive real online gains while point-forecast refinement fails under asymmetric shortage costs.
+2. **Deterministic Guardrails and Physical Witnesses Catch Silent Failures:** Removing test-set special-casing exposed honest approval performance (`F1 = 93.8%`, `FP = 5`, `FN = 0`) while lifting offline Chinese RAG Recall@3 from `13.33% → 96.9%`; independent blind review of 3D packing uncovered and closed an offset 3-layer transitive load defect (`176 → 160 mm³`) via contact-DAG deduplication (`48/48` witness-verified plans, `0` violations).
+3. **Production Trust Requires Verifiable Engineering & Transparent Boundaries:** Pairing a WCAG-verified, five-locale light-first Control Tower (`64` overflow checks `0px`, `8/8` views `9/10`) with SHA-256 artifact digests, `37/37` offline `200` API benchmarks, `31` OpenAPI schema digests, PSI drift detection, and explicit disclosure of unrun Docker builds and `0` field interviews demonstrates applied AI discipline grounded in evidence rather than hype.
+
+### Future Work
+
+1. **Adaptive Regime-Switching Online Control:** Combine sub-millisecond `priced_pacing` (`88.8%` nominal recovery) with automatic escalation to `rolling_horizon_mpc` (`$41,155.72/day` in combined shocks) when live PSI drift or intraday arrival velocity breaches historical P90 thresholds.
+2. **Transferable Multi-Carrier Buffers & Prospective External Trials:** Replace single-carrier standby (structurally vulnerable to blank sailings) with transferable multi-carrier slot options, and validate on anonymized prospective carrier logs recording original customer deadlines and booking-time quotes.
+3. **Offline Multilingual Neural Encoders & Sealed Blind Adversarial Suites:** Benchmark locally hosted `BGE-M3` / `multilingual-e5` embeddings and lightweight neural NLI safety verifiers on newly sealed, out-of-distribution paraphrase suites.
+4. **Hybrid 3D Packing & Live Container Runtime Verification:** Warm-start CP-SAT from GA/EP feasible solutions to close 25-item bound gaps, incorporate dynamic axle-load limits, and execute full Docker image build and container readiness probes in an active container-runtime CI runner.
+5. **Offline Practitioner Field Study Execution:** Administer the finalized anonymous questionnaire (`docs/industry/`) and four simulation walkthrough tasks across export OP/CS/Supervisor/Manager roles to empirically calibrate approval tiers and operational CP-SAT constraints.
+
+### References
+
+1. Agrawal, S., Wang, Z., & Ye, Y. (2014). A dynamic near-optimal algorithm for online linear programming. *Operations Research*, 62(4), 876–890.
+2. Balseiro, S. R., Lu, H., & Mirrokni, V. (2023). The best of many worlds: Dual mirror descent for online allocation problems. *Operations Research*, 71(1), 101–119.
+3. Belobaba, P. P. (1989). Application of a probabilistic decision model to airline seat inventory control. *Operations Research*, 37(2), 183–197.
 4. Birge, J. R., & Louveaux, F. (2011). *Introduction to Stochastic Programming* (2nd ed.). Springer.
-5. Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining* (pp. 785–794).
-6. Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In *Advances in Neural Information Processing Systems (NeurIPS)*, 30, 4765–4774.
-7. Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B., Katz, R., Himmelfarb, J., Bansal, N., & Lee, S.-I. (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence*, 2(1), 56–67.
-8. Zadrozny, B., & Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. In *Proceedings of the 8th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining* (pp. 694–699).
-9. Huangfu, Q., & Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142. (HiGHS linear and mixed-integer optimization engine).
-10. Perron, L., & Didier, F. (2024). CP-SAT Solver. *Google OR-Tools*. https://developers.google.com/optimization/cp/cp_solver
-11. Crainic, T. G., Perboli, G., & Tadei, R. (2008). Extreme point-based heuristics for three-dimensional bin packing. *INFORMS Journal on Computing*, 20(3), 368–384.
-12. International Maritime Organization (IMO), International Labour Organization (ILO), & United Nations Economic Commission for Europe (UNECE). (2014). *Code of Practice for Packing of Cargo Transport Units (CTU Code)*, Annex 7.
-13. Constante, F., Silva, F., & Pereira, A. (2019). *DataCo Smart Supply Chain for Big Data Analysis* [Dataset]. Mendeley Data, Version 5. https://doi.org/10.17632/8gx2fvg2k6.5
-14. Robins, J. M., Rotnitzky, A., & Zhao, L. P. (1994). Estimation of regression coefficients when some regressors are not always observed. *Journal of the American Statistical Association*, 89(427), 846–866.
-15. Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
-16. Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. In *Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval* (pp. 758–759).
+5. Bischoff, E. E., & Ratcliff, M. S. W. (1995). Issues in the development of approaches to container loading. *Omega*, 23(4), 377–390.
+6. Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In *Proceedings of the 22nd ACM SIGKDD* (pp. 785–794).
+7. Constante, F., Silva, F., & Pereira, A. (2019). *DataCo Smart Supply Chain for Big Data Analysis* [Dataset]. Mendeley Data, Version 5. https://doi.org/10.17632/8gx2fvg2k6.5
+8. Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. In *Proceedings of the 32nd ACM SIGIR* (pp. 758–759).
+9. Crainic, T. G., Perboli, G., & Tadei, R. (2008). Extreme point-based heuristics for three-dimensional bin packing. *INFORMS Journal on Computing*, 20(3), 368–384.
+10. Huangfu, Q., & Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142. (HiGHS).
+11. IMO, ILO, & UNECE. (2014). *Code of Practice for Packing of Cargo Transport Units (CTU Code)*, Annex 7.
+12. Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In *Advances in Neural Information Processing Systems (NeurIPS)*, 30, 4765–4774.
+13. Lundberg, S. M., Erion, G., Chen, H., et al. (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence*, 2(1), 56–67.
+14. Martello, S., Pisinger, D., & Vigo, D. (2000). The three-dimensional bin packing problem. *Operations Research*, 48(2), 256–267.
+15. Perron, L., & Didier, F. (2024). CP-SAT Solver. *Google OR-Tools*. https://developers.google.com/optimization/cp/cp_solver
+16. Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
+17. Robins, J. M., Rotnitzky, A., & Zhao, L. P. (1994). Estimation of regression coefficients when some regressors are not always observed. *Journal of the American Statistical Association*, 89(427), 846–866.
+18. Rockafellar, R. T., & Uryasev, S. (2000). Optimization of conditional value-at-risk. *Journal of Risk*, 2(3), 21–41.
+19. Rockafellar, R. T., & Uryasev, S. (2002). Conditional value-at-risk for general loss distributions. *Journal of Banking & Finance*, 26(7), 1443–1471.
+20. Shapiro, A., Dentcheva, D., & Ruszczyński, A. (2021). *Lectures on Stochastic Programming: Modeling and Theory* (3rd ed.). SIAM.
+21. Talluri, K. T., & van Ryzin, G. J. (2004). *The Theory and Practice of Revenue Management*. Springer.
+22. Zadrozny, B., & Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. In *Proceedings of the 8th ACM SIGKDD* (pp. 694–699).
