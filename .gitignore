@@ -21,3 +21,5 @@ frontend/dist/
 frontend/tsconfig.tsbuildinfo
 .DS_Store
 .audit/
+
+artifacts/*.joblib.sha256

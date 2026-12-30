@@ -15,6 +15,7 @@ Modes supported:
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import re
@@ -29,6 +30,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.config import settings
+from src.ops.model_registry import verified_bytes
 from src.rag.glossary import expand_bilingual_terms, extract_domain_concepts
 from src.rag.index import LOCAL_COLLECTION, OPENAI_COLLECTION, build_index, has_valid_openai_key
 from src.rag.multilingual import (
@@ -148,7 +150,10 @@ class HybridSOPRetriever:
         self.tfidf_bundle: dict[str, Any] | None = None
         tfidf_path = settings.artifacts_path / "local_tfidf.joblib"
         if tfidf_path.exists():
-            self.tfidf_bundle = joblib.load(tfidf_path)
+            try:
+                self.tfidf_bundle = joblib.load(io.BytesIO(verified_bytes(tfidf_path)))
+            except Exception:  # noqa: BLE001 - optional serialized backend
+                logger.warning("TF-IDF unavailable, continuing with remaining channels.")
 
         meta_path = settings.artifacts_path / "rag_index_meta.json"
         self.meta: dict[str, Any] = (
@@ -184,8 +189,8 @@ class HybridSOPRetriever:
                     )
                     self.embedding_backend = "chromadb:all-MiniLM-L6-v2"
                 self.vector_available = True
-            except Exception as exc:  # noqa: BLE001
-                logger.warning("Vector store unavailable (%s); degrading to BM25/TF-IDF.", exc)
+            except Exception:  # noqa: BLE001
+                logger.warning("Vector store unavailable; degrading to BM25/TF-IDF.")
                 self.collection = None
                 self.vector_available = False
 
@@ -222,11 +227,9 @@ class HybridSOPRetriever:
                     ]
                     pairs.sort(key=lambda x: (-x[1], x[0]))
                     return pairs, True, None
-            except Exception as exc:  # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 logger.warning(
-                    "Dense vector query failed (%s: %s); falling back to BM25/TF-IDF.",
-                    type(exc).__name__,
-                    exc,
+                    "Dense vector query failed; falling back to BM25/TF-IDF.",
                 )
                 emb_error = PUBLIC_EMBEDDING_ERROR_MSG
 
@@ -241,9 +244,9 @@ class HybridSOPRetriever:
                 ]
                 pairs.sort(key=lambda x: (-x[1], x[0]))
                 return pairs[:n], False, emb_error
-            except Exception as exc:  # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 logger.warning(
-                    "TF-IDF fallback query failed (%s: %s).", type(exc).__name__, exc
+                    "TF-IDF fallback query failed."
                 )
                 return [], False, emb_error or PUBLIC_EMBEDDING_ERROR_MSG
 

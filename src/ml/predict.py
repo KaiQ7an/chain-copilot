@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import sqlite3
-from functools import lru_cache
+from threading import Lock
 from typing import Any
 
 import joblib
@@ -22,6 +24,7 @@ from src.data.leakage_audit import (
     is_valid_upgrade,
     load_scheduled_days_map,
 )
+from src.ops.model_registry import RISK_MODEL, verified_bytes
 
 ASSOCIATIONAL_CAVEAT = (
     "Associational counterfactual estimate: reflects historical late-delivery correlation "
@@ -56,12 +59,9 @@ class CalibratedRiskPredictor:
     and upgrade-only associational counterfactual rescoring."""
 
     def __init__(self) -> None:
-        bundle_path = settings.artifacts_path / "xgb_calibrated_bundle.joblib"
-        if not bundle_path.exists():
-            raise FileNotFoundError(
-                f"Calibrated model bundle not found at {bundle_path}. Run `python -m src.ml.train` first."
-            )
-        bundle = joblib.load(bundle_path)
+        snapshot = verified_bytes(settings.artifacts_path / RISK_MODEL)
+        self.digest = hashlib.sha256(snapshot).hexdigest()
+        bundle = joblib.load(io.BytesIO(snapshot))
         self.raw_pipeline = bundle["raw_pipeline"]
         self.calibrated_model = bundle["calibrated_model"]
         self.preprocessor = self.raw_pipeline.named_steps["preprocessor"]
@@ -219,6 +219,50 @@ class CalibratedRiskPredictor:
         }
 
 
-@lru_cache(maxsize=1)
+_lock = Lock()
+_active: CalibratedRiskPredictor | None = None
+_active_directory = None
+_failed_digest: str | None = None
+
+
+def model_state(digest: str | None) -> str:
+    """Read-only probe. No deserialization on health or registry requests."""
+    with _lock:
+        if not digest or _failed_digest == digest:
+            return "unavailable"
+        if _active and _active.digest == digest and _active_directory == settings.artifacts_path:
+            return "loaded"
+        return "verified"
+
+
+def model_ready() -> bool:
+    try:
+        snapshot = verified_bytes(settings.artifacts_path/RISK_MODEL)
+        return model_state(hashlib.sha256(snapshot).hexdigest()) != "unavailable"
+    except FileNotFoundError:
+        return False
+
+
 def get_predictor() -> CalibratedRiskPredictor:
-    return CalibratedRiskPredictor()
+    global _active, _active_directory, _failed_digest
+    directory = settings.artifacts_path
+    digest = hashlib.sha256(verified_bytes(directory / RISK_MODEL)).hexdigest()
+    with _lock:
+        if _active and _active.digest == digest and _active_directory == directory:
+            return _active
+        try:
+            predictor = CalibratedRiskPredictor()
+        except Exception as exc:
+            _failed_digest = digest
+            raise FileNotFoundError("Invalid model bundle") from exc
+        _active, _active_directory, _failed_digest = predictor, directory, None
+        return predictor
+
+
+def _clear_predictor():
+    global _active, _active_directory, _failed_digest
+    with _lock:
+        _active, _active_directory, _failed_digest = None, None, None
+
+
+get_predictor.cache_clear = _clear_predictor

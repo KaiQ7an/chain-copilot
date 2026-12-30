@@ -27,6 +27,7 @@ from chromadb.utils.embedding_functions import DefaultEmbeddingFunction, OpenAIE
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src.config import settings
+from src.ops.model_registry import record_digest
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +150,7 @@ def _build_tfidf_fallback(chunks: list[dict[str, Any]]) -> None:
         },
         settings.artifacts_path / "local_tfidf.joblib",
     )
+    record_digest(settings.artifacts_path / "local_tfidf.joblib")
 
 
 def build_index(force_local: bool = False) -> dict[str, Any]:
@@ -210,8 +212,8 @@ def build_index(force_local: bool = False) -> dict[str, Any]:
                 for c in chunks
             ],
         )
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Chroma vector indexing failed (%s); using TF-IDF vector fallback.", exc)
+    except Exception:  # noqa: BLE001
+        logger.warning("Chroma vector indexing failed; using TF-IDF vector fallback.")
         backend = "sklearn:tfidf-cosine-fallback"
         embedding_mode = "offline_tfidf_fallback"
         collection_name = "local_tfidf"

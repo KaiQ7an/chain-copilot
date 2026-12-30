@@ -53,6 +53,7 @@ from src.data.leakage_audit import (
     assert_no_leakage,
 )
 from src.data.prepare_dataco import PROCESSED_DIR
+from src.ops.model_registry import record_digest
 
 try:
     from sklearn.frozen import FrozenEstimator
@@ -293,6 +294,7 @@ def train_and_evaluate() -> dict[str, Any]:
         bundle_path,
     )
 
+    record_digest(bundle_path)
     sample_X = X_test.sample(n=min(400, len(X_test)), random_state=42)
     global_shap = _compute_global_shap(xgb_raw_pipe, sample_X)
 
