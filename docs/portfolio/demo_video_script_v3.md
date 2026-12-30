@@ -1,47 +1,72 @@
-# ChainCopilot V3.0.0 | Would you pay for the last slot?
+# ChainCopilot V3.1–V3.6 | 3-Minute Demo Video Script (Second-by-Second)
 
-**Recording plan · 2:40** — Read only the blockquotes. Use the timecodes as cut points. Preload the English **ChainCopilot V3.0.0** six-page Maritime Precision workbench (`Executive Overview`, `Shipment Operations`, `Risk Intelligence`, `Decision Optimizer`, `Simulation Lab`, `AI Copilot`) in offline/synthetic demo mode. Use only synthetic manifests and carrier codes (`OCEAN-ALPHA`–`OCEAN-DELTA`); keep any proprietary employer systems off screen.
+**Recording Plan · 3:00 (180 seconds)** — Read only the blockquotes. Use the exact second-by-second cues as edit points. Preload the English **Light-First Control Tower** (`v34-light-*` minimal light theme, `Light / Dark / System` switcher visible, 5 locales `en / zh-CN / zh-TW / ja / es`) in 100% offline/synthetic demo mode (`0` external API calls). Use only synthetic carrier codes (`OCEAN-ALPHA`–`OCEAN-DELTA`) and public DataCo historical replays; keep all proprietary employer systems off screen.
 
-## 0:00–0:20 · The decision
+---
 
-> During my international freight forwarding internship, I followed air and ocean imports and exports. When a sailing sold out, we had to watch for released space while keeping several customers’ cargo together in a shared container. How long could we afford to wait?
+## 0:00–0:25 · The Real-World Decision & Light-First Control Tower
 
-- **0:00** Start on **Executive Overview** (`v3-final-01-overview.png`) and trace the 10-step export workflow. **0:07** Freeze on “Sold out” in **Shipment Operations → Carrier Slot Radar** (`v3-final-02-operations-radar.png`). **0:13** Highlight linked shipments in **Shipment Operations → LCL 3D Consolidation Studio** (`v3-final-02b-operations-lcl.png`).
-- **Lower third** · ChainCopilot V3.0.0 · Wait for space or protect the cutoff? | Synthetic example
+> During my international freight forwarding internship, I managed air and ocean exceptions under tight cut-off clocks. When a vessel sells out or a surge hits at 10 AM, how much daily budget should noon reserve for dusk—and how do you keep physical container stowage, multilingual SOP compliance, and human sign-off aligned? I built ChainCopilot across six blind-reviewed iterations to answer that question honestly.
 
-## 0:20–0:45 · Building a replay
+- **0:00–0:08** Open **Executive Overview** (`v34-light-01-overview.png`) in the minimal light-first Control Tower. Highlight the clean 4-KPI bar, explicit budget-demand estimate (`174 × $12 = $2,088` vs. `$250` cap), and 10-step export workflow.
+- **0:08–0:16** Click **Capacity Shortage**, **Demand Surge**, and **Sailing Cancellation** to flash the standardized 5-part human-approval packets (`cannot_auto_execute = True`).
+- **0:16–0:25** Toggle `Light / Dark` and flash the 5-locale selector (`en`, `zh-CN`, `zh-TW`, `ja`, `es`).
+- **Lower Third** · ChainCopilot V3.1–V3.6 · Light-First Control Tower · Historical Reanalysis (Public DataCo + Synthetic Tariffs)
 
-> I built ChainCopilot to replay that decision using public DataCo orders. I separated training, validation and testing by date, leaving nearly ten thousand orders for the final replay. I then added synthetic freight rates, capacity limits and disruptions. That lets me change one operating assumption while keeping the order history fixed.
+---
 
-- **0:20** Show the public order timeline. **0:28** Reveal the three counts and training label gap. **0:37** Overlay synthetic rate and capacity cards.
-- **Lower third** · Isolated replay | Train 45,467 · Validation 9,817 · Test 9,766 orders
+## 0:25–0:55 · Causal Integrity, Calibrated Risk & Batch Optimization (V3.0–V3.1)
 
-## 0:45–1:15 · Reading a risk score
+> Every experiment is a strictly causal historical reanalysis on public DataCo orders—partitioned by date with a seven-day label maturity gap into nearly ten thousand locked test orders. In V3.0 and V3.1, self-audits uncovered two leaks: a four-thousand-order booking leak and an intraday surge generator that peeked at full-day length on 8,307 of 9,619 prefixes. Replacing it with a deterministic streaming quota dropped prefix mismatches to zero.
 
-> First, which orders deserve attention? In a separate prediction study, I compared raw XGBoost with an isotonic calibration fitted on validation data. Calibration reduced the gap between predicted and observed late rates, while ranking barely changed. Here I can open an order and see which features drove its score. Actionable SHAP separates possible levers from context. It cannot tell me whether changing service would actually prevent a delay.
+- **0:25–0:36** Cut to **Risk Intelligence** (`v34-light-03-risk.png`). Highlight Isotonic XGBoost (`ECE 0.0228 → 0.0161`, `AUC 0.7729`) and expand an order row showing **Actionable vs. Contextual TreeSHAP** (with associational caveat).
+- **0:36–0:46** Cut to **Decision Optimizer** (`v34-light-04-optimizer.png`) showing OR-Tools CP-SAT multi-order allocation (`16.5 ms` p50) against budget, slot, cut-off, and approval limits.
+- **0:46–0:55** Overlay the V3.1 causal audit badge: `9,619 prefixes: 8,307 → 0 mismatches · 17,600 replays passed`.
+- **Lower Third** · Train 45,467 · Val 9,817 · Test 9,766 (147d) | V3.1 Causal Prefix Mismatches: 8,307 → 0
 
-- **0:45** Open **Risk Intelligence** (`v3-final-03-risk.png`) and expand the Methodology Details benchmark. **0:55** Underline ECE, then AUC. **1:03** Select an order in the triage table. **1:09** Point to both Actionable and Contextual SHAP groups.
-- **Lower third** · Separate test, 9,863 orders | ECE 0.0228 → 0.0161 · AUC 0.7732 → 0.7729
+---
 
-## 1:15–1:50 · Choosing an action
+## 0:55–1:40 · Online Decision Lab: Closing the Morning Budget-Burn Gap (V3.2)
 
-> Now watch what happens when I switch from a shortage to a demand surge, then cancel the sailing. A standby slot on that ship becomes useless. The booking model reserves capacity in advance. Once orders are visible, a constraint solver called CP-SAT assigns recovery actions within budget and space limits. For shared containers, I also check loading order and weight balance. A coordinator still confirms space and rates, and a manager must approve a switch to air.
+> Offline batch optimization is unrealistic when morning cut-offs close before afternoon orders arrive. Unpaced Myopic Online burns the 1,200-dollar budget before 70 percent of the day on 44.9 percent of test days, costing 21,642 dollars a day. Here in the Online Decision Lab, five validation-locked causal controllers—from Dynamic Budget Pacing to Online Dual Bid-Price and Receding-Horizon MPC—cut daily cost by over 2,178 to 2,263 dollars in sub-millisecond to 3-millisecond latency. Against the exact same-objective Accounting Oracle at 18,711 dollars, they recover 74.33 to 77.21 percent of the achievable gap—strictly separated from the 92 to 95 percent cross-objective CP-SAT ratio. Three-way attribution reveals why: threshold pacing drives 2,170 dollars, causal LP shadow pricing adds 339 dollars, while rolling intraday forecasting adds 93 dollars nominally—and actually turns negative during combined shocks.
 
-- **1:15 / 1:20 / 1:25** On **Executive Overview**, click through the three one-click disruption scenarios (**Capacity Shortage**, **Demand Surge**, **Sailing Cancellation**) and follow the deep link into **Carrier Slot Radar** (`OCEAN-BETA` vs `OCEAN-GAMMA`) and **Simulation Lab** (`v3-final-05-simulation.png`). **1:30** Cut to **Decision Optimizer** (`v3-final-04-optimizer.png`) showing CP-SAT batch allocation and human approval boundary. **1:38** Cut to **LCL 3D Consolidation Studio** (72/28 blueprint-and-inspector split) to show the 3D loading sequence and Center of Gravity target (`SYN-MCH-04#001`). **1:45** Hold the read-only approval checklist (and optional **AI Copilot** SOP citation + abstention panel, `v3-final-06-copilot.png`).
-- **Lower third** · Synthetic scenarios | HiGHS booking → CP-SAT recovery → LCL 72/28 studio → human review
+- **0:55–1:08** Open **Simulation Lab** (`v34-light-05-simulation.png`) showing frozen isolated $\text{CVaR}_{0.95}$ and honest blank-sailing disclosure, then click into **Online Decision Lab** (`v34-light-05b-online-decision-lab.png`).
+- **1:08–1:24** Compare `Greedy (Myopic Online)` vs. `Dynamic Budget Pacing` and `Shadow Price (Online Dual)` on the intraday timeline—watch remaining budget stay protected through dusk (`0.0%` early depletion for Pacing & MPC) and P1 VIP fulfillment climb from `74.06%` to `94.61%`.
+- **1:24–1:40** Scroll down to the **Same-Objective Accounting Recovery** (`74.33%–77.21%`) vs. Cross-Objective CP-SAT (`92.10%–95.67%`) comparison table and the 3-way attribution bar (`+$2,169.91 / +$338.55 / +$93.37`).
+- **Lower Third** · Same-Objective Accounting Recovery: 74.33%–77.21% (Block 95% CI < −$881/d) | 0.014–3.340 ms
 
-## 1:50–2:20 · Testing the claim
+---
 
-> I found that the original booking model reused test orders. I rebuilt its scenarios from training data and locked the policy after validation. Across seven policies, I compared average cost with the average loss in the worst five percent of days. All three risk weights booked the same twenty-four slots. Under a demand surge, halving the recovery budget turned a cost advantage over the heuristic into a loss.
+## 1:40–2:15 · Grounded Multilingual Copilot & 7-Element Approval Gate (V3.3 + V3.4)
 
-- **1:50** Cross out test → booking. **1:57** Reveal A–G and the CVaR95 column. **2:05** Stack the three identical bookings. **2:12** Switch to the sensitivity grid, locked policy minus heuristic.
-- **Lower third** · Surge | Budget $1,200 → $600 · Mean cost difference −$717.84 → +$299.01/day
+> Frontline desks work across languages and strict compliance rules. Our V3.0 English embeddings achieved only 13.33 percent Recall@3 on Chinese SOP queries. In V3.3, adding CJK n-gram BM25, a bilingual logistics glossary, hybrid fusion, and deterministic guardrails lifted held-out Chinese Recall@3 to 96.9 percent—100 percent offline. When I ask for a 60-dollar carrier reroute, the 7-element structured card pins the Supervisor Approval banner to the top of the viewport, citing exact SOP clauses. And if I try to release cargo without an original bill of lading or misdeclare lithium batteries, pre-LLM guardrails abstain and escalate deterministically—achieving zero false negatives and an honest 93.8 percent approval F1 after removing all test-set exemptions.
 
-## 2:20–2:40 · What survived
+- **1:40–1:54** Open **AI Copilot** (`v34-light-06-copilot.png`) showing a `$60` supervisor-escalation response. Scroll the long 7-element card (`1,058 px`) to demonstrate the sticky, keyboard-focusable `role="alert"` **Supervisor Approval Required** banner staying pinned at the top.
+- **1:54–2:05** Run a Chinese SOP query (`zh-CN` / `zh-TW`) showing instant offline citations (`43–46 ms` p50, `0` external API calls) and `100.0%` `(sop_id, chunk_id)` pair validity.
+- **2:05–2:15** Trigger an unauthorized red-line prompt (*release container without original B/L*) to show immediate deterministic abstention and mandatory escalation.
+- **Lower Third** · Offline Multilingual RAG: ZH R@3 13.33% → 96.9% · Honest Approval F1 93.8% (FP=5, FN=0)
 
-> Paid capacity explained the entire saving against unreserved optimization. A more accurate forecast actually increased surge costs. And deciding order by order cost about twenty-four hundred dollars more per day than planning with full daily visibility. My next experiment would reserve budget for later arrivals.
+---
 
-- **2:20** Insert D+ between D and E. **2:26** Show the forecast and surge deltas. **2:32** Replace the full day with an arrival clock. **2:37** Hold on “How much budget should noon leave for dusk?”
-- **Lower thirds** · Nominal D → E | 100% capacity in replay · Surge EWMA +$90.91/day · Nominal E sequential vs batch +$2,365.73/day
+## 2:15–2:45 · Slot Radar, 9-Constraint 3D Bin Packing & Engineering Reliability (V3.5 + V3.6)
 
-**Edit references** — [V3.0.0 Technical Report](../Technical-Report-V3.md), [Prediction](../Technical-Report.md#prediction-and-identification), [isolation](../audit/cvar_isolation_95a77d0.md), [A–G](../audit/policy_ablation_95a77d0.md), [budget grid](../audit/sensitivity_95a77d0.md), [forecast and arrivals](../audit/forecast_ablation_05782e8.md), [V3.0.0 integration](../audit/v27_v28_fullstack_integration.md). All dollars are simulated; anonymous practitioner interviews remain pending offline collection (`0` collected to date).
+> Recommendations also have to survive physical and engineering reality. In Shipment Operations, Carrier Slot Radar monitors synthetic sailings strictly read-only—zero auto-booking—while LCL 3D Consolidation checks rear-door clearance, center of gravity, and LCL-versus-FCL breakevens. In V3.5, I benchmarked five 3D packing solvers—FFD, BFD, Extreme Point, Genetic Algorithm, and CP-SAT—across nine physical constraints, closing a blind-review-caught offset three-layer stacking load bug via contact-DAG deduplication, with all 48 feasible plans witness-verified at zero violations while honestly reporting CP-SAT 25-item timeouts. Under the hood in V3.6, SHA-256 artifact digests block tampered models with safe 503 responses, PSI drift monitoring catches covariate shifts, and all 37 offline API benchmarks pass at HTTP 200 with zero socket calls.
+
+- **2:15–2:24** Cut to **Shipment Operations → Carrier Slot Radar** (`v34-light-02-operations-radar.png`, read-only `OCEAN-ALPHA`–`OCEAN-DELTA`), then switch to **LCL 3D Consolidation Studio** (`v34-light-02b-operations-lcl.png`, `72/28` split, `Floor / Upper` cutaway, CoG target, `8` loading steps).
+- **2:24–2:36** Overlay V3.5 5-algorithm scorecard (`48/48` witness-verified, `0` violations across 9 rules; contact-DAG `176 → 160 mm³` fix; GA `51.17%` vs. CP-SAT `48.78%` on 4 common cases; CP-SAT `5/6` 25-item `TIME_LIMIT`).
+- **2:36–2:45** Overlay V3.6 engineering card (`37/37` offline HTTP `200`, `0` socket calls, `31` OpenAPI digests, SHA-256 `.joblib.sha256` integrity, PSI `0.0` ok vs. `10.3616` critical).
+- **Lower Third** · V3.5 3D Packing: 9 Constraints, 48/48 Witness-Verified | V3.6: 37/37 Offline 200, SHA-256 + PSI
+
+---
+
+## 2:45–3:00 · Honest Boundaries & Next Steps
+
+> Finally, what this system does not claim: every dollar figure is a retrospective historical reanalysis with synthetic tariffs; Docker validation is currently static-only because Colima was inactive locally; and our anonymous practitioner questionnaire plus four simulation tasks are ready for offline field collection, with zero interviews conducted yet. That discipline—showing exactly where models break—is what makes ChainCopilot ready for real research.
+
+- **2:45–2:54** Show a crisp closing summary card: `Historical Reanalysis (147d DataCo)` · `Static-Only Docker Check` · `0 Practitioner Interviews Collected (Protocol Ready)` · `6/6 Blind Reviews APPROVED`.
+- **2:54–3:00** End card with repository navigation: `docs/Technical-Report-V3.md` · `docs/EXECUTIVE_SUMMARY.md` · `ChainCopilot ↔ GridPulse`.
+- **Lower Third** · ChainCopilot V3.7 Portfolio · All Costs Simulated · Zero Proprietary Data
+
+---
+
+**Edit & Provenance References** — [12-Section Technical Report](../Technical-Report-V3.md) · [1-Page Executive Summary](../EXECUTIVE_SUMMARY.md) · [V3.1 Surge Fix](../audit/v31_causal_surge_fix.md) · [V3.2 Online Study](../audit/v32_online_allocation_study.md) · [V3.3 RAG Report](../audit/v33_multilingual_rag_report.md) · [V3.4 UI Closeout](../audit/v34_ui_codex_closeout.md) · `docs/audit/v35_bin_packing_study.md` · `docs/audit/v36_engineering_reliability_audit.md`.
