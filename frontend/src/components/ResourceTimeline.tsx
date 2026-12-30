@@ -46,7 +46,7 @@ export function ResourceTimeline({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="online-resource-timeline">
       {/* Chart 1: Actual vs Historical Causal Forecast Demand */}
-      <figure className="min-w-0 rounded-xl border border-divider bg-plot p-4">
+      <figure className="cc-card min-w-0 p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-ink">{copy.demandChartTitle}</h3>
           <span className="cc-num rounded border border-divider bg-field px-2 py-0.5 text-xs text-secondary">
@@ -99,10 +99,10 @@ export function ResourceTimeline({
       </figure>
 
       {/* Chart 2: Remaining Budget & Capacity Trajectory with Exhaustion Markers */}
-      <figure className="min-w-0 rounded-xl border border-divider bg-plot p-4">
+      <figure className="cc-card min-w-0 p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-ink">{copy.resourceChartTitle}</h3>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {policyExLabel && (
               <span className="cc-num rounded border border-danger bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger">
                 {copy.exhaustionMarkerLabel}: {policyExLabel}

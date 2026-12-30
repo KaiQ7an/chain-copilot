@@ -267,10 +267,12 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
       )}
       subtitle={tx(
         `Audits demand shift (${data.scope.test_interior_days} test days; previously inspected, not an untouched holdout), 7 causal walk-forward forecasters, ${eq?.total_instances_tested ?? 1084}-instance Exact-PMF vs SAA equivalence, and calendar-preserving block bootstrap CIs.`,
-        `针对测试期（${data.scope.test_interior_days} 天，曾用于前轮分析，非未接触终测集）开展需求漂移监控、7 种因果预测器对比、${eq?.total_instances_tested ?? 1084} 组 Exact-PMF 等价性验证及自然日历 Block Bootstrap 审计。`
+        `针对测试期（${data.scope.test_interior_days} 天，曾用于前轮分析，非未接触终测集）开展需求漂移监控、7 种因果预测器对比、${eq?.total_instances_tested ?? 1084} 组 Exact-PMF 等价性验证及自然日历 Block Bootstrap 审计。`, undefined,
+        `既に調査した評価 ${data.scope.test_interior_days} 日間の需要変動、逐次予測 7 種、${eq?.total_instances_tested ?? 1084} 件の厳密 PMF と SAA の同等性、暦を保つブロック再標本化を検証。`,
+        `Analiza deriva en ${data.scope.test_interior_days} días ya revisados, 7 pronósticos secuenciales, equivalencia PMF y SAA en ${eq?.total_instances_tested ?? 1084} casos e intervalos por bloques de calendario.`
       )}
       right={
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-4">
           <div className="flex gap-1 rounded-lg border border-divider bg-field p-0.5">
             {(["7", "15"] as const).map((w) => (
               <button
@@ -292,7 +294,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
           <FieldControl id={sourceId} label={tx("Artifact Source", "审计来源")}>
             <select
               id={sourceId}
-              aria-label="Artifact source"
+              aria-label={tx("Artifact Source", "资料来源", "資料來源")}
               value={source}
               onChange={(e) => setSource(e.target.value as "auto" | "frozen" | "rebuilt")}
               className="cc-control font-mono"
@@ -305,7 +307,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
         </div>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
         {/* Provenance Bar */}
         <div
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-divider bg-field px-3.5 py-2 font-mono text-xs"
@@ -327,7 +329,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
         </div>
 
         {/* Validation-Selected vs Exploratory Split Disclosure */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs">
           <div className="rounded-lg border border-warning bg-warning-bg p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-warning">
@@ -378,12 +380,12 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
 
         {/* Drift & Exact-PMF KPI Strip */}
         {drift && (
-          <div className="cc-num grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 text-xs">
+          <div className="cc-num grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 text-xs">
             <div className="rounded-lg border border-divider bg-field p-3">
               <div className="text-muted">
                 {tx("Train → Test Mean Drift", "训练 → 测试需求均值漂移")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-warning">
+              <div className="mt-1 font-mono text-xl font-semibold text-warning">
                 {drift.split_stats.train.mean.toFixed(2)} → {drift.split_stats.test.mean.toFixed(2)}{" "}
                 (+{drift.split_stats.train_to_test_mean_change_pct}%)
               </div>
@@ -398,7 +400,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
               <div className="text-muted">
                 {tx("Exact-PMF Equivalence Audit", "Exact-PMF 等价性审计")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-success">
+              <div className="mt-1 font-mono text-xl font-semibold text-success">
                 {eq ? `${eq.total_instances_tested.toLocaleString()} cases · OK` : "—"}
               </div>
               <div className="mt-1 font-mono text-xs text-muted">
@@ -412,7 +414,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
               <div className="text-muted">
                 {tx("P90 Interval Alert Windows (<80%)", "P90 区间失效告警窗口 (<80%)")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-danger">
+              <div className="mt-1 font-mono text-xl font-semibold text-danger">
                 {drift.static_p90_alert_windows} / {drift.total_rolling_windows}
               </div>
               <div className="mt-1 font-mono text-xs text-muted">
@@ -425,7 +427,7 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
               <div className="text-muted">
                 {tx("Common Sample & Calendar Bootstrap", "共同样本与日历 Block Bootstrap")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-ink">
+              <div className="mt-1 font-mono text-xl font-semibold text-ink">
                 {data.scope.common_paired_test_days}/{data.scope.test_interior_days}d · 0 skipped
               </div>
               <div className="mt-1 font-mono text-xs text-muted">
@@ -493,7 +495,9 @@ export function ValidationPanel({ zh: _zh }: { zh: boolean }) {
             <h3 className="mb-2 text-xs font-semibold text-ink">
               {tx(
                 `Walk-Forward 7 Causal Forecasters (Test, Wave ${waveTab === "7" ? "07:59" : "15:59"})`,
-                `Walk-Forward 7 种因果需求预测对比（Test, Wave ${waveTab === "7" ? "07:59" : "15:59"}）`
+                `Walk-Forward 7 种因果需求预测对比（Test, Wave ${waveTab === "7" ? "07:59" : "15:59"}）`, undefined,
+                `逐次予測 7 種（テスト ${waveTab === "7" ? "07:59" : "15:59"}）`,
+                `7 pronósticos secuenciales (prueba ${waveTab === "7" ? "07:59" : "15:59"})`
               )}
             </h3>
             <div className="table-wrapper max-h-56">

@@ -39,11 +39,8 @@ export function SimulationLabPage({
   matrixScenario,
   onMatrixScenarioChange,
 }: Props) {
-  const { lang } = useI18n();
-  const isZhCN = lang === "zh-CN";
-  const isZhTW = lang === "zh-TW";
+  const { lang, tx } = useI18n();
   const zh = lang.startsWith("zh");
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
   const [tab, setTab] = useState<SimulationSubTab>(activeSubTab ?? "cvar");
 
   useEffect(() => {

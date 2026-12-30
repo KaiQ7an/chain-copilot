@@ -124,8 +124,7 @@ function formatPolicyName(
   return key;
 }
 
-function readableSourceLabel(src: string | undefined, isZhCN: boolean, isZhTW: boolean): string {
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+function readableSourceLabel(src: string | undefined, tx: ReturnType<typeof useI18n>["tx"]): string {
   if (!src) return tx("Audit Source", "审计来源", "審計來源");
   if (src === "frozen_docs_audit" || src === "frozen") {
     return tx("Frozen Audit", "已冻结审计", "已凍結審計");
@@ -137,8 +136,7 @@ function readableSourceLabel(src: string | undefined, isZhCN: boolean, isZhTW: b
   return tx("Audit Snapshot", "审计快照", "審計快照");
 }
 
-function readableParamSource(src: string | undefined, isZhCN: boolean, isZhTW: boolean): string {
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+function readableParamSource(src: string | undefined, tx: ReturnType<typeof useI18n>["tx"]): string {
   if (!src) return tx("Sample Parameters", "示例参数", "示例參數");
   if (src === "illustrative_tianjin_europe_sample") {
     return tx("Sample Tianjin–Europe Rates", "天津–欧洲示例费率", "天津–歐洲示例費率");
@@ -156,8 +154,6 @@ export function RemediationStressPanel({
   onScenarioChange?: (scenario: string) => void;
 }) {
   const { lang, tx } = useI18n();
-  const isZhCN = lang === "zh-CN";
-  const isZhTW = lang === "zh-TW";
 
   const modeId = useId();
   const sourceId = useId();
@@ -289,13 +285,15 @@ export function RemediationStressPanel({
   const cleanResolvedPath = sanitizeAuditPath(cvar?.resolved_path);
 
   return (
-    <div className="space-y-5" data-testid="remediation-cvar">
+    <div className="space-y-6" data-testid="remediation-cvar">
       {/* 1. Header + Styled Audit Mode & Source Controls + Always-Visible Findings + P2 Matrix FIRST */}
       <Panel
         title={tx(
           `CVaR95 Extreme Stress Matrix (${modeTitleLabel} · ${activeScenarioDisplay})`,
           `CVaR95 极端压力测试矩阵（${modeTitleLabel} · ${activeScenarioDisplay}）`,
-          `CVaR95 極端壓力測試矩陣（${modeTitleLabel} · ${activeScenarioDisplay}）`
+          `CVaR95 極端壓力測試矩陣（${modeTitleLabel} · ${activeScenarioDisplay}）`,
+          `CVaR95 極端ストレス行列（${modeTitleLabel} · ${activeScenarioDisplay}）`,
+          `Matriz de estrés extremo CVaR95 (${modeTitleLabel} · ${activeScenarioDisplay})`
         )}
         subtitle={tx(
           "147-day retrospective public DataCo stress audit using sample freight cost parameters (not corporate P&L or fresh external validation).",
@@ -303,11 +301,11 @@ export function RemediationStressPanel({
           "147 天公開 DataCo 歷史重分析，使用示例貨代成本參數（非企業收益或全新外部驗證）。"
         )}
         right={
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap items-end gap-4">
             <FieldControl id={modeId} label={tx("Audit Mode", "审计模式", "審計模式")}>
               <select
                 id={modeId}
-                aria-label="Audit mode"
+                aria-label={tx("Audit Mode", "审计模式", "審計模式")}
                 className="cc-control"
                 value={mode}
                 disabled={simBusy}
@@ -329,7 +327,7 @@ export function RemediationStressPanel({
             <FieldControl id={sourceId} label={tx("Artifact Source", "审计来源", "審計來源")}>
               <select
                 id={sourceId}
-                aria-label="Artifact source"
+                aria-label={tx("Artifact Source", "资料来源", "資料來源")}
                 className="cc-control"
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
@@ -361,9 +359,9 @@ export function RemediationStressPanel({
         {cvar && (
           <div
             data-testid="audit-provenance"
-            className="mb-4 rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-ink"
+            className="mb-4 rounded-lg border border-warning/40 bg-warning-bg p-3.5 text-xs text-ink"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
+            <div className="flex flex-wrap items-start justify-between gap-4 md:flex-nowrap">
               <div className="flex min-w-0 flex-1 items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                 <div className="min-w-0 space-y-1">
@@ -394,7 +392,9 @@ export function RemediationStressPanel({
                           {tx(
                             `Validation-selected α=${cvar.selected.alpha} (identical bookings; no added benefit from risk weights). `,
                             `验证集选定 α=${cvar.selected.alpha}（与基线预订完全一致，风险权重无额外增益）；`,
-                            `驗證集選定 α=${cvar.selected.alpha}（與基線預訂完全一致，風險權重無額外增益）；`
+                            `驗證集選定 α=${cvar.selected.alpha}（與基線預訂完全一致，風險權重無額外增益）；`,
+                            `検証で選択した α=${cvar.selected.alpha}（予約は同一、リスク重みによる改善なし）。`,
+                            `α=${cvar.selected.alpha} según validación (mismas reservas, sin mejora por ponderación de riesgo).`
                           )}
                         </>
                       )}
@@ -411,7 +411,7 @@ export function RemediationStressPanel({
                 title={auditMetadata(cvar.load_source ?? source)}
                 className="shrink-0 rounded border border-divider bg-surface px-2.5 py-0.5 text-xs font-medium text-secondary"
               >
-                {readableSourceLabel(cvar.load_source ?? source, isZhCN, isZhTW)}
+                {readableSourceLabel(cvar.load_source ?? source, tx)}
               </span>
             </div>
 
@@ -431,7 +431,7 @@ export function RemediationStressPanel({
                   <div className="break-all">path: {cleanResolvedPath}</div>
                 ) : (
                   <div>
-                    source_category: {readableSourceLabel(cvar.load_source ?? source, isZhCN, isZhTW)}
+                    source_category: {readableSourceLabel(cvar.load_source ?? source, tx)}
                   </div>
                 )}
                 {cvar.splits &&
@@ -461,7 +461,7 @@ export function RemediationStressPanel({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
-                className="flex flex-wrap gap-1.5"
+                className="flex flex-wrap gap-2"
                 role="group"
                 aria-label={tx("Stress scenarios", "极端冲击场景", "極端衝擊場景")}
               >
@@ -543,7 +543,8 @@ export function RemediationStressPanel({
                         >
                           <span>{formatPolicyName(pname, tx)}</span>
                           {isValSelected && (
-                            <span className="ml-2 rounded border border-control-line bg-raised px-1.5 py-0.5 font-mono text-xs text-secondary">
+                            <span className="ml-2 inline-flex items-center gap-2 font-mono text-xs text-secondary">
+                              <i className="cc-dot bg-accent" aria-hidden="true" />
                               VAL α={cvar.selected?.alpha ?? 0}
                             </span>
                           )}
@@ -617,23 +618,23 @@ export function RemediationStressPanel({
               title={`${auditMetadata(rem.parameter_source)} · ${auditMetadata(rem.load_source)}`}
               className="rounded border border-divider bg-field px-2.5 py-1 text-xs text-secondary"
             >
-              {readableParamSource(rem.parameter_source, isZhCN, isZhTW)} ·{" "}
-              {readableSourceLabel(rem.load_source, isZhCN, isZhTW)}
+              {readableParamSource(rem.parameter_source, tx)} ·{" "}
+              {readableSourceLabel(rem.load_source, tx)}
             </span>
           }
         >
-          <div className="cc-num mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 text-xs">
+          <div className="cc-num mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 text-xs">
             <div className="rounded-lg border border-divider bg-field p-3">
               <div className="text-muted">
                 {tx("Full 147-Day Fulfillment", "全量 147 天履约覆盖", "全量 147 天履約覆蓋")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-ink">
+              <div className="mt-1 font-mono text-xl font-semibold text-ink">
                 {rem.summary.fulfillment_rate_pct.toFixed(2)}% ({rem.days_evaluated}d,{" "}
-                {rem.skipped_days} skipped)
+                {rem.skipped_days} {tx("skipped", "跳过", "略過", "除外", "omitidos")})
               </div>
               <div className="mt-1 font-mono text-xs text-muted">
-                Normal {rem.summary.normal_count.toLocaleString()} · Remediated{" "}
-                {rem.summary.remediated_count.toLocaleString()} · Unresolved{" "}
+                {tx("Normal", "正常", "正常", "通常", "Normal")} {rem.summary.normal_count.toLocaleString()} · {tx("Remediated", "已补救", "已補救", "対応済み", "Atendidos")}{" "}
+                {rem.summary.remediated_count.toLocaleString()} · {tx("Unresolved", "未解决", "未解決", "未解決", "Pendientes")}{" "}
                 {rem.summary.unresolved_count}
               </div>
             </div>
@@ -646,11 +647,11 @@ export function RemediationStressPanel({
                   "較無補救基線總成本節省"
                 )}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-success">
+              <div className="mt-1 font-mono text-xl font-semibold text-success">
                 +${rem.baseline_comparison.optimal_vs_no_remediation.total_cost_savings_usd.toLocaleString()}
               </div>
               <div className="mt-1 font-mono text-xs text-secondary">
-                Fulfillment +
+                {tx("Fulfillment", "履约率", "履約率")} +
                 {rem.baseline_comparison.optimal_vs_no_remediation.fulfillment_rate_gain_pct.toFixed(
                   2
                 )}{" "}
@@ -662,13 +663,13 @@ export function RemediationStressPanel({
               <div className="text-muted">
                 {tx("Net Gross Profit & Margin", "净毛利与毛利率变化", "淨毛利與毛利率變化")}
               </div>
-              <div className="mt-1 font-mono text-base font-semibold text-ink">
+              <div className="mt-1 font-mono text-xl font-semibold text-ink">
                 ${rem.summary.net_gross_profit_usd.toLocaleString()} (
                 {rem.summary.gross_margin_pct.toFixed(2)}%)
               </div>
               <div className="mt-1 font-mono text-xs text-success">
                 +{rem.baseline_comparison.optimal_vs_no_remediation.gross_margin_gain_pct.toFixed(2)}{" "}
-                pp vs no-remediation
+                pp · {tx("No Remediation", "无补救基准", "無補救基準")}
               </div>
             </div>
 
@@ -677,13 +678,15 @@ export function RemediationStressPanel({
                 {tx(
                   `Approval Authority (${rem.summary.remediated_count.toLocaleString()} Remediated)`,
                   `审批权限分布 (${rem.summary.remediated_count.toLocaleString()} 补救单)`,
-                  `審批權限分佈 (${rem.summary.remediated_count.toLocaleString()} 補救單)`
+                  `審批權限分佈 (${rem.summary.remediated_count.toLocaleString()} 補救單)`,
+                  `承認権限（${rem.summary.remediated_count.toLocaleString()} 件対応）`,
+                  `Autorización (${rem.summary.remediated_count.toLocaleString()} medidas)`
                 )}
               </div>
               <div className="mt-1 space-y-0.5 font-mono text-xs text-secondary">
                 {Object.entries(rem.approval_counts).map(([role, cnt]) => (
                   <div key={role} className="flex justify-between gap-2">
-                    <span className="truncate">{role}</span>
+                    <span className="break-words">{tx(role, role)}</span>
                     <span className="text-ink">{cnt}</span>
                   </div>
                 ))}
@@ -737,7 +740,9 @@ export function RemediationStressPanel({
         subtitle={tx(
           `Exploratory mode: ${modeTitleLabel}. Custom shock, severity, and α run on an isolated 37-day slice without updating the 147-day audit or validation selection.`,
           `当前探索模式：${modeTitleLabel}。自定义冲击、强度与 α 仅用于 37 天切片探索，不改变上方 147 天冻结审计或验证集选型。`,
-          `目前探索模式：${modeTitleLabel}。自訂衝擊、強度與 α 僅用於 37 天切片探索，不改變上方 147 天凍結審計或驗證集選型。`
+          `目前探索模式：${modeTitleLabel}。自訂衝擊、強度與 α 僅用於 37 天切片探索，不改變上方 147 天凍結審計或驗證集選型。`,
+          `探索モード：${modeTitleLabel}。衝撃・強度・α は独立 37 日間で計算し、147 日間の監査や検証結果は変更しません。`,
+          `Exploración ${modeTitleLabel}. El evento, intensidad y α se aplican a 37 días aislados sin alterar la auditoría de 147 días ni la selección validada.`
         )}
       >
         {simError && (
@@ -750,7 +755,7 @@ export function RemediationStressPanel({
         )}
 
         <form
-          className="flex flex-wrap items-end gap-3"
+          className="flex flex-wrap items-end gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             void runCustomStress();
@@ -829,7 +834,7 @@ export function RemediationStressPanel({
               )}
             </div>
 
-            <div className="cc-num grid grid-cols-1 gap-3 sm:grid-cols-3 font-mono text-xs">
+            <div className="cc-num grid grid-cols-1 gap-4 sm:grid-cols-3 font-mono text-xs">
               {(
                 [
                   [tx("No Remediation", "无补救基线", "無補救基線"), simRes.baseline_no_remediation],

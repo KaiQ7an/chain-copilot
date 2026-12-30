@@ -53,7 +53,7 @@ function priorityStyle(tier: "P1" | "P2" | "P3" | "P4"): string {
 }
 
 export function OnlineDecisionLab() {
-  const { lang } = useI18n();
+  const { lang, tx } = useI18n();
   const copy = useMemo(() => getOnlineDecisionCopy(lang), [lang]);
   const zh = lang.startsWith("zh");
 
@@ -221,7 +221,7 @@ export function OnlineDecisionLab() {
         right={
           <span
             data-testid="online-provenance-badge"
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${replayBadgeClass}`}
+            className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-semibold ${replayBadgeClass}`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {replayBadgeText}
@@ -229,7 +229,7 @@ export function OnlineDecisionLab() {
         }
       >
         {/* Top Real-Time Status Strip */}
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="online-status-strip">
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="online-status-strip">
           <KpiCard
             label={copy.statusCurrentTime}
             value={currentStep ? currentStep.timestamp : "00:00"}
@@ -260,7 +260,7 @@ export function OnlineDecisionLab() {
             value={currentStep ? `${currentStep.remaining_total_slots}` : "—"}
             subtext={
               currentStep && replay
-                ? `Standby A: ${currentStep.remaining_standby_slots} / ${replay.request.effective_standby_slots}`
+                ? `${tx("Standby A", "预留 A", "預留 A", "予備枠 A", "Reserva A")}: ${currentStep.remaining_standby_slots} / ${replay.request.effective_standby_slots}`
                 : "—"
             }
             icon={<Layers className="h-4 w-4 text-success" aria-hidden="true" />}
@@ -293,7 +293,7 @@ export function OnlineDecisionLab() {
         </div>
 
         {/* Controls Bar: Day, Active Policy, Comparator, Budget Scale, Capacity Scale */}
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-divider bg-field p-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-4 rounded-lg border border-divider bg-field p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.5fr_1.5fr]">
           <div className="min-w-0">
             <label htmlFor={daySelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.daySelectorLabel}
@@ -308,11 +308,11 @@ export function OnlineDecisionLab() {
               {(study?.available_days ?? []).map((d) => (
                 <option key={d.day_index} value={d.day_index}>
                   {d.recommended_preset ? `★ ` : ""}
-                  {d.date} ({d.exception_count} exc)
+                  {d.date} ({d.exception_count} {tx("exc", "异常", "異常", "件", "inc.")})
                 </option>
               ))}
               {(!study || study.available_days.length === 0) && (
-                <option value={5}>2017-09-11 (Day 5)</option>
+                <option value={5}>2017-09-11 (5)</option>
               )}
             </select>
           </div>
@@ -321,38 +321,50 @@ export function OnlineDecisionLab() {
             <label htmlFor={policySelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.activePolicyLabel}
             </label>
-            <select
-              id={policySelectId}
-              data-testid="online-policy-select"
-              value={policy}
-              onChange={(e) => setPolicy(e.target.value)}
-              className="cc-control w-full"
-            >
-              {POLICY_OPTIONS.map((pid) => (
-                <option key={pid} value={pid}>
-                  {copy.policyNames[pid] ?? pid}
-                </option>
-              ))}
-            </select>
+            <div className="cc-control relative flex items-center justify-between gap-2 focus-within:outline-2 focus-within:outline-accent">
+              <select
+                id={policySelectId}
+                data-testid="online-policy-select"
+                value={policy}
+                onChange={(e) => setPolicy(e.target.value)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              >
+                {POLICY_OPTIONS.map((pid) => (
+                  <option key={pid} value={pid}>
+                    {copy.policyNames[pid] ?? pid}
+                  </option>
+                ))}
+              </select>
+              <span aria-hidden="true" className="min-w-0 [overflow-wrap:anywhere]">
+                {copy.policyNames[policy] ?? policy}
+              </span>
+              <span aria-hidden="true">⌄</span>
+            </div>
           </div>
 
           <div className="min-w-0">
             <label htmlFor={compareSelectId} className="mb-1 block text-xs font-medium text-secondary">
               {copy.comparePolicyLabel}
             </label>
-            <select
-              id={compareSelectId}
-              data-testid="online-compare-select"
-              value={comparePolicy}
-              onChange={(e) => setComparePolicy(e.target.value)}
-              className="cc-control w-full"
-            >
-              {POLICY_OPTIONS.map((pid) => (
-                <option key={pid} value={pid}>
-                  {copy.policyNames[pid] ?? pid}
-                </option>
-              ))}
-            </select>
+            <div className="cc-control relative flex items-center justify-between gap-2 focus-within:outline-2 focus-within:outline-accent">
+              <select
+                id={compareSelectId}
+                data-testid="online-compare-select"
+                value={comparePolicy}
+                onChange={(e) => setComparePolicy(e.target.value)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              >
+                {POLICY_OPTIONS.map((pid) => (
+                  <option key={pid} value={pid}>
+                    {copy.policyNames[pid] ?? pid}
+                  </option>
+                ))}
+              </select>
+              <span aria-hidden="true" className="min-w-0 [overflow-wrap:anywhere]">
+                {copy.policyNames[comparePolicy] ?? comparePolicy}
+              </span>
+              <span aria-hidden="true">⌄</span>
+            </div>
           </div>
 
           <div className="min-w-0">
@@ -395,8 +407,8 @@ export function OnlineDecisionLab() {
         </div>
 
         {/* Playback Transport & Accessible Range Scrubber */}
-        <div className="mb-4 flex flex-col gap-3 rounded-lg border border-divider bg-plot p-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="mb-4 flex flex-col gap-4 rounded-lg border border-divider bg-plot p-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               data-testid="online-play-toggle"
@@ -514,14 +526,14 @@ export function OnlineDecisionLab() {
             {/* Order Decision Anatomy Card */}
             <section
               data-testid="online-order-inspector"
-              className="min-w-0 rounded-xl border border-divider bg-field p-4 xl:col-span-7"
+              className="min-w-0 rounded-lg border border-divider bg-field p-4 xl:col-span-7"
             >
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-ink">{copy.inspectorTitle}</h3>
                   <p className="text-xs text-muted">{copy.inspectorSubtitle}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`rounded border px-2 py-0.5 text-xs font-semibold ${priorityStyle(
                       currentStep.priority_tier
@@ -645,7 +657,7 @@ export function OnlineDecisionLab() {
             {/* What-If Counterfactual Card */}
             <section
               data-testid="online-counterfactual-card"
-              className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-divider bg-field p-4 xl:col-span-5"
+              className="flex min-w-0 flex-col justify-between gap-4 rounded-lg border border-divider bg-field p-4 xl:col-span-5"
             >
               <div>
                 <h3 className="text-sm font-semibold text-ink">{copy.counterfactualTitle}</h3>
@@ -667,23 +679,23 @@ export function OnlineDecisionLab() {
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div className="rounded-lg border border-accent/40 bg-surface p-2.5">
-                        <div className="text-[11px] font-medium text-accent-hover">{activePolicyLabel}</div>
+                        <div className="text-xs font-medium text-accent-hover">{activePolicyLabel}</div>
                         <div className="mt-1 text-xs font-semibold text-ink">
                           {copy.actionLabels[currentStep.recommended_action] ??
                             currentStep.recommended_action_label}
                         </div>
                         <div className="cc-num mt-1 text-xs text-secondary">
-                          {fmtUsd(currentStep.estimated_cost_usd)} · Rem: {fmtUsd(currentStep.remaining_budget_usd)}
+                          {fmtUsd(currentStep.estimated_cost_usd)} · {tx("Rem", "剩余", "剩餘", "残額", "Saldo")}: {fmtUsd(currentStep.remaining_budget_usd)}
                         </div>
                       </div>
                       <div className="rounded-lg border border-divider bg-surface p-2.5">
-                        <div className="text-[11px] font-medium text-secondary">{comparePolicyLabel}</div>
+                        <div className="text-xs font-medium text-secondary">{comparePolicyLabel}</div>
                         <div className="mt-1 text-xs font-semibold text-ink">
                           {copy.actionLabels[currentStep.counterfactual.compare_action] ??
                             currentStep.counterfactual.compare_action_label}
                         </div>
                         <div className="cc-num mt-1 text-xs text-secondary">
-                          {fmtUsd(currentStep.counterfactual.compare_estimated_cost_usd)} · Rem:{" "}
+                          {fmtUsd(currentStep.counterfactual.compare_estimated_cost_usd)} · {tx("Rem", "剩余", "剩餘", "残額", "Saldo")}:{" "}
                           {fmtUsd(currentStep.counterfactual.compare_remaining_budget_usd)}
                         </div>
                       </div>
@@ -733,20 +745,20 @@ export function OnlineDecisionLab() {
                 </div>
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-accent-hover">{activePolicyLabel}</span>
+                    <span className="[overflow-wrap:anywhere] text-accent-hover">{activePolicyLabel}</span>
                     <span className="cc-num font-semibold text-ink">
                       {fmtUsd(replay.summary.policy.total_cost_usd)} · {replay.summary.policy.fulfillment_rate_pct.toFixed(1)}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-secondary">{comparePolicyLabel}</span>
+                    <span className="[overflow-wrap:anywhere] text-secondary">{comparePolicyLabel}</span>
                     <span className="cc-num text-secondary">
                       {fmtUsd(replay.summary.compare_policy.total_cost_usd)} ·{" "}
                       {replay.summary.compare_policy.fulfillment_rate_pct.toFixed(1)}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-divider pt-1.5">
-                    <span className="truncate text-success">{copy.accountingOracleRefLabel}</span>
+                    <span className="[overflow-wrap:anywhere] text-success">{copy.accountingOracleRefLabel}</span>
                     <span className="cc-num font-semibold text-success">
                       {fmtUsd(
                         (replay.summary.offline_accounting_oracle ?? replay.summary.offline_oracle)
@@ -761,7 +773,7 @@ export function OnlineDecisionLab() {
                   </div>
                   {replay.summary.offline_risk_reference && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-muted">{copy.riskRefLabel}</span>
+                      <span className="[overflow-wrap:anywhere] text-muted">{copy.riskRefLabel}</span>
                       <span className="cc-num text-muted">
                         {fmtUsd(replay.summary.offline_risk_reference.total_cost_usd)} ·{" "}
                         {replay.summary.offline_risk_reference.fulfillment_rate_pct.toFixed(1)}%

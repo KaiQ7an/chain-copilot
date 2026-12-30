@@ -6,9 +6,8 @@ import {
   Send,
   ShieldOff,
   User,
-  Wifi,
-  WifiOff,
   Wrench,
+  WifiOff,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { api, sanitizeCaughtError } from "../api";
@@ -42,12 +41,12 @@ function sanitizeLlmMarkdown(text: string): string {
     .replace(/\$\s*([^$\n]{1,40})\s*\$/g, "$1");
 }
 
-function naturalRagMode(mode: string | undefined, isZhCN: boolean, isZhTW: boolean): string {
+function naturalRagMode(mode: string | undefined, tx: ReturnType<typeof useI18n>["tx"]): string {
   if (!mode) return "—";
   if (mode === "online_openai_embedding") {
-    return isZhTW ? "線上 OpenAI 向量檢索" : isZhCN ? "在线 OpenAI 向量检索" : "Online OpenAI Embeddings";
+    return tx("Online OpenAI Embeddings", "在线 OpenAI 向量检索", "線上 OpenAI 向量檢索", "OpenAI ベクトル検索", "Vectores de OpenAI");
   }
-  return isZhTW ? "本地 ONNX 混合檢索" : isZhCN ? "本地 ONNX 混合检索" : "Local ONNX Hybrid Retrieval";
+  return tx("Local ONNX Hybrid Retrieval", "本地 ONNX 混合检索", "本地 ONNX 混合檢索", "ローカル ONNX 複合検索", "Búsqueda híbrida ONNX local");
 }
 
 export function CopilotPage({
@@ -56,10 +55,9 @@ export function CopilotPage({
   onSelectOrder,
   health,
 }: Props) {
-  const { lang, t } = useI18n();
+  const { lang, t, tx } = useI18n();
   const isZhCN = lang === "zh-CN";
   const isZhTW = lang === "zh-TW";
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
   const structuredCopy = useMemo(() => getStructuredCardCopy(lang), [lang]);
 
   const orderSelectId = useId();
@@ -85,11 +83,19 @@ export function CopilotPage({
     return top40;
   }, [orders, activeOrder]);
 
+  const followReply = useRef(true);
+  const latest = messages[messages.length - 1];
   useEffect(() => {
-    if (feedRef.current && messages.length > 0) {
-      feedRef.current.scrollTop = feedRef.current.scrollHeight;
+    const feed = feedRef.current;
+    if (!feed || !latest || !followReply.current) return;
+    const message = feed.querySelector<HTMLElement>("[data-latest]");
+    if (!message) return;
+    const target = message.querySelector<HTMLElement>('[data-testid="copilot-structured-card"]') ?? message;
+    feed.scrollTop += target.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12;
+    if (latest.role === "assistant" && (feed.getBoundingClientRect().top < 64 || feed.getBoundingClientRect().bottom > window.innerHeight)) {
+      feed.scrollIntoView({ block: "center" });
     }
-  }, [messages, sending]);
+  }, [latest]);
 
   const lastMeta = [...messages].reverse().find((m) => m.meta)?.meta;
   const effectiveOnline =
@@ -103,6 +109,7 @@ export function CopilotPage({
     const trimmed = text.trim();
     if (!trimmed || sending) return;
 
+    followReply.current = true;
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -162,13 +169,13 @@ export function CopilotPage({
   };
 
   return (
-    <div className="flex h-[calc(100dvh-10rem)] min-h-[440px] flex-col gap-3.5">
+    <div className="flex h-[calc(100dvh-13.5rem)] min-h-[900px] md:min-h-[560px] flex-col gap-4">
       {/* Compact Active Order Context Strip + Provider & Mode Bar */}
-      <div className="rounded-xl border border-divider bg-surface px-3.5 py-2.5 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="cc-card px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Active Order Selector & Real Telemetry Facts (always synced with sent order_id) */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label htmlFor={orderSelectId} className="font-medium text-muted whitespace-nowrap">
                 {t.activeOrderContext}
               </label>
@@ -207,7 +214,8 @@ export function CopilotPage({
                       ? { High: "高風險", Medium: "中風險", Low: "低風險" }
                       : isZhCN
                         ? { High: "高风险", Medium: "中风险", Low: "低风险" }
-                        : undefined
+                        : lang === "ja" ? { High: "高", Medium: "中", Low: "低" }
+                                  : lang === "es" ? { High: "Alto", Medium: "Medio", Low: "Bajo" } : undefined
                   }
                 />
               </div>
@@ -224,18 +232,8 @@ export function CopilotPage({
 
           {/* Engine Status & Synthesis Provider */}
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium whitespace-nowrap ${
-                effectiveOnline
-                  ? "border-success bg-success-bg text-success"
-                  : "border-warning bg-warning-bg text-warning"
-              }`}
-            >
-              {effectiveOnline ? (
-                <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
+            <span className="inline-flex items-center gap-2 text-xs font-medium">
+              <i aria-hidden="true" className={`cc-dot ${effectiveOnline ? "bg-success" : "bg-warning"}`} />
               {effectiveOnline ? t.onlineStatus : t.offlineStatus}
             </span>
 
@@ -244,11 +242,11 @@ export function CopilotPage({
                 title={health.embedding_mode}
                 className="hidden rounded border border-divider bg-field px-2 py-1 text-xs text-secondary xl:inline-flex"
               >
-                {naturalRagMode(health.embedding_mode, isZhCN, isZhTW)}
+                {naturalRagMode(health.embedding_mode, tx)}
               </span>
             )}
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <label htmlFor={providerSelectId} className="sr-only">
                 {t.synthesisProvider}
               </label>
@@ -270,17 +268,21 @@ export function CopilotPage({
       {/* Scrollable Chat Feed (Reading Column <= 72ch) */}
       <div
         ref={feedRef}
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto rounded-xl border border-divider bg-surface p-4"
+        onScroll={e => {
+          const feed = e.currentTarget;
+          if (sending && feed.scrollHeight - feed.scrollTop - feed.clientHeight > 48) followReply.current = false;
+        }}
+        className="cc-card min-h-[320px] flex-1 space-y-4 overflow-y-auto p-4"
       >
         {/* Localized Welcome Card */}
-        <div className="flex justify-start gap-3">
+        <div className="flex justify-start gap-4">
           <div
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
             aria-hidden="true"
           >
             <Bot className="h-4 w-4" />
           </div>
-          <div className="max-w-[min(100%,76ch)] rounded-xl border border-divider bg-field p-4">
+          <div className="max-w-[min(100%,76ch)] rounded-lg border border-divider bg-field p-4">
             <div className="cc-prose">
               <ReactMarkdown>{t.copilotWelcome}</ReactMarkdown>
             </div>
@@ -290,7 +292,8 @@ export function CopilotPage({
         {messages.map((m) => (
           <div
             key={m.id}
-            className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
+            data-latest={m === latest || undefined}
+            className={`flex gap-4 ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             {m.role === "assistant" && (
               <div
@@ -302,11 +305,11 @@ export function CopilotPage({
             )}
 
             <div
-              className={`min-w-0 rounded-xl border p-4 ${
+              className={`min-w-0 rounded-lg border p-4 ${
                 m.role === "user"
-                  ? "max-w-[min(100%,76ch)] border-accent bg-raised text-ink"
+                  ? "max-w-[min(100%,76ch)] border-accent/40 bg-accent-bg text-ink"
                   : m.meta?.structured_answer
-                    ? "w-full max-w-[min(100%,92ch)] border-divider bg-field text-ink"
+                    ? "w-full border-divider bg-field text-ink"
                     : "max-w-[min(100%,76ch)] border-divider bg-field text-ink"
               }`}
             >
@@ -317,7 +320,7 @@ export function CopilotPage({
                   m.meta.fallback_reason ||
                   m.meta.failure_modes.length > 0) && (
                   <div className="mb-3 space-y-1.5">
-                    <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+                    <div className="flex flex-wrap gap-2 font-mono text-xs">
                       {m.meta.abstained && (
                         <span className="inline-flex items-center gap-1 rounded border border-accent bg-surface px-2 py-0.5 text-accent">
                           <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -475,14 +478,14 @@ export function CopilotPage({
 
         {/* Honest Sending Placeholder Bubble */}
         {sending && (
-          <div role="status" aria-live="polite" className="flex justify-start gap-3">
+          <div role="status" aria-live="polite" className="flex justify-start gap-4">
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-divider bg-field text-accent"
               aria-hidden="true"
             >
               <Bot className="h-4 w-4" />
             </div>
-            <div className="rounded-xl border border-divider bg-field px-4 py-3 text-xs text-secondary">
+            <div className="rounded-lg border border-divider bg-field px-4 py-3 text-xs text-secondary">
               {tx(
                 "Running backend deterministic lookup, optimization & SOP retrieval…",
                 "正在请求后端确定性推理与 SOP 检索管线…",

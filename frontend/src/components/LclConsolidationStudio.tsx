@@ -269,12 +269,12 @@ type ViewTab = "iso" | "slices" | "split";
 type LayerFilter = "all" | "floor" | "stacked";
 
 const DEFAULT_ITEM_COLORS = [
-  "#659FC4",
-  "#68A8A7",
-  "#B7A586",
-  "#9298B8",
-  "#7992A6",
-  "#A1B7C5",
+  "#3B82F6",
+  "#64748B",
+  "#0F766E",
+  "#4F46E5",
+  "#0284C7",
+  "#475569",
 ];
 
 function shadeHex(hex: string, factor: number): string {
@@ -311,6 +311,7 @@ function IsometricContainerSvg({
   cadColorMap: Record<string, string>;
   onSelectBox: (boxId: string | null) => void;
 }) {
+  const { tx } = useI18n();
   const patternId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   const W = 900;
@@ -457,7 +458,7 @@ function IsometricContainerSvg({
       style={{ minWidth: Math.ceil(W * 0.8) + 2 }}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`3D isometric container loading plan for ${plan.container.container_type}`}
+      aria-label={`${tx("3D isometric container loading plan for", "三维排箱图", "三維排箱圖", "3D 積付図", "Plano 3D")} ${plan.container.container_type}`}
       className="h-auto w-full rounded-lg border border-divider bg-plot select-none"
     >
       <defs>
@@ -533,7 +534,7 @@ function IsometricContainerSvg({
           ? "var(--canvas)"
           : isStepMatch
             ? "var(--ink)"
-            : "var(--plot)";
+            : "var(--control-line)";
         const strokeWidth = isSelected ? 2.8 : isStepMatch ? 1.5 : 0.9;
 
         const palletBase =
@@ -676,7 +677,7 @@ function IsometricContainerSvg({
           fillOpacity={0.95}
         />
         <text x={dimLMid.x} y={dimLMid.y} textAnchor="middle">
-          L = {L} cm (Front → Door)
+          L = {L} cm ({tx("Front → Door", "前 → 门", "前 → 門", "前 → 扉", "Frente → Puerta")})
         </text>
 
         <line x1={dimWStart.x} y1={dimWStart.y} x2={dimWEnd.x} y2={dimWEnd.y} stroke="var(--control-line)" strokeWidth={1.2} />
@@ -726,6 +727,7 @@ function OrthographicSlicesSvg({
   cadColorMap: Record<string, string>;
   onSelectBox: (boxId: string | null) => void;
 }) {
+  const { tx } = useI18n();
   const L = plan.container.inner_length_cm;
   const CW = plan.container.inner_width_cm;
   const CH = plan.container.inner_height_cm;
@@ -768,12 +770,12 @@ function OrthographicSlicesSvg({
       style={{ minWidth: Math.ceil(totalW * 0.8) + 2 }}
       viewBox={`0 0 ${totalW} ${totalH}`}
       role="img"
-      aria-label={`2D top, side, and door end slices for ${plan.container.container_type}`}
+      aria-label={`${tx("2D top, side, and door end slices for", "二维三视图", "二維三視圖", "2D 三面図", "Cortes 2D")} ${plan.container.container_type}`}
       className="h-auto w-full rounded-lg border border-divider bg-plot select-none"
     >
       {/* 1. TOP VIEW (X-Y) */}
       <text x={originX} y={topY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
-        Top View (X–Y Floor &amp; Upper Footprint)
+        {tx("Top View (X–Y Floor & Upper Footprint)", "俯视图", "俯視圖", "平面図", "Planta")}
       </text>
       <rect x={originX} y={topY} width={topW} height={topH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
       <line x1={originX} y1={topY + topH / 2} x2={originX + topW} y2={topY + topH / 2} stroke="var(--grid)" strokeDasharray="4 4" />
@@ -791,7 +793,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.w * scale)}
             fill={b.z > 5 ? shadeHex(baseColor, 1.12) : baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "var(--accent)" : "var(--plot)"}
+            stroke={isSel ? "var(--ink)" : "var(--control-line)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -804,15 +806,15 @@ function OrthographicSlicesSvg({
         <circle cx={originX + cogX * scale} cy={topY + cogY * scale} r={5} fill={cogColor} stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />
       )}
       <text x={originX - 10} y={topY + topH / 2 + 5} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
-        FRONT
+        {tx("FRONT", "前", "前", "前", "FRENTE")}
       </text>
       <text x={originX + topW + 10} y={topY + topH / 2 + 5} fill="var(--accent)" fontSize={axisFont}>
-        DOOR
+        {tx("DOOR", "门", "門", "扉", "PUERTA")}
       </text>
 
       {/* 2. SIDE VIEW (X-Z) */}
       <text x={originX} y={sideY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
-        Side Elevation (X–Z Vertical Stacking Profile)
+        {tx("Side Elevation (X–Z Vertical Stacking Profile)", "侧视图", "側視圖", "側面図", "Perfil")}
       </text>
       <rect x={originX} y={sideY} width={topW} height={sideH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
       <line
@@ -837,7 +839,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.h * scale)}
             fill={baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "var(--accent)" : "var(--plot)"}
+            stroke={isSel ? "var(--ink)" : "var(--control-line)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -858,7 +860,7 @@ function OrthographicSlicesSvg({
 
       {/* 3. DOOR END VIEW (Y-Z) */}
       <text x={doorX} y={sideY - 14} fill="var(--ink)" fontSize={titleFont} fontWeight={600}>
-        Door Cross-Section (Y–Z)
+        {tx("Door Cross-Section (Y–Z)", "门端截面", "門端截面", "扉側断面", "Sección de puerta")}
       </text>
       <rect x={doorX} y={sideY} width={doorW} height={sideH} fill="var(--field)" stroke="var(--control-line)" strokeWidth={1.4} />
       <line x1={doorX + doorW / 2} y1={sideY} x2={doorX + doorW / 2} y2={sideY + sideH} stroke="var(--grid)" strokeDasharray="4 4" />
@@ -875,7 +877,7 @@ function OrthographicSlicesSvg({
             height={Math.max(2, b.h * scale)}
             fill={baseColor}
             opacity={boxOpacity(b)}
-            stroke={isSel ? "var(--accent)" : "var(--plot)"}
+            stroke={isSel ? "var(--ink)" : "var(--control-line)"}
             strokeWidth={isSel ? 2.4 : 0.9}
             className="cursor-pointer"
             onClick={() => onSelectBox(isSel ? null : b.box_id)}
@@ -888,10 +890,10 @@ function OrthographicSlicesSvg({
         <circle cx={doorX + cogY * scale} cy={sideY + (CH - cogZ) * scale} r={5} fill={cogColor} stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />
       )}
       <text x={doorX} y={sideY + sideH + 22} fill="var(--muted)" fontSize={axisFont}>
-        Left (0)
+        {tx("Left", "左")} (0)
       </text>
       <text x={doorX + Math.max(doorW, 195)} y={sideY + sideH + 22} fill="var(--muted)" fontSize={axisFont} textAnchor="end">
-        Right ({CW} cm)
+        {tx("Right", "右")} ({CW} cm)
       </text>
     </svg>
   );
@@ -899,6 +901,50 @@ function OrthographicSlicesSvg({
 
 export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStudioProps) {
   const { lang, tx } = useI18n();
+  const cargoLabel = (code: string) => ({
+    door_end_void: tx("Door end void", "门端空隙", "門端空隙", "扉側の隙間", "Hueco de puerta"),
+    internal_lateral_void: tx("Lateral void", "侧面空隙", "側面空隙", "側面の隙間", "Hueco lateral"),
+    heavy_floor_antislip: tx("Heavy floor antislip", "重货防滑", "重貨防滑", "重量物の滑り止め", "Antideslizante para carga pesada"),
+    timber_blocking: tx("Timber blocking", "木方固定", "木方固定", "木材固定", "Bloqueo de madera"),
+    anti_slip_mat_and_chocking: tx("Anti-slip mat and chocking", "防滑垫与止挡", "防滑墊與止擋", "滑り止めと輪止め", "Esterilla y calzos"),
+    door_barrier: tx("Door barrier", "门挡", "門擋", "扉仕切り", "Barrera de puerta"),
+    empty_pallet_brace: tx("Pallet brace", "空托盘支撑", "空棧板支撐", "空パレット支持", "Refuerzo con palé"),
+    dunnage_air_bag: tx("Dunnage air bag", "填充气袋", "填充氣袋", "緩衝袋", "Bolsa de estiba"),
+    honeycomb_board: tx("Honeycomb board", "蜂窝板", "蜂巢板", "ハニカム板", "Panel alveolar"),
+  }[code] ?? code.replace(/_/g, " "));
+  const securingNote = (rec: LclDunnageRecommendation) => {
+    if (rec.zone === "door_end_void") return tx(rec.ctu_guidance,
+      "CTU 附件 7 §2.3.8：不可将未固定的气袋压在箱门上。使用木方、绑带或门挡。",
+      "CTU 附件 7 §2.3.8：不可將未固定的氣袋壓在櫃門上。請使用木方、綁帶或門擋。",
+      "CTU 附属書 7 §2.3.8：固定していない緩衝袋を扉に押し当てず、木材、固縛帯または仕切りを使用。",
+      "CTU anexo 7 §2.3.8. Evite apoyar bolsas sin fijar contra las puertas. Use madera, correas o barreras.");
+    if (rec.zone === "internal_lateral_void") return tx(rec.ctu_guidance,
+      "侧隙可使用带护边的气袋或硬质蜂窝板。", "側隙可使用帶護邊的氣袋或硬質蜂巢板。",
+      "側面には端部保護付き緩衝袋または硬質ハニカム板を使用。", "Use bolsas con protección de bordes o separadores alveolares rígidos.");
+    const count = rec.ctu_guidance.match(/^\d+/)?.[0];
+    if (rec.zone !== "heavy_floor_antislip" || !count) return rec.ctu_guidance;
+    return tx(rec.ctu_guidance,
+      `${count} 件底层重货。木箱或滑橇下加防滑垫，核查地环绑扎。`,
+      `${count} 件底層重貨。木箱或滑橇下加防滑墊，核查地環綁紮。`,
+      `床面の重量物 ${count} 件。木箱や台の下に滑り止めを敷き、床リングへの固縛を確認。`,
+      `${count} unidades pesadas. Coloque esterillas bajo cajas o patines y verifique amarres a las anillas del suelo.`);
+  };
+  const balanceWarning = (warning: string) => {
+    const offset = warning.match(/([0-9.]+%)/)?.[1];
+    if (!offset) return warning;
+    if (warning.startsWith("Longitudinal CoG")) {
+      const side = warning.includes("nose-heavy") ? tx("Front", "前") : tx("Rear", "后", "後");
+      return tx(warning, `纵向重心偏移（${side}）${offset} > 22%`, `縱向重心偏移（${side}）${offset} > 22%`,
+        `前後の重心偏差（${side}）${offset} > 22%`, `Desvío longitudinal (${side}) ${offset} > 22%`);
+    }
+    if (warning.startsWith("Lateral CoG")) {
+      const side = warning.includes("left") ? tx("Left", "左") : tx("Right", "右");
+      return tx(warning, `横向重心偏移（${side}）${offset} > 14%`, `橫向重心偏移（${side}）${offset} > 14%`,
+        `左右の重心偏差（${side}）${offset} > 14%`, `Desvío lateral (${side}) ${offset} > 14%`);
+    }
+    return warning;
+  };
+
 
   const baseUrl = apiBaseUrl.replace(/\/+$/, "");
   const viewTabId = useId();
@@ -1149,7 +1195,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
   const containerList: LclContainerType[] = ["20GP", "40GP", "40HQ"];
 
   return (
-    <div className="space-y-5 text-ink">
+    <div className="space-y-6 text-ink">
       {/* Unified Preset + Container + Strategy Control Panel (no duplicate inner H1) */}
       <Panel
         wrapActions
@@ -1173,7 +1219,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
         }
       >
         {presetsMeta && (
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             {presetsMeta.presets.map((preset) => {
               const active = preset.preset_id === activePresetId;
               return (
@@ -1189,7 +1235,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-ink">{preset.title}</span>
+                    <span className="text-xs font-semibold text-ink">{tx(preset.title, preset.title, preset.title)}</span>
                     <span className="rounded border border-divider bg-surface px-1.5 py-0.5 font-mono text-xs text-secondary">
                       {preset.recommended_container_type}
                     </span>
@@ -1209,7 +1255,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
           </div>
         )}
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-3.5">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-muted">
               {tx("Container:", "集装箱型：")}
@@ -1240,8 +1286,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-muted">
                 {tx("Strategy:", "装载策略：")}
               </span>
@@ -1268,7 +1314,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               ))}
             </div>
 
-            <label className="flex items-center gap-1.5 text-xs text-secondary">
+            <label className="flex items-center gap-2 text-xs text-secondary">
               <span>{tx("Gap (cm)", "间隙 (cm)")}</span>
               <input
                 type="number"
@@ -1291,9 +1337,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
       {apiError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-ink"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-danger/40 bg-danger-bg p-4 text-xs text-ink"
         >
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
             <div>
               <div className="font-semibold text-danger">
@@ -1370,7 +1416,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               title={tx(
                 `Container Stowage Blueprint (${plan.container.name})`,
                 `集装箱配载工程蓝图（${plan.container.name}）`,
-                `貨櫃配載工程藍圖（${plan.container.name}）`
+                `貨櫃配載工程藍圖（${plan.container.name}）`,
+                `コンテナ積付図（${plan.container.name}）`,
+                `Plano de estiba (${plan.container.name})`
               )}
               subtitle={tx(
                 "Click any box, loading step, or use the inspector box picker to check coordinates, support, and CoG balance.",
@@ -1437,7 +1485,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               {skuLegend.length > 0 && (
                 <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-secondary">
                   {skuLegend.map((sku) => (
-                    <span key={sku.item_id} className="inline-flex items-center gap-1.5">
+                    <span key={sku.item_id} className="inline-flex items-center gap-2">
                       <span
                         className="h-2.5 w-2.5 rounded-sm border border-plot"
                         style={{ backgroundColor: sku.cadColor }}
@@ -1486,7 +1534,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   <span className="font-medium text-secondary">
                     {tx(
                       `Topological Loading Sequence (${plan.loading_steps.length} steps, ${plan.summary.support_violation_count} gravity violations)`,
-                      `拓扑装载步序（${plan.loading_steps.length} 步，${plan.summary.support_violation_count} 处重力违规）`
+                      `拓扑装载步序（${plan.loading_steps.length} 步，${plan.summary.support_violation_count} 处重力违规）`, undefined,
+                      `搬入順（${plan.loading_steps.length} 工程、支持違反 ${plan.summary.support_violation_count} 件）`,
+                      `Secuencia de carga (${plan.loading_steps.length} pasos, ${plan.summary.support_violation_count} fallos de apoyo)`
                     )}
                   </span>
                   {activeStep !== null && (
@@ -1525,7 +1575,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         </span>
                         <span className="font-mono">{step.item_id}</span>
                         <span className="cc-num text-muted">
-                          ×{step.count} ({step.zone_x}/{step.layer})
+                          ×{step.count} ({step.zone_x === "front" ? tx("Front", "前") : step.zone_x === "middle" ? tx("Middle", "中", "中", "中央", "Centro") : tx("Rear", "后", "後")}/{step.layer === "floor" ? tx("Floor", "底层", "底層") : tx("Upper", "上层", "上層")})
                         </span>
                       </button>
                     );
@@ -1557,7 +1607,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         {tx(
                           `— All ${plan.placements.length} placed boxes —`,
                           `— 共 ${plan.placements.length} 件货箱 —`,
-                          `— 共 ${plan.placements.length} 件貨箱 —`
+                          `— 共 ${plan.placements.length} 件貨箱 —`,
+                          `— 配置済み全 ${plan.placements.length} 箱 —`,
+                          `— Todas las cajas (${plan.placements.length}) —`
                         )}
                       </option>
                       {plan.placements.map((b) => (
@@ -1584,13 +1636,15 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       <span className="font-mono font-semibold text-ink">
                         {selectedBox.box_id}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-muted">
+                      <span className="inline-flex items-center gap-2 text-muted">
                         <span
                           title={`Original SKU swatch: ${selectedBox.color}`}
                           className="h-2.5 w-2.5 rounded-sm border border-control-line"
                           style={{ backgroundColor: selectedBox.color }}
                         />
-                        {tx(`Step #${selectedBox.step_number}`, `第 ${selectedBox.step_number} 步`, `第 ${selectedBox.step_number} 步`)}
+                        {tx(`Step #${selectedBox.step_number}`, `第 ${selectedBox.step_number} 步`, `第 ${selectedBox.step_number} 步`,
+          `工程 ${selectedBox.step_number}`,
+          `Paso ${selectedBox.step_number}`)}
                       </span>
                     </div>
                     <div className="font-medium text-secondary">{selectedBox.name}</div>
@@ -1680,12 +1734,12 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       {(100 - plan.weight_balance.front_share_pct).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="flex h-2 overflow-hidden rounded-full bg-raised">
+                  <div className="flex h-2 overflow-hidden rounded-lg bg-divider">
                     <div
                       className="bg-accent"
                       style={{ width: `${plan.weight_balance.front_share_pct}%` }}
                     />
-                    <div className="flex-1 bg-control-line" />
+                    <div className="flex-1 bg-control-line/40" />
                   </div>
                 </div>
 
@@ -1699,12 +1753,12 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                       {(100 - plan.weight_balance.left_share_pct).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="flex h-2 overflow-hidden rounded-full bg-raised">
+                  <div className="flex h-2 overflow-hidden rounded-lg bg-divider">
                     <div
-                      className="bg-[#68A8A7]"
+                      className="bg-accent"
                       style={{ width: `${plan.weight_balance.left_share_pct}%` }}
                     />
-                    <div className="flex-1 bg-[#7992A6]" />
+                    <div className="flex-1 bg-control-line/40" />
                   </div>
                 </div>
 
@@ -1728,7 +1782,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           className="flex items-start gap-2 rounded-lg border border-warning bg-warning-bg p-2.5 text-xs text-ink"
                         >
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
-                          <span>{warn}</span>
+                          <span>{balanceWarning(warn)}</span>
                         </div>
                       ))}
                       {plan.unplaced_items.map((item) => (
@@ -1762,7 +1816,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             "自动识别箱门空隙、横向间隙与重货底层加固需求。"
           )}
         >
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {plan.dunnage_recommendations.map((rec, idx) => (
               <div
                 key={idx}
@@ -1770,16 +1824,16 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono font-semibold text-ink">
-                    {rec.zone.replace(/_/g, " ").toUpperCase()}
+                    {cargoLabel(rec.zone)}
                   </span>
                   <span className="rounded border border-warning bg-warning-bg px-2 py-0.5 font-mono text-xs text-warning">
-                    {rec.recommended_material.replace(/_/g, " ")}
+                    {cargoLabel(rec.recommended_material)}
                   </span>
                 </div>
                 <div className="cc-num mt-1 font-mono text-xs text-muted">
-                  Void: {rec.dimensions_cm.l} × {rec.dimensions_cm.w} × {rec.dimensions_cm.h} cm
+                  {tx("Void", "空隙", "空隙", "空隙", "Hueco")} · {rec.dimensions_cm.l} × {rec.dimensions_cm.w} × {rec.dimensions_cm.h} cm
                 </div>
-                <p className="mt-1.5 leading-5 text-secondary">{rec.ctu_guidance}</p>
+                <p className="mt-1.5 leading-5 text-secondary">{securingNote(rec)}</p>
               </div>
             ))}
           </div>
@@ -1791,7 +1845,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
         <Panel
           wrapActions
           title={tx("LCL Consolidation vs FCL Container Economics", "LCL 拼箱 vs FCL 整箱经济对比")}
-          subtitle={comparison.disclaimer}
+          subtitle={tx(comparison.disclaimer, "示例海运和 CFS 费率仅供比较，订舱前请核实实时报价。", "範例海運和 CFS 費率僅供比較，訂艙前請核實即時報價。", "運賃・CFS 料金は比較例です。予約前に実際の見積を確認してください。", "Tarifas marítimas y de CFS ilustrativas. Confirme la cotización antes de reservar.")}
           right={
             <div className="cc-num flex flex-wrap gap-2 font-mono text-xs">
               {(["20GP", "40GP", "40HQ"] as const).map((ct) => (
@@ -1806,8 +1860,8 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
             </div>
           }
         >
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success bg-success-bg p-3.5 text-xs">
-            <div className="flex items-start gap-2.5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-success bg-success-bg p-3.5 text-xs">
+            <div className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
               <div>
                 <div className="font-semibold text-ink">
@@ -1816,7 +1870,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                   {comparison.recommendation.mode} (
                   {formatMoney(comparison.recommendation.estimated_total_usd)})
                 </div>
-                <div className="mt-0.5 text-secondary">{comparison.recommendation.rationale}</div>
+                <div className="mt-0.5 text-secondary">{lang === "en" ? comparison.recommendation.rationale : (
+                  <>{comparison.shipment_totals.total_units} {tx("pcs", "件", "件", "個", "uds.")} · {comparison.recommendation.mode} {formatMoney(comparison.recommendation.estimated_total_usd)} / LCL {formatMoney(comparison.lcl_estimate.estimated_total_usd)}</>
+                )}</div>
               </div>
             </div>
             <div className="cc-num font-mono text-xs text-ink">
@@ -1837,7 +1893,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
           >
             <table className="cc-table cc-num">
               <caption id={fclCaptionId} className="sr-only">
-                LCL vs FCL container cost and 3D packing fit comparison
+                {tx("LCL vs FCL container cost and 3D packing fit comparison", "拼箱与整箱成本及适配", "併櫃與整櫃成本及適配", "混載・専用費用比較", "Comparación de costes LCL y FCL")}
               </caption>
               <thead>
                 <tr>
@@ -1875,7 +1931,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     )}
                   </th>
                   <td data-label={tx("3D Physical Fit", "3D 物理适配")} className="px-3 py-2.5 font-mono text-secondary">
-                    {comparison.shipment_totals.total_units} pcs ·{" "}
+                    {comparison.shipment_totals.total_units} {tx("pcs", "件", "件", "個", "uds.")} ·{" "}
                     {comparison.lcl_estimate.chargeable_wm.toFixed(2)} W/M
                   </td>
                   <td data-label={tx("Vol / Wt Util", "容积 / 载重")} className="px-3 py-2.5 text-right text-muted">
@@ -1961,7 +2017,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           onClick={() => handleSwitchContainer(opt.container_type)}
                           className="cc-btn-secondary !min-h-[2rem] !px-2.5 !py-1 !text-xs"
                         >
-                          {tx(`Inspect ${opt.container_type}`, `查看 ${opt.container_type}`)}
+                          {tx(`Inspect ${opt.container_type}`, `查看 ${opt.container_type}`, undefined,
+          `${opt.container_type} を確認`,
+          `Inspeccionar ${opt.container_type}`)}
                         </button>
                       </td>
                     </tr>
@@ -1978,7 +2036,9 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
         wrapActions
         title={tx(
           `Editable Cargo Manifest (${items.length} SKUs · ${manifestTotals.units} pcs · ${manifestTotals.cbm.toFixed(2)} CBM · ${manifestTotals.kg.toLocaleString()} kg)`,
-          `可编辑货单明细（${items.length} SKU · ${manifestTotals.units} 件 · ${manifestTotals.cbm.toFixed(2)} CBM · ${manifestTotals.kg.toLocaleString()} kg）`
+          `可编辑货单明细（${items.length} SKU · ${manifestTotals.units} 件 · ${manifestTotals.cbm.toFixed(2)} CBM · ${manifestTotals.kg.toLocaleString()} kg）`, undefined,
+          `貨物明細の編集（${items.length} SKU · ${manifestTotals.units} 個 · ${manifestTotals.cbm.toFixed(2)} CBM · ${manifestTotals.kg.toLocaleString()} kg）`,
+          `Editar manifiesto (${items.length} SKU · ${manifestTotals.units} uds. · ${manifestTotals.cbm.toFixed(2)} CBM · ${manifestTotals.kg.toLocaleString()} kg)`
         )}
         subtitle={tx(
           "Edit dimensions (cm), unit weight (kg), stacking, fragility, rotation, or priority, then click Apply Changes.",
@@ -2015,7 +2075,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
           >
             <table className="cc-table cc-num lcl-manifest">
               <caption id={manifestCaptionId} className="sr-only">
-                Editable LCL cargo items list with dimensions, weight, and stacking constraints
+                {tx("Editable LCL cargo items list with dimensions, weight, and stacking constraints", "可编辑货物清单", "可編輯貨物清單", "貨物明細の編集", "Editar manifiesto")}
               </caption>
               <thead>
                 <tr>
@@ -2056,7 +2116,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                 {items.map((item, idx) => (
                   <tr key={`${item.item_id}-${idx}`}>
                     <th scope="row" className="px-2.5 py-2 font-mono">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span
                           title={`CAD: ${cadColorMap[item.item_id] ?? ""} · Raw: ${item.color ?? "auto"}`}
                           className="h-2.5 w-2.5 shrink-0 rounded-sm border border-control-line"
@@ -2068,7 +2128,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           }}
                         />
                         <input
-                          aria-label={`SKU ID row ${idx + 1}`}
+                          aria-label={`${tx("SKU ID row", "货号", "貨號", "SKU 行", "Fila SKU")} ${idx + 1}`}
                           type="text"
                           value={item.item_id}
                           onChange={(e) => updateItemField(idx, "item_id", e.target.value)}
@@ -2078,7 +2138,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </th>
                     <td data-label={tx("Commodity", "品名")} className="px-2.5 py-2">
                       <input
-                        aria-label={`Commodity name row ${idx + 1}`}
+                        aria-label={`${tx("Commodity name row", "品名", "品名", "品名行", "Mercancía")} ${idx + 1}`}
                         type="text"
                         value={item.name}
                         onChange={(e) => updateItemField(idx, "name", e.target.value)}
@@ -2087,7 +2147,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </td>
                     <td data-label={tx("Pkg", "包装")} className="px-2.5 py-2">
                       <select
-                        aria-label={`Package type row ${idx + 1}`}
+                        aria-label={`${tx("Package type row", "包装", "包裝", "梱包行", "Bulto")} ${idx + 1}`}
                         value={item.package_type}
                         onChange={(e) =>
                           updateItemField(idx, "package_type", e.target.value as LclPackageType)
@@ -2103,7 +2163,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     <td data-label="L×W×H (cm)" className="px-2.5 py-2">
                       <div className="flex items-center gap-1 font-mono">
                         <input
-                          aria-label={`Length cm row ${idx + 1}`}
+                          aria-label={`${tx("Length cm row", "长 cm", "長 cm", "長さ cm", "Largo cm")} ${idx + 1}`}
                           type="number"
                           min={1}
                           value={item.length_cm}
@@ -2114,7 +2174,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         />
                         <span className="text-muted">×</span>
                         <input
-                          aria-label={`Width cm row ${idx + 1}`}
+                          aria-label={`${tx("Width cm row", "宽 cm", "寬 cm", "幅 cm", "Ancho cm")} ${idx + 1}`}
                           type="number"
                           min={1}
                           value={item.width_cm}
@@ -2125,7 +2185,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                         />
                         <span className="text-muted">×</span>
                         <input
-                          aria-label={`Height cm row ${idx + 1}`}
+                          aria-label={`${tx("Height cm row", "高 cm", "高 cm", "高さ cm", "Alto cm")} ${idx + 1}`}
                           type="number"
                           min={1}
                           value={item.height_cm}
@@ -2138,7 +2198,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </td>
                     <td data-label={tx("Qty", "件数")} className="px-2.5 py-2 text-right">
                       <input
-                        aria-label={`Quantity row ${idx + 1}`}
+                        aria-label={`${tx("Quantity row", "数量", "數量", "数量行", "Cantidad")} ${idx + 1}`}
                         type="number"
                         min={1}
                         max={500}
@@ -2155,7 +2215,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </td>
                     <td data-label={tx("Unit kg", "单重 kg")} className="px-2.5 py-2 text-right">
                       <input
-                        aria-label={`Unit weight kg row ${idx + 1}`}
+                        aria-label={`${tx("Unit weight kg row", "单重 kg", "單重 kg", "単重 kg", "Peso kg")} ${idx + 1}`}
                         type="number"
                         min={0.1}
                         step={0.5}
@@ -2168,7 +2228,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     </td>
                     <td data-label={tx("Layers", "限层")} className="px-2.5 py-2 text-right">
                       <input
-                        aria-label={`Max stack layers row ${idx + 1}`}
+                        aria-label={`${tx("Max stack layers row", "最大层数", "最大層數", "最大段数", "Niveles máximos")} ${idx + 1}`}
                         type="number"
                         min={1}
                         max={12}
@@ -2220,7 +2280,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     <td data-label="POD / Prio" className="px-2.5 py-2">
                       <div className="flex items-center gap-1 font-mono">
                         <input
-                          aria-label={`Destination port row ${idx + 1}`}
+                          aria-label={`${tx("Destination port row", "目的港", "目的港", "仕向港", "Destino")} ${idx + 1}`}
                           type="text"
                           value={item.destination_port}
                           onChange={(e) =>
@@ -2229,7 +2289,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                           className="cc-control w-16 !min-h-[2rem] !px-1.5 text-center !text-xs"
                         />
                         <select
-                          aria-label={`Priority row ${idx + 1}`}
+                          aria-label={`${tx("Priority row", "优先级", "優先級", "優先度", "Prioridad")} ${idx + 1}`}
                           value={item.priority}
                           onChange={(e) => updateItemField(idx, "priority", Number(e.target.value))}
                           className="cc-control !min-h-[2rem] !px-1.5 !pr-5 !text-xs"
@@ -2245,7 +2305,7 @@ export function LclConsolidationStudio({ apiBaseUrl = "" }: LclConsolidationStud
                     <td data-label={tx("Del", "删")} className="px-2.5 py-2 text-right">
                       <button
                         type="button"
-                        aria-label={`Delete SKU ${item.item_id}`}
+                        aria-label={`${tx("Delete SKU", "删除货号", "刪除貨號", "SKU 削除", "Borrar SKU")} ${item.item_id}`}
                         onClick={() => handleDeleteRow(idx)}
                         className="rounded-lg p-1.5 text-muted transition-colors hover:bg-danger-bg hover:text-danger"
                       >

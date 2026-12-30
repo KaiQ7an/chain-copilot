@@ -225,7 +225,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
   }, [replay]);
 
   return (
-    <div className="space-y-5" data-testid="stochastic">
+    <div className="space-y-6" data-testid="stochastic">
       <Panel
         title={tx(
           "Probabilistic Demand, Two-Stage Stochastic CP-SAT (SAA) & Pareto Frontier",
@@ -233,7 +233,9 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
         )}
         subtitle={tx(
           `Fits Negative Binomial / Poisson remaining-day Same Day PMFs strictly on training data and solves integer SAA CP-SAT trading off Stage-1 loss against Stage-2 shortage penalty λ. Evaluated on ${summary?.scope.interior_test_days ?? "—"} public DataCo test days with illustrative rates.`,
-          `基于训练期负二项/泊松分布与可复现蒙特卡洛场景，联合权衡当班损失与后续 Same Day 缺舱罚金 λ。公开 DataCo ${summary?.scope.interior_test_days ?? "—"} 天测试集与示例费率，非 DSV 现场验证。`
+          `基于训练期负二项/泊松分布与可复现蒙特卡洛场景，联合权衡当班损失与后续 Same Day 缺舱罚金 λ。公开 DataCo ${summary?.scope.interior_test_days ?? "—"} 天测试集与示例费率，非 DSV 现场验证。`, undefined,
+          `訓練データのみで当日残需要の負の二項・ポアソン分布を推定。SAA CP-SAT で第 1 段階の損失と第 2 段階の不足費 λ を比較。公開 DataCo ${summary?.scope.interior_test_days ?? "—"} 日間と例示料金で評価。`,
+          `Se ajustan distribuciones binomial negativa y Poisson solo con entrenamiento. SAA CP-SAT equilibra pérdida inicial y penalización λ por déficit posterior. Evaluación con ${summary?.scope.interior_test_days ?? "—"} días de DataCo y tarifas ilustrativas.`
         )}
       >
         {summaryErr && (
@@ -259,7 +261,9 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                   <h3 className="text-xs font-semibold text-ink">
                     {tx(
                       `Cost vs Completion Reliability Pareto Frontier (${summary.scope.common_paired_days} Common Days)`,
-                      `成本 vs 履约完成天数 Pareto 前沿（${summary.scope.common_paired_days} 共同日）`
+                      `成本 vs 履约完成天数 Pareto 前沿（${summary.scope.common_paired_days} 共同日）`, undefined,
+                      `費用と完了率のパレート境界（共通 ${summary.scope.common_paired_days} 日）`,
+                      `Frontera de coste y fiabilidad (${summary.scope.common_paired_days} días comunes)`
                     )}
                   </h3>
                   <span className="font-mono text-xs text-success">
@@ -302,9 +306,9 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                           return (
                             <div
                               data-testid="pareto-tooltip"
-                              className="rounded-lg border border-control-line bg-raised px-3 py-2 text-xs text-ink shadow-[0_8px_24px_rgb(0_0_0/0.24)]"
+                              className="rounded-lg border border-divider bg-surface px-3 py-2 text-xs text-ink shadow-[var(--tooltip-shadow)]"
                             >
-                              <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink">
+                              <div className="mb-1 flex items-center gap-2 font-semibold text-ink">
                                 <span>{pt.label}</span>
                                 {pt.pareto_efficient && (
                                   <span className="rounded border border-success bg-success-bg px-1.5 py-0.5 font-mono text-xs text-success">
@@ -379,7 +383,9 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                 <h3 className="mb-2 text-xs font-semibold text-ink">
                   {tx(
                     `${summary.scope.interior_test_days}-Day Fair Policy Comparison (95% Bootstrap CI)`,
-                    `${summary.scope.interior_test_days} 天公平回测对比（含 95% Bootstrap CI）`
+                    `${summary.scope.interior_test_days} 天公平回测对比（含 95% Bootstrap CI）`, undefined,
+                    `${summary.scope.interior_test_days} 日間の方針比較（95% ブートストラップ信頼区間）`,
+                    `Comparación de ${summary.scope.interior_test_days} días (IC del 95 % por remuestreo)`
                   )}
                 </h3>
                 <div className="table-wrapper max-h-60">
@@ -438,12 +444,14 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
               <div className="rounded-lg border border-divider bg-field p-3">
                 <div className="font-semibold text-ink">
                   {tx(
                     `Out-of-Sample Demand Forecast Calibration (${summary.scope.interior_test_days} Days)`,
-                    `概率需求预测样本外校准（${summary.scope.interior_test_days} 天）`
+                    `概率需求预测样本外校准（${summary.scope.interior_test_days} 天）`, undefined,
+                    `標本外需要予測の較正（${summary.scope.interior_test_days} 日）`,
+                    `Calibración fuera de muestra (${summary.scope.interior_test_days} días)`
                   )}
                 </div>
                 <div className="cc-num mt-1.5 space-y-1 font-mono text-xs text-secondary">
@@ -467,7 +475,9 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
                 <div className="font-semibold text-ink">
                   {tx(
                     `Monte Carlo Multi-Seed Stability (S=${summary.scope.mc_scenarios}, seeds=${summary.scope.stability_seeds.join(",")})`,
-                    `蒙特卡洛多种子稳定性（S=${summary.scope.mc_scenarios}）`
+                    `蒙特卡洛多种子稳定性（S=${summary.scope.mc_scenarios}）`, undefined,
+                    `乱数別の安定性（S=${summary.scope.mc_scenarios}、シード=${summary.scope.stability_seeds.join(",")}）`,
+                    `Estabilidad Monte Carlo (S=${summary.scope.mc_scenarios}, semillas=${summary.scope.stability_seeds.join(",")})`
                   )}
                 </div>
                 <div className="cc-num mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-secondary">
@@ -495,7 +505,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
         )}
       >
         <form
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:items-end"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-7 lg:items-end"
           onSubmit={(e) => {
             e.preventDefault();
             void runReplay();
@@ -553,10 +563,10 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
           </FieldControl>
 
           <FieldControl id={scenariosId} label={tx("MC / Seed", "MC 场景 / 种子")}>
-            <div className="flex gap-1.5">
+            <div className="flex gap-2">
               <input
                 id={scenariosId}
-                aria-label="MC Scenarios"
+                aria-label={tx("MC Scenarios", "模拟情景", "模擬情境", "MC シナリオ", "Escenarios MC")}
                 type="number"
                 min="16"
                 max="512"
@@ -567,7 +577,7 @@ export function StochasticPanel({ zh: _zh }: { zh: boolean }) {
               />
               <input
                 id={seedId}
-                aria-label="Random Seed"
+                aria-label={tx("Random Seed", "随机种子", "隨機種子", "乱数シード", "Semilla aleatoria")}
                 type="number"
                 min="0"
                 max="999999"

@@ -215,12 +215,12 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         cost: Number(optResult.cp_sat.total_upgrade_cost_usd.toFixed(2)),
       },
       {
-        strategy: "Bang-for-Buck",
+        strategy: tx("Bang-for-Buck", "性价比优先", "性價比優先"),
         savings: Number((optResult.bang_for_buck_greedy?.expected_savings_usd ?? 0).toFixed(2)),
         cost: Number((optResult.bang_for_buck_greedy?.total_upgrade_cost_usd ?? 0).toFixed(2)),
       },
       {
-        strategy: "Risk-First",
+        strategy: tx("Risk-First", "风险优先", "風險優先"),
         savings: Number((optResult.risk_first_greedy?.expected_savings_usd ?? 0).toFixed(2)),
         cost: Number((optResult.risk_first_greedy?.total_upgrade_cost_usd ?? 0).toFixed(2)),
       },
@@ -228,7 +228,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
       (_, i) =>
         [true, optResult.bang_for_buck_greedy?.feasible, optResult.risk_first_greedy?.feasible][i]
     );
-  }, [optResult]);
+  }, [optResult, tx]);
 
   const activeScopeLabel = customOrders
     ? `CSV (${customFilename})`
@@ -239,7 +239,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         : tx("Public DataCo cohort", "公开 DataCo 高风险队列", "公開 DataCo 高風險佇列");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Multi-Order Batch CP-SAT Optimizer */}
       <Panel
         title={t.batchTitle}
@@ -277,7 +277,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         }
       >
         {/* Batch Scope & Human Approval Notice */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-divider bg-field px-3.5 py-2.5 text-xs lg:flex-nowrap">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-divider bg-field px-3.5 py-2.5 text-xs lg:flex-nowrap">
           <div className="min-w-0 flex-1 text-secondary">
             <strong className="text-ink">{activeScopeLabel}</strong> —{" "}
             {tx(
@@ -286,7 +286,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
               "按一單一艙位情景模擬，示例費用與運力與 DSV 內部資料無關。批次結果由佇列／回放日決定。"
             )}
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded border border-warning bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning whitespace-nowrap">
+          <span className="inline-flex max-w-full items-center gap-2 rounded border border-warning bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning sm:whitespace-nowrap">
             <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {tx(
               "Human Sign-Off Required · Zero Auto-Booking",
@@ -297,7 +297,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
         </div>
 
         {/* 3-Column Grouped Controls */}
-        <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-divider bg-field p-4 lg:grid-cols-3">
+        <div className="mb-5 grid grid-cols-1 gap-4 rounded-lg border border-divider bg-field p-4 lg:grid-cols-3">
           {/* Group 1: Cohort / Replay Day & Regime Presets */}
           <div className="space-y-3">
             <div className="text-xs font-semibold text-ink">
@@ -308,7 +308,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
               )}
             </div>
             {!customOrders && !isFallbackData && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {["", "2017-09-11", "2017-09-26"].map((day, i) => (
                   <button
                     key={day}
@@ -347,7 +347,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
               className="space-y-2 pt-1"
             >
               <div className="text-xs text-muted">{t.regimeBoundaryLabel}</div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   aria-pressed={selectionStrategy === "top_risk"}
@@ -466,7 +466,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                 "3. 運力與截單硬性約束"
               )}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               <FieldControl
                 id="cutoff-hour-input"
                 label={tx("Same-Day Cut-Off (h)", "当日达截单 (h)", "當日達截單 (h)")}
@@ -597,7 +597,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
             {!optResult.cp_sat && (
               <div
                 role="alert"
-                className="rounded-xl border border-danger bg-danger-bg p-4 text-xs text-ink"
+                className="rounded-lg border border-danger/40 bg-danger-bg p-4 text-xs text-ink"
               >
                 <div className="mb-1.5 flex items-center gap-2 font-semibold text-danger">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -620,7 +620,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
             {optResult.cp_sat && (
               <>
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl border border-divider bg-field p-4">
+                  <div className="rounded-lg border border-divider bg-field p-4">
                     <h3 className="mb-2 text-xs font-semibold text-ink">
                       {t.savingsChartTitle}
                     </h3>
@@ -634,7 +634,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                           <XAxis dataKey="strategy" interval={0} tick={CHART_AXIS_TICK} />
                           <YAxis tick={CHART_AXIS_TICK} />
                           <Tooltip
-                            cursor={{ fill: "rgba(104, 134, 157, 0.14)" }}
+                            cursor={{ fill: "rgba(29, 78, 216, 0.06)" }}
                             {...CHART_TOOLTIP_STYLE}
                           />
                           <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.tickInk }} />
@@ -673,7 +673,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-divider bg-field p-4">
+                  <div className="rounded-lg border border-divider bg-field p-4">
                     <h3 className="mb-2 text-xs font-semibold text-ink">
                       {t.sensitivityTitle}
                     </h3>
@@ -688,7 +688,7 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                               CP-SAT
                             </th>
                             <th scope="col" className="text-right">
-                              Bang-for-Buck
+                              {tx("Bang-for-Buck", "性价比优先", "性價比優先")}
                             </th>
                             <th scope="col" className="text-right">
                               {t.colGain}
@@ -726,17 +726,17 @@ export function DecisionOptimizerPage({ metrics, customOrders, customFilename }:
                       </table>
                     </div>
                     <p className="mt-2.5 text-xs leading-5 text-muted">
-                      Integer scaling:{" "}
+                      {tx("Integer scaling", "整数缩放", "整數縮放", "整数換算", "Escala entera")} ·{" "}
                       <code className="font-mono text-secondary">
                         COST_SCALE = {optResult.solver_metadata.cost_scale}
                       </code>{" "}
-                      (exact USD cents). Keep-current (cost=$0) is always included so budget=$0 remains valid.
+                      {tx("(exact USD cents). Keeping the current plan costs $0, so a $0 budget is valid.", "精确到美分。保留原方案成本为零，允许零预算。", "精確至美分。保留原方案成本為零，允許零預算。", "米セント単位。現状維持は無料のため予算ゼロも有効です。", "En centavos. Mantener el plan no cuesta nada y admite un presupuesto de cero.")}
                     </p>
                   </div>
                 </div>
 
                 {optResult.allocations.some((a) => a.upgraded) && (
-                  <details className="cc-details rounded-xl border border-divider bg-field px-4 py-3 text-xs">
+                  <details className="cc-details rounded-lg border border-divider bg-field px-4 py-3 text-xs">
                     <summary className="font-semibold text-ink">
                       {t.viewAllocations(optResult.cp_sat.upgraded_orders)}
                     </summary>

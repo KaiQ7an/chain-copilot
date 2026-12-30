@@ -101,7 +101,7 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
       )}
     >
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           void run();
@@ -230,7 +230,7 @@ export function Dispatch({ zh: _zh }: { zh: boolean }) {
             </table>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3" data-testid="waves">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3" data-testid="waves">
             {result[key].waves.map((w) => (
               <div
                 key={w.end}

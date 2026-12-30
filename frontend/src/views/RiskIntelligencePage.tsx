@@ -62,7 +62,7 @@ interface Props {
   onOpenOptimizer: () => void;
 }
 
-function shortFeatureLabel(feature: string, isZhCN: boolean, isZhTW: boolean): string {
+function shortFeatureLabel(feature: string, lang: string): string {
   const zhMap: Record<string, [string, string]> = {
     "Days for shipment (scheduled)": ["计划发货天数", "計畫發貨天數"],
     "Order Item Discount Rate": ["折扣率", "折扣率"],
@@ -79,9 +79,9 @@ function shortFeatureLabel(feature: string, isZhCN: boolean, isZhTW: boolean): s
     Longitude: ["经度", "經度"],
     Sales: ["销售额", "銷售額"],
   };
-  if (isZhCN || isZhTW) {
+  if (lang.startsWith("zh")) {
     const pair = zhMap[feature];
-    if (pair) return isZhTW ? pair[1] : pair[0];
+    if (pair) return lang === "zh-TW" ? pair[1] : pair[0];
   }
   const enMap: Record<string, string> = {
     "Days for shipment (scheduled)": "Sched. Days",
@@ -96,6 +96,17 @@ function shortFeatureLabel(feature: string, isZhCN: boolean, isZhTW: boolean): s
     order_dayofweek: "Order Weekday",
     order_month: "Order Month",
   };
+  const translated: Record<string, [string, string]> = {
+    "Sched. Days": ["予定日数", "Días previstos"], "Discount Rate": ["割引率", "Descuento"],
+    "Unit Price": ["単価", "Precio"], "Item Qty": ["数量", "Cantidad"],
+    "Cust. Segment": ["顧客層", "Segmento"], Department: ["部門", "División"],
+    Category: ["分類", "Categoría"], "Order Region": ["地域", "Región"],
+    "Ship Mode": ["配送方法", "Envío"], "Order Weekday": ["曜日", "Día"],
+    "Order Month": ["注文月", "Mes"], Latitude: ["緯度", "Latitud"],
+    Longitude: ["経度", "Longitud"], Sales: ["売上", "Ventas"],
+  };
+  const pair = translated[enMap[feature] ?? feature];
+  if (pair && (lang === "ja" || lang === "es")) return pair[lang === "ja" ? 0 : 1];
   return enMap[feature] ?? (feature.length > 16 ? `${feature.slice(0, 15)}…` : feature);
 }
 
@@ -112,10 +123,9 @@ export function RiskIntelligencePage({
   onOpenCopilot,
   onOpenOptimizer,
 }: Props) {
-  const { t, lang } = useI18n();
+  const { t, lang, tx } = useI18n();
   const isZhCN = lang === "zh-CN";
   const isZhTW = lang === "zh-TW";
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
 
   const tableCaptionId = useId();
   const searchId = useId();
@@ -154,7 +164,9 @@ export function RiskIntelligencePage({
       : tx(
           `Reset to Offline Fixture (${customFilename ?? "CSV"}: ${customOrders?.length ?? 0})`,
           `恢复离线同构样本（${customFilename ?? "CSV"}：${customOrders?.length ?? 0} 单）`,
-          `恢復離線同構樣本（${customFilename ?? "CSV"}：${customOrders?.length ?? 0} 單）`
+          `恢復離線同構樣本（${customFilename ?? "CSV"}：${customOrders?.length ?? 0} 單）`,
+          `標本に戻す（${customFilename ?? "CSV"}：${customOrders?.length ?? 0}）`,
+          `Restablecer muestra (${customFilename ?? "CSV"}: ${customOrders?.length ?? 0})`
         );
 
   useEffect(() => {
@@ -180,9 +192,10 @@ export function RiskIntelligencePage({
     };
   }, [expandedOrderId, inspectCache, customOrders]);
 
+  const [entryOrder] = useState(selectedOrderId);
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return activeOrders.filter((o) => {
+    const matches = activeOrders.filter((o) => {
       if (riskFilter !== "ALL" && o.risk_level !== riskFilter) return false;
       if (!q) return true;
       return (
@@ -193,7 +206,10 @@ export function RiskIntelligencePage({
         o["Shipping Mode"].toLowerCase().includes(q)
       );
     });
-  }, [activeOrders, search, riskFilter]);
+    const index = matches.findIndex(o => o.order_id === entryOrder);
+    if (index >= 30) matches.unshift(...matches.splice(index, 1));
+    return matches;
+  }, [activeOrders, search, riskFilter, entryOrder]);
 
   const handleCsvUpload = async (file: File) => {
     setUploading(true);
@@ -253,7 +269,9 @@ export function RiskIntelligencePage({
             subtext={tx(
               `Calibrated late prob ≥70% (${activeDatasetBadge})`,
               `校准延误概率 ≥70%（${activeDatasetBadge}）`,
-              `校準延誤機率 ≥70%（${activeDatasetBadge}）`
+              `校準延誤機率 ≥70%（${activeDatasetBadge}）`,
+              `較正済み遅延確率 ≥70%（${activeDatasetBadge}）`,
+              `Riesgo calibrado ≥70% (${activeDatasetBadge})`
             )}
             icon={<ShieldAlert className="h-4 w-4 text-danger" aria-hidden="true" />}
             tone="danger"
@@ -275,7 +293,7 @@ export function RiskIntelligencePage({
       {/* Unified Triage Panel with Single Consolidated Toolbar */}
       <Panel title={t.triageTitle} subtitle={t.triageSubtitle}>
         {/* Consolidated Data Source, CSV Upload, Search & Risk Tier Filter Bar */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-divider bg-field p-3 text-xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-divider bg-field p-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded border border-divider bg-surface px-2.5 py-1 font-mono text-xs text-secondary">
               {activeDatasetBadge}
@@ -331,7 +349,7 @@ export function RiskIntelligencePage({
                 )}
               </span>
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-secondary"
                 aria-hidden="true"
               />
               <input
@@ -388,7 +406,7 @@ export function RiskIntelligencePage({
         )}
 
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-divider bg-field p-4 text-xs text-secondary">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-divider bg-field p-4 text-xs text-secondary">
             <span>
               {tx(
                 "No orders match the current search or risk filter.",
@@ -467,19 +485,19 @@ export function RiskIntelligencePage({
                             type="button"
                             aria-expanded={isExpanded}
                             onClick={() => toggleExpand(order.order_id)}
-                            className="inline-flex items-center gap-1.5 text-left text-ink hover:text-accent"
+                            className="inline-flex items-center gap-2 text-left text-ink hover:text-accent"
                           >
                             {isExpanded ? (
                               <ChevronDown className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                             ) : (
-                              <ChevronRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                              <ChevronRight className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
                             )}
                             <span>{order.order_id}</span>
                           </button>
                         </th>
                         <td data-label={t.colRegionMarket} className="whitespace-nowrap px-3 py-2.5 text-xs text-secondary">
                           {order["Order Region"]}
-                          <span className="ml-1.5 text-muted">{order.Market}</span>
+                          <span className="ml-1.5 text-secondary">{order.Market}</span>
                         </td>
                         <td data-label={t.colShippingMode} className="whitespace-nowrap px-3 py-2.5 text-xs text-ink">
                           {order["Shipping Mode"]}
@@ -492,7 +510,7 @@ export function RiskIntelligencePage({
                         </td>
                         <td data-label={t.colCalRisk} className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs">
                           <div className="font-semibold text-ink">{calPct.toFixed(1)}%</div>
-                          <div className="text-xs text-muted">
+                          <div className="text-xs text-secondary">
                             {tx("raw", "原始", "原始")} {rawPct.toFixed(1)}%
                           </div>
                         </td>
@@ -504,7 +522,8 @@ export function RiskIntelligencePage({
                                 ? { High: "高風險", Medium: "中風險", Low: "低風險" }
                                 : isZhCN
                                   ? { High: "高风险", Medium: "中风险", Low: "低风险" }
-                                  : undefined
+                                  : lang === "ja" ? { High: "高", Medium: "中", Low: "低" }
+                                  : lang === "es" ? { High: "Alto", Medium: "Medio", Low: "Bajo" } : undefined
                             }
                           />
                         </td>
@@ -523,7 +542,7 @@ export function RiskIntelligencePage({
                       {isExpanded && (
                         <tr className="bg-canvas hover:!bg-canvas">
                           <td colSpan={8} className="p-0 hover:!bg-canvas">
-                            <div className="sticky left-0 max-w-[calc(100vw-3rem)] border-t border-divider p-4 lg:max-w-[calc(100vw-18rem)]">
+                            <div className="sticky left-0 max-w-full border-t border-divider p-4">
                               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
                                 <span>
                                   <strong className="font-mono text-ink">{order.order_id}</strong>{" "}
@@ -532,7 +551,7 @@ export function RiskIntelligencePage({
                                     {calPct.toFixed(1)}%
                                   </strong>
                                 </span>
-                                <span className="text-muted">
+                                <span className="text-secondary">
                                   {tx(
                                     "SHAP explains model behavior only — not causal intervention effects.",
                                     "SHAP 仅解释预测模型输出，不代表因果干预效果。",
@@ -542,7 +561,7 @@ export function RiskIntelligencePage({
                               </div>
 
                               {inspectLoading && !detail ? (
-                                <div role="status" className="py-4 text-center text-xs text-muted">
+                                <div role="status" className="py-4 text-center text-xs text-secondary">
                                   {t.computingShap}
                                 </div>
                               ) : detail ? (
@@ -555,8 +574,8 @@ export function RiskIntelligencePage({
                                           <h3 className="text-xs font-semibold text-ink">
                                             {t.actionableShapTitle}
                                           </h3>
-                                          <p className="text-xs text-muted">
-                                            {detail.prediction.actionable_shap.group_label}
+                                          <p className="text-xs text-secondary">
+                                            {tx(detail.prediction.actionable_shap.group_label, "运输方式与计划天数", "運輸方式與計畫天數", "配送方法と予定日数", "Envío y plazo previsto")}
                                           </p>
                                         </div>
                                         <span className="cc-num rounded border border-divider bg-field px-2 py-0.5 font-mono text-xs font-semibold text-ink">
@@ -577,9 +596,9 @@ export function RiskIntelligencePage({
                                           >
                                             <div className="min-w-0">
                                               <span className="font-medium text-ink" title={comp.feature}>
-                                                {shortFeatureLabel(comp.feature, isZhCN, isZhTW)}
+                                                {shortFeatureLabel(comp.feature, lang)}
                                               </span>
-                                              <span className="ml-2 font-mono text-muted">
+                                              <span className="ml-2 font-mono text-secondary">
                                                 = {String(comp.value)}
                                               </span>
                                             </div>
@@ -608,7 +627,7 @@ export function RiskIntelligencePage({
                                           <BarChart
                                             data={detail.prediction.contextual_shap.map((c) => ({
                                               ...c,
-                                              shortFeature: shortFeatureLabel(c.feature, isZhCN, isZhTW),
+                                              shortFeature: shortFeatureLabel(c.feature, lang),
                                             }))}
                                             layout="vertical"
                                             margin={{ top: 4, right: 16, left: 6, bottom: 4 }}
@@ -618,16 +637,16 @@ export function RiskIntelligencePage({
                                               stroke={CHART_COLORS.grid}
                                               horizontal={false}
                                             />
-                                            <XAxis type="number" tick={CHART_AXIS_TICK} />
+                                            <XAxis type="number" stroke={CHART_COLORS.axisLine} tick={CHART_AXIS_TICK} />
                                             <YAxis
                                               type="category"
                                               dataKey="shortFeature"
                                               interval={0}
                                               width={108}
-                                              tick={CHART_AXIS_TICK}
+                                              stroke={CHART_COLORS.axisLine} tick={CHART_AXIS_TICK}
                                             />
                                             <Tooltip
-                                              cursor={{ fill: "rgba(104, 134, 157, 0.14)" }}
+                                              cursor={{ fill: "rgba(29, 78, 216, 0.06)" }}
                                               {...CHART_TOOLTIP_STYLE}
                                               labelFormatter={(_label, payload) => {
                                                 const item = payload?.[0]?.payload as
@@ -692,7 +711,7 @@ export function RiskIntelligencePage({
                                           >
                                             <div className="flex items-center justify-between font-semibold text-ink">
                                               <span>{cf.counterfactual_shipping_mode}</span>
-                                              <span className="font-mono text-xs text-muted">
+                                              <span className="font-mono text-xs text-secondary">
                                                 {cf.derived_scheduled_days}
                                                 {t.schedSuffix}
                                               </span>
@@ -704,7 +723,7 @@ export function RiskIntelligencePage({
                                               <span
                                                 className={`text-xs ${
                                                   isBase
-                                                    ? "text-muted"
+                                                    ? "text-secondary"
                                                     : cf.calibrated_prob_delta <= 0
                                                       ? "text-success"
                                                       : "text-danger"
@@ -721,8 +740,12 @@ export function RiskIntelligencePage({
                                         );
                                       })}
                                     </div>
-                                    <p className="mt-2 text-xs text-muted">
-                                      {detail.confounding_caveat}
+                                    <p className="mt-2 text-xs text-secondary">
+                                      {tx(detail.confounding_caveat,
+                                        "DataCo 历史关联不代表因果效应。订单选择和紧急程度可能造成混杂，SLA 也会改变。校准端点不是保证，SHAP 仅解释原始分数。",
+                                        "DataCo 歷史關聯不代表因果效應。訂單選擇和緊急程度可能造成混雜，SLA 也會改變。校準端點並非保證，SHAP 僅解釋原始分數。",
+                                        "DataCo の相関は因果効果を示しません。選択と緊急度に交絡があり、SLA も変わります。較正端点は保証ではなく、SHAP は元の値のみ説明します。",
+                                        "La asociación histórica de DataCo no prueba causalidad. La selección y la urgencia pueden sesgarla y cambia el SLA. La calibración no garantiza resultados. SHAP solo explica valores originales.")}
                                     </p>
                                   </div>
                                 </div>
@@ -739,7 +762,7 @@ export function RiskIntelligencePage({
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
           <span>{t.showingOrders(Math.min(30, filteredOrders.length), filteredOrders.length)}</span>
           <span>
             {t.targetLabel}: <code className="font-mono text-secondary">Late_delivery_risk</code>
@@ -750,10 +773,10 @@ export function RiskIntelligencePage({
       {/* Methodology & Calibration Evidence (Default Collapsed with Live Summary Strip) */}
       <details
         open={methodologyOpen}
-        className="cc-details rounded-xl border border-divider bg-surface p-4 sm:p-5"
+        className="cc-details cc-card p-4 sm:p-4"
         onToggle={(e) => setMethodologyOpen(e.currentTarget.open)}
       >
-        <summary className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-ink">
+        <summary className="flex flex-wrap items-center justify-between gap-4 text-sm font-semibold text-ink">
           <span>{t.methodologySummary}</span>
           <span className="cc-num flex flex-wrap items-center gap-2 font-mono text-xs font-normal text-secondary">
             <span className="rounded border border-divider bg-field px-2 py-0.5">

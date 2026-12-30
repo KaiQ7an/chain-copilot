@@ -1071,18 +1071,19 @@ function SlotStatusBadge({
   status: SlotStatus;
   tx: (en: string, cn: string, tw?: string) => string;
 }) {
-  const styles: Record<SlotStatus, string> = {
-    AVAILABLE: "border-success bg-success-bg text-success",
-    LOW_STOCK: "border-warning bg-warning-bg text-warning",
-    SOLD_OUT: "border-danger bg-danger-bg text-danger",
-    CANCELLED: "border-danger bg-danger-bg text-danger",
-    UNKNOWN_AVAILABLE: "border-control-line bg-raised text-ink",
+  const dotColor: Record<SlotStatus, string> = {
+    AVAILABLE: "bg-success",
+    LOW_STOCK: "bg-warning",
+    SOLD_OUT: "bg-danger",
+    CANCELLED: "bg-danger",
+    UNKNOWN_AVAILABLE: "bg-accent",
   };
   return (
     <span
       title={status}
-      className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${styles[status]}`}
+      className="inline-flex items-center gap-2 text-xs font-medium text-ink whitespace-nowrap"
     >
+      <span className={`cc-dot ${dotColor[status]}`} aria-hidden="true" />
       {statusDisplayLabel(status, tx)}
     </span>
   );
@@ -1108,11 +1109,11 @@ function SeverityBadge({
   severity: AlertSeverity;
   tx: (en: string, cn: string, tw?: string) => string;
 }) {
-  const styles: Record<AlertSeverity, string> = {
-    critical: "border-danger bg-danger-bg text-danger",
-    high: "border-warning bg-warning-bg text-warning",
-    medium: "border-control-line bg-raised text-ink",
-    info: "border-divider bg-field text-secondary",
+  const dotColor: Record<AlertSeverity, string> = {
+    critical: "bg-danger",
+    high: "bg-warning",
+    medium: "bg-accent",
+    info: "bg-control-line",
   };
   const labels: Record<AlertSeverity, { en: string; cn: string; tw: string }> = {
     critical: { en: "Critical", cn: "严重", tw: "嚴重" },
@@ -1121,7 +1122,8 @@ function SeverityBadge({
     info: { en: "Info", cn: "提示", tw: "提示" },
   };
   return (
-    <span className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium ${styles[severity]}`}>
+    <span className="inline-flex items-center gap-2 text-xs font-medium text-ink whitespace-nowrap">
+      <span className={`cc-dot ${dotColor[severity]}`} aria-hidden="true" />
       {tx(labels[severity].en, labels[severity].cn, labels[severity].tw)}
     </span>
   );
@@ -1150,6 +1152,42 @@ function getLocalizedScenarioCopy(
 ): LocalizedScenarioCopy | null {
   const isTW = lang === "zh-TW";
   const isCN = lang === "zh-CN";
+  if (lang === "ja" || lang === "es") {
+    const local = (ja: string, es: string) => lang === "ja" ? ja : es;
+    if (scenarioId === "scenario_01_capacity_shortage") return {
+      trigger: local("船腹レーダー・遅延リスク", "Radar de cupos y riesgo de retraso"),
+      summary: local("OCEAN-ALPHA の 6 TEU が完売。優先 6 件に対し BETA は 7 TEU (+$210/FEU)、GAMMA は 4 TEU (+$670/FEU)。", "OCEAN-ALPHA agotó 6 TEU. Para seis pedidos prioritarios BETA ofrece 7 TEU (+$210/FEU) y GAMMA 4 TEU (+$670/FEU)."),
+      primaryRisk: local("手動予約前に 15～30 分で売り切れる可能性があります。", "Los cupos podrían agotarse en 15–30 minutos antes de reservar manualmente."),
+      rationale: [local("BETA の信頼性は 91%、出航は 1 日遅れ。スポット比で $1,840 削減。", "BETA ofrece 91 % de fiabilidad, un día de retraso y $1.840 de ahorro frente a la tarifa puntual.")],
+      approvals: [
+        { role: local("海運責任者", "Supervisor marítimo"), item: local("船社変更と S/O 再発行", "Cambio de naviera y reemisión de S/O"), trigger: local("締切前 72 時間以内", "A 72 h del cierre") },
+        { role: local("顧客担当", "Atención al cliente"), item: local("出航日変更の通知", "Comunicar el cambio de salida"), trigger: local("予約後の変更", "Cambio tras la reserva") },
+        { role: local("通関担当", "Agente de aduanas"), item: local("混載書類を再照合", "Verificar manifiestos LCL"), trigger: local("搬入前の船社変更", "Cambio antes de la entrada") },
+      ],
+    };
+    if (scenarioId === "scenario_02_demand_surge") return {
+      trigger: local("需要急増・容量飽和", "Demanda y saturación"),
+      summary: local("需要が 1.56～2.20 倍。日次 24 枠の予約と動的配車を比較。", "La demanda se multiplica por 1,56–2,20. Se comparan 24 reservas diarias con asignación dinámica."),
+      primaryRisk: local("純利益率は依然 −0.23%～−0.28%。", "El margen sigue negativo entre −0,23 % y −0,28 %."),
+      rationale: [local("予備枠と CP-SAT により日次 $1,575.85 削減、履行率 +10.47 ポイント。", "Reservas y CP-SAT ahorran $1.575,85 al día y mejoran el cumplimiento 10,47 puntos.")],
+      approvals: [
+        { role: local("航路責任者", "Gerente de ruta"), item: local("日次 $192 の予約", "Autorizar $192 diarios"), trigger: local("継続予約", "Reserva recurrente") },
+        { role: local("営業責任者", "Dirección comercial"), item: local("繁忙期加算を検討", "Evaluar recargo de temporada"), trigger: local("赤字予測", "Margen negativo") },
+        { role: local("運用責任者", "Supervisor de operaciones"), item: local("緊急時の予算増額", "Aprobar el aumento urgente de presupuesto"), trigger: local("日次 $1,200 到達", "Límite de $1.200 al día") },
+      ],
+    };
+    return {
+      trigger: local("欠航・混載再調整", "Cancelación y reasignación LCL"),
+      summary: local("701W 欠航で予備枠も無効。代替船・分割・翌週便・航空便を比較。", "La cancelación de 701W anuló las reservas. Se comparan navieras, división, aplazamiento y avión."),
+      primaryRisk: local("予約固定費用 $20,901.41 は静的方式 $20,834.57 を超えます。", "La reserva fija cuesta $20.901,41 frente a $20.834,57 de la regla estática."),
+      rationale: [local("代替船で分散し、航空便は書面承認済みの VIP 貨物（450 kg 未満）に限定。", "Diversificar navieras y limitar el avión a carga VIP de menos de 450 kg con autorización escrita.")],
+      approvals: [
+        { role: local("運用責任者", "Gerente de operaciones"), item: local("航空便と予算超過の承認", "Autorizar avión y exceso"), trigger: local("航空便または $150 超", "Avión o más de $150") },
+        { role: local("荷主", "Expedidor"), item: local("追加料金または 7 日延期を承認", "Aceptar recargo o demora de 7 días"), trigger: local("料金・納期変更", "Cambio de tarifa o plazo") },
+        { role: local("倉庫・通関責任者", "Supervisor de almacén y aduanas"), item: local("貨物分割と書類再提出を承認", "Aprobar división y reenvío de manifiestos"), trigger: local("積載後の分割・欠航", "División o cancelación tras la carga") },
+      ],
+    };
+  }
   if (!isCN && !isTW) return null;
 
   if (scenarioId === "scenario_01_capacity_shortage") {
@@ -1390,7 +1428,7 @@ export function CarrierSlotRadarPanel({
   const isZhTW = lang === "zh-TW";
   const zh = lang.startsWith("zh");
   const zhField = (en: string, zhText: string) =>
-    zh ? (isZhTW ? toTraditionalZh(zhText) : zhText) : en;
+    zh ? (isZhTW ? toTraditionalZh(zhText) : zhText) : tx(en, zhText);
 
   const [workflow, setWorkflow] = useState<FreightWorkflowResponse>(FALLBACK_WORKFLOW);
   const [scenarios, setScenarios] = useState<DemoScenario[]>(FALLBACK_SCENARIOS);
@@ -1567,7 +1605,9 @@ export function CarrierSlotRadarPanel({
       setSimMessage(
         tx(
           `Simulated release transition: OCEAN-ALPHA 40HQ moved SOLD_OUT (0 TEU) → AVAILABLE (5 TEU); ${nextRadar.summary.suppressed_by_cooldown} suppressed by 30m cooldown.`,
-          `已模拟放舱跃迁：OCEAN-ALPHA 40HQ 由已售罄 (0 TEU) 变为可订舱 (5 TEU)；冷却抑制 ${nextRadar.summary.suppressed_by_cooldown} 条。`
+          `已模拟放舱跃迁：OCEAN-ALPHA 40HQ 由已售罄 (0 TEU) 变为可订舱 (5 TEU)；冷却抑制 ${nextRadar.summary.suppressed_by_cooldown} 条。`, undefined,
+          `放出模擬：OCEAN-ALPHA 40HQ 満席 → 5 TEU。30 分以内の ${nextRadar.summary.suppressed_by_cooldown} 件を抑制。`,
+          `Simulación OCEAN-ALPHA 40HQ de 0 a 5 TEU. Se omitieron ${nextRadar.summary.suppressed_by_cooldown} avisos en 30 min.`
         )
       );
     } catch {
@@ -1631,6 +1671,7 @@ export function CarrierSlotRadarPanel({
   const showRadar = viewMode === "all" || viewMode === "radar";
   const scenarioLinks = SCENARIO_DEEP_LINKS[activeScenario.scenario_id] ?? [];
   const locCopy = getLocalizedScenarioCopy(activeScenario.scenario_id, lang);
+  const evidence = (text: string) => tx(cleanBackticks(text), cleanBackticks(text), cleanBackticks(text));
 
   return (
     <div className="space-y-4 text-ink">
@@ -1668,7 +1709,7 @@ export function CarrierSlotRadarPanel({
             }
           >
             {/* 3 Equal-Width Scenario Selectors */}
-            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               {scenarios.map((sc) => {
                 const active = sc.scenario_id === activeScenario.scenario_id;
                 const meta = scenarioShortMeta(sc.scenario_id, lang);
@@ -1696,8 +1737,8 @@ export function CarrierSlotRadarPanel({
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       )}
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-ink">{meta.title}</div>
-                    <div className="mt-0.5 text-xs text-secondary">{meta.trigger}</div>
+                    <div className="mt-1 text-sm font-semibold text-ink">{tx(meta.title, meta.title, meta.title)}</div>
+                    <div className="mt-0.5 text-xs text-secondary">{tx(meta.trigger, meta.trigger, meta.trigger)}</div>
                   </button>
                 );
               })}
@@ -1706,15 +1747,17 @@ export function CarrierSlotRadarPanel({
             {/* Live screen-reader announcement on scenario change */}
             <div className="sr-only" aria-live="polite">
               {tx(
-                `Selected scenario: ${activeScenario.title}. Recommended: ${recommendedOption.label}. Approval: ${recommendedOption.approval_level}.`,
-                `当前已选场景：${activeScenario.title_zh}，推荐方案：${recommendedOption.label_zh}，审批层级：${recommendedOption.approval_level}`,
-                `目前所選場景：${zhField(activeScenario.title, activeScenario.title_zh)}，推薦方案：${zhField(recommendedOption.label, recommendedOption.label_zh)}，審批層級：${recommendedOption.approval_level}`
+                `Selected scenario: ${zhField(activeScenario.title, activeScenario.title_zh)}. Recommended: ${zhField(recommendedOption.label, recommendedOption.label_zh)}. Approval: ${tx(recommendedOption.approval_level, recommendedOption.approval_level)}.`,
+                `当前已选场景：${activeScenario.title_zh}，推荐方案：${recommendedOption.label_zh}，审批层级：${tx(recommendedOption.approval_level, recommendedOption.approval_level)}`,
+                `目前所選場景：${zhField(activeScenario.title, activeScenario.title_zh)}，推薦方案：${zhField(recommendedOption.label, recommendedOption.label_zh)}，審批層級：${tx(recommendedOption.approval_level, recommendedOption.approval_level)}`,
+                `選択：${zhField(activeScenario.title, activeScenario.title_zh)}。推奨：${zhField(recommendedOption.label, recommendedOption.label_zh)}。承認：${tx(recommendedOption.approval_level, recommendedOption.approval_level)}。`,
+                `Caso ${zhField(activeScenario.title, activeScenario.title_zh)}. Recomendación ${zhField(recommendedOption.label, recommendedOption.label_zh)}. Aprobación ${tx(recommendedOption.approval_level, recommendedOption.approval_level)}.`
               )}
             </div>
 
             {/* Executive Decision Summary Card (Fits cleanly within 1366x768 fold!) */}
-            <div className="mt-3 rounded-xl border border-divider bg-field p-3.5">
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div className="mt-3 rounded-lg border border-divider bg-field p-3.5">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="space-y-1.5 lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span className="font-mono font-semibold text-accent">
@@ -1767,7 +1810,7 @@ export function CarrierSlotRadarPanel({
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between gap-2.5 border-t border-divider pt-2.5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                <div className="flex flex-col justify-between gap-2 border-t border-divider pt-2.5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-medium text-muted">
@@ -1804,7 +1847,7 @@ export function CarrierSlotRadarPanel({
               {/* 1. What Happened */}
               <div className="rounded-lg border border-divider bg-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted">
-                  <span className="inline-flex items-center gap-1.5 text-ink">
+                  <span className="inline-flex items-center gap-2 text-ink">
                     <Info className="h-4 w-4 text-accent" aria-hidden="true" />
                     {tx("1. What Happened", "1. 事件概况", "1. 事件概況")}
                   </span>
@@ -1818,13 +1861,13 @@ export function CarrierSlotRadarPanel({
                     <span className="font-medium text-ink">
                       {tx("Affected Volume: ", "受影响货量：", "受影響貨量：")}
                     </span>
-                    {cleanBackticks(activeScenario.what_happened.affected_volume)}
+                    {evidence(activeScenario.what_happened.affected_volume)}
                   </div>
                   <div className="text-danger">
                     <span className="font-medium">
                       {tx("Unmitigated Baseline: ", "无补救基线影响：", "無補救基線影響：")}
                     </span>
-                    {cleanBackticks(activeScenario.what_happened.baseline_impact)}
+                    {evidence(activeScenario.what_happened.baseline_impact)}
                   </div>
                 </div>
               </div>
@@ -1833,7 +1876,7 @@ export function CarrierSlotRadarPanel({
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
                 <div className="rounded-lg border border-divider bg-surface p-4 xl:col-span-8">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
                       <Compass className="h-4 w-4 text-accent" aria-hidden="true" />
                       {tx("2. Quantified Options Comparison", "2. 量化备选方案对比")}
                     </h3>
@@ -1875,7 +1918,7 @@ export function CarrierSlotRadarPanel({
                             className={opt.recommended ? "bg-raised" : ""}
                           >
                             <th scope="row" className="px-3 py-2.5 text-left font-normal">
-                              <div className="flex items-center gap-1.5 font-medium text-ink">
+                              <div className="flex items-center gap-2 font-medium text-ink">
                                 {opt.recommended && (
                                   <CheckCircle2
                                     className="h-3.5 w-3.5 shrink-0 text-success"
@@ -1959,16 +2002,17 @@ export function CarrierSlotRadarPanel({
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
-                  <p className="mt-2.5 text-xs leading-5 text-muted">
+                  <details className="mt-2 text-xs leading-5 text-muted" open={lang === "en"}>
+                    <summary>{tx("Raw audit notes", "审计原文", "稽核原文")}</summary>
                     {cleanBackticks(activeScenario.audit_grounding)}
-                  </p>
+                  </details>
                 </div>
               </div>
 
               {/* 3. Why Recommended + 4. Risks Borne + 5. Read-Only Mandatory Human Approvals */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className="rounded-lg border border-divider bg-field p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-success">
+                  <h3 className="flex items-center gap-2 text-xs font-semibold text-success">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {tx("3. Why Recommended", "3. 推荐依据")}
                   </h3>
@@ -1991,7 +2035,7 @@ export function CarrierSlotRadarPanel({
                 </div>
 
                 <div className="rounded-lg border border-divider bg-field p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-warning">
+                  <h3 className="flex items-center gap-2 text-xs font-semibold text-warning">
                     <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {tx("4. Risks Borne & Honest Limitations", "4. 承担风险与诚实局限", "4. 承擔風險與誠實局限")}
                   </h3>
@@ -2025,7 +2069,7 @@ export function CarrierSlotRadarPanel({
                 </div>
 
                 <div className="rounded-lg border border-divider bg-field p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <h3 className="flex items-center gap-2 text-xs font-semibold text-ink">
                     <ClipboardCheck className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                     {tx("5. Mandatory Human Approvals (Read-Only)", "5. 必须人工审批清单（只读）", "5. 必須人工審批清單（唯讀）")}
                   </h3>
@@ -2067,22 +2111,24 @@ export function CarrierSlotRadarPanel({
             title={tx("10-Step End-to-End Freight Forwarding Workflow", "海运货代十步全流程与系统映射")}
             subtitle={tx(
               `${workflow.lane_context} — Separates scenario-triggered steps from the step currently inspected.`,
-              `${workflow.lane_context} — 区分当前场景涉及步骤与当前查看步骤，点击任一步查看单证与审批边界。`
+              `${workflow.lane_context} — 区分当前场景涉及步骤与当前查看步骤，点击任一步查看单证与审批边界。`, undefined,
+              `${workflow.lane_context} · 対象工程と閲覧中の工程を区別します。`,
+              `${workflow.lane_context} · Se distinguen las etapas afectadas de la consultada.`
             )}
             right={
-              <div className="flex items-center gap-3 text-xs text-muted">
-                <span className="inline-flex items-center gap-1.5">
+              <div className="flex items-center gap-4 text-xs text-muted">
+                <span className="inline-flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
                   {tx("Triggered by scenario", "当前场景涉及")}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                   {tx("Inspecting", "正在查看")}
                 </span>
               </div>
             }
           >
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {workflow.steps.map((step) => {
                 const isSelected = step.step_number === activeStep.step_number;
                 const isScenarioActive = activeScenario.workflow_steps_triggered.includes(
@@ -2130,13 +2176,15 @@ export function CarrierSlotRadarPanel({
             </div>
 
             {/* Single Selected Step Detail Drawer */}
-            <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-divider bg-field p-4 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-divider bg-field p-4 lg:grid-cols-3">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Layers className="h-4 w-4 text-accent" aria-hidden="true" />
                   {tx(
-                    `Step ${activeStep.step_number}: ${activeStep.name}`,
-                    `步骤 ${activeStep.step_number}：${activeStep.name_zh}`
+                    `Step ${activeStep.step_number}: ${zhField(activeStep.name, activeStep.name_zh)}`,
+                    `步骤 ${activeStep.step_number}：${activeStep.name_zh}`, undefined,
+                    `工程 ${activeStep.step_number}：${zhField(activeStep.name, activeStep.name_zh)}`,
+                    `Etapa ${activeStep.step_number}: ${zhField(activeStep.name, activeStep.name_zh)}`
                   )}
                 </div>
                 <p className="text-xs leading-5 text-secondary">
@@ -2146,11 +2194,11 @@ export function CarrierSlotRadarPanel({
                   <span className="font-medium text-ink">
                     {tx("Owner: ", "负责岗位：")}
                   </span>
-                  {activeStep.primary_owner} ·{" "}
+                  {evidence(activeStep.primary_owner)} ·{" "}
                   <span className="font-medium text-ink">
                     {tx("Phase: ", "阶段：")}
                   </span>
-                  {activeStep.phase}
+                  {evidence(activeStep.phase)}
                 </div>
                 {onNavigate && (
                   <div className="flex flex-wrap gap-2 pt-2">
@@ -2178,9 +2226,9 @@ export function CarrierSlotRadarPanel({
                 </div>
                 <ul className="space-y-1 text-xs text-secondary">
                   {activeStep.input_documents.map((doc) => (
-                    <li key={doc} className="flex items-start gap-1.5">
+                    <li key={doc} className="flex items-start gap-2">
                       <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-                      <span>{doc}</span>
+                      <span>{evidence(doc)}</span>
                     </li>
                   ))}
                 </ul>
@@ -2189,9 +2237,9 @@ export function CarrierSlotRadarPanel({
                 </div>
                 <ul className="space-y-1 text-xs text-secondary">
                   {activeStep.automated_actions.map((act) => (
-                    <li key={act} className="flex items-start gap-1.5">
+                    <li key={act} className="flex items-start gap-2">
                       <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                      <span>{cleanBackticks(act)}</span>
+                      <span>{evidence(act)}</span>
                     </li>
                   ))}
                 </ul>
@@ -2199,16 +2247,16 @@ export function CarrierSlotRadarPanel({
 
               <div className="flex flex-col justify-between rounded-lg border border-warning bg-warning-bg p-3.5">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-warning">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-warning">
                     <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {tx("Human Approval Boundary", "人工审批边界")}
                   </div>
                   <p className="mt-2 text-xs leading-5 text-ink">
-                    {cleanBackticks(activeStep.human_approval_boundary)}
+                    {evidence(activeStep.human_approval_boundary)}
                   </p>
                 </div>
                 <div className="mt-3 border-t border-divider pt-2 text-xs text-secondary">
-                  {cleanBackticks(workflow.approval_governance_note)}
+                  {evidence(workflow.approval_governance_note)}
                 </div>
               </div>
             </div>
@@ -2222,8 +2270,8 @@ export function CarrierSlotRadarPanel({
       {showRadar && (
         <Panel className="!p-4">
           {/* Compact Single-Row Radar Toolbar (replaces multi-line title+subtitle block) */}
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-lg border border-divider bg-field p-0.5">
                 {(radar.available_lanes ?? ["CNTXG-DEHAM", "CNTXG-NLRTM"]).map((lane) => (
                   <button
@@ -2283,11 +2331,11 @@ export function CarrierSlotRadarPanel({
           )}
 
           {/* Compact 1-Row Summary Strip (keeps table header high in viewport) */}
-          <div className="cc-num mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="cc-num mb-3 grid grid-cols-1 min-[420px]:grid-cols-2 gap-4 lg:grid-cols-4">
             <div className="rounded-lg border border-divider bg-field px-3 py-2">
               <div className="text-xs text-muted">{tx("Available Sailings", "可用航次")}</div>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="text-lg font-semibold text-success">
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                <span className="text-xl font-semibold text-success">
                   {radar.summary.available_sailings}
                 </span>
                 <span className="text-xs text-muted">
@@ -2300,8 +2348,8 @@ export function CarrierSlotRadarPanel({
 
             <div className="rounded-lg border border-divider bg-field px-3 py-2">
               <div className="text-xs text-muted">{tx("Active Alerts", "活跃跃迁告警")}</div>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="text-lg font-semibold text-danger">
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                <span className="text-xl font-semibold text-danger">
                   {radar.summary.active_alerts}
                 </span>
                 <span className="text-xs text-muted">
@@ -2312,8 +2360,8 @@ export function CarrierSlotRadarPanel({
 
             <div className="rounded-lg border border-divider bg-field px-3 py-2">
               <div className="text-xs text-muted">{tx("Top Alternate", "首选备选船司")}</div>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="font-mono text-base font-semibold text-ink">
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                <span className="font-mono text-xl font-semibold text-ink">
                   {radar.alternative_carriers[0]?.carrier_code ?? "—"}
                 </span>
                 {radar.alternative_carriers[0] && (
@@ -2326,8 +2374,8 @@ export function CarrierSlotRadarPanel({
 
             <div className="rounded-lg border border-divider bg-field px-3 py-2">
               <div className="text-xs text-muted">{tx("Alternate Rate", "备选参考运价")}</div>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="text-lg font-semibold text-ink">
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                <span className="text-xl font-semibold text-ink">
                   {radar.alternative_carriers[0]
                     ? `${formatUsd(radar.alternative_carriers[0].rate_usd)}/FEU`
                     : "—"}
@@ -2339,7 +2387,7 @@ export function CarrierSlotRadarPanel({
 
           {/* Status Filter Strip */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">{tx("Filter:", "状态筛选：")}</span>
               {(["ALL", "AVAILABLE", "LOW_STOCK", "SOLD_OUT", "CANCELLED"] as const).map((st) => (
                 <button
@@ -2366,7 +2414,7 @@ export function CarrierSlotRadarPanel({
 
           {/* Sailing Availability Table */}
           {filteredSailings.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-divider bg-field p-4 text-xs text-secondary">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-divider bg-field p-4 text-xs text-secondary">
               <span>
                 {tx("No monitored sailings match the selected status filter.", "当前状态下暂无匹配的监测航次。")}
               </span>
@@ -2455,7 +2503,7 @@ export function CarrierSlotRadarPanel({
                           {Math.round(row.reliability_score * 100)}%
                         </td>
                         <td className="px-3 py-2.5">
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             {unchanged ? (
                               <span className="text-xs text-muted">
                                 {tx("No change ·", "无变化 ·")}
@@ -2497,14 +2545,14 @@ export function CarrierSlotRadarPanel({
                 {radar.alerts.map((alrt) => (
                   <div
                     key={alrt.alert_id}
-                    className={`rounded-lg border border-divider border-l-[3px] bg-surface p-3 text-xs ${severityRailColor(
+                    className={`rounded-lg border border-divider border-l-2 bg-surface p-3 text-xs ${severityRailColor(
                       alrt.severity
                     )}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <SeverityBadge severity={alrt.severity} tx={tx} />
-                        <span className="font-mono text-xs font-semibold text-ink">
+                        <span className="min-w-0 font-mono text-xs font-semibold text-ink [overflow-wrap:anywhere]">
                           {alrt.transition_type}
                         </span>
                       </div>
@@ -2512,10 +2560,12 @@ export function CarrierSlotRadarPanel({
                         {alrt.carrier_code} · ETD {alrt.etd}
                       </span>
                     </div>
-                    <p className="mt-1.5 leading-5 text-secondary">{cleanBackticks(alrt.reason)}</p>
+                    <p className="mt-1.5 leading-5 text-secondary">{lang === "en" ? cleanBackticks(alrt.reason) : (
+                      <>{alrt.previous_teu ?? "—"} → {alrt.current_teu ?? "—"} TEU · {tx("Required", "需求", "需求", "必要", "Requerido")} {alrt.required_teu} TEU</>
+                    )}</p>
                     <p className="mt-1 leading-5 text-ink">
                       <span className="text-muted">{tx("Next: ", "建议动作：")}</span>
-                      {cleanBackticks(alrt.recommended_next_step)}
+                      {evidence(alrt.recommended_next_step)}
                     </p>
                   </div>
                 ))}
@@ -2553,7 +2603,9 @@ export function CarrierSlotRadarPanel({
                         {tx("Score", "评分")} {alt.composite_score.toFixed(1)}
                       </span>
                     </div>
-                    <p className="mt-1.5 leading-5 text-secondary">{cleanBackticks(alt.rationale)}</p>
+                    <p className="mt-1.5 leading-5 text-secondary">{lang === "en" ? cleanBackticks(alt.rationale) : (
+                      <>{alt.service_loop} · {alt.remaining_teu ?? "—"} TEU · {tx("Coverage", "覆盖率", "覆蓋率")} {(alt.coverage_ratio * 100).toFixed(0)}% · {formatUsd(alt.rate_usd)}/FEU · Δ {formatUsd(alt.rate_delta_vs_benchmark_usd)} · {tx("Reliability", "准班率", "準班率")} {(alt.reliability_score * 100).toFixed(0)}%</>
+                    )}</p>
                     <div className="cc-num mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                       <span>
                         ETD <strong className="font-mono text-ink">{alt.etd}</strong> ·{" "}

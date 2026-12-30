@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { useId, useState } from "react";
 import { AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
 import type {
@@ -75,6 +76,7 @@ export function PolicyComparison({
   onSelectPolicy,
   copy,
 }: PolicyComparisonProps) {
+  const { tx } = useI18n();
   const captionId = useId();
   const ablationCaptionId = useId();
   const sixScenCaptionId = useId();
@@ -147,9 +149,9 @@ export function PolicyComparison({
             <span className="inline-flex items-center rounded-md border border-divider bg-surface px-2.5 py-1 text-xs font-medium text-secondary">
               {copy.provenanceStudyBadge}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-divider bg-field px-2.5 py-1 text-xs font-medium text-success">
+            <span className="inline-flex items-center gap-2 rounded-md border border-divider bg-field px-2.5 py-1 text-xs font-medium text-success">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="cc-num">0</span> Violations
+              <span className="cc-num">0</span> {tx("Violations", "违规", "違規", "違反", "Infracciones")}
             </span>
           </div>
         }
@@ -166,7 +168,7 @@ export function PolicyComparison({
         {regimesToShow.length > 0 && (
           <div className="mb-4">
             <div className="mb-1.5 text-xs font-medium text-muted">{copy.regimeLabel}</div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={copy.regimeLabel}>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={copy.regimeLabel}>
               {regimesToShow.map((reg) => {
                 const selected = reg.regime_id === selectedRegime;
                 return (
@@ -230,7 +232,7 @@ export function PolicyComparison({
                       <button
                         type="button"
                         onClick={() => onSelectPolicy(row.policy_id)}
-                        className="inline-flex items-center gap-2 text-left text-xs font-semibold text-ink hover:text-accent sm:text-[13px]"
+                        className="inline-flex items-center gap-2 text-left text-xs font-semibold text-ink hover:text-accent sm:text-sm"
                       >
                         <span
                           className={`h-2 w-2 shrink-0 rounded-full ${
@@ -305,7 +307,7 @@ export function PolicyComparison({
               <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
               <span>{copy.solverGapSummary}</span>
             </summary>
-            <div className="mt-2.5 grid grid-cols-1 gap-2.5 text-xs md:grid-cols-3">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 text-xs md:grid-cols-3">
               {cpSat && (
                 <div className="rounded-lg border border-divider bg-surface p-2.5">
                   <div className="font-semibold text-ink">{copy.solverGapCpSatLabel}</div>
@@ -319,13 +321,13 @@ export function PolicyComparison({
                 <div className="rounded-lg border border-divider bg-surface p-2.5">
                   <div className="font-semibold text-ink">{copy.solverGapHighsLabel}</div>
                   <div className="cc-num mt-1 text-secondary">
-                    Non-zero gap: <span className="font-semibold text-warning">{highsDef.nonzero_gap_days}</span> / 147 ·
+                    {tx("Non-zero gap", "非零差距", "非零差距", "非ゼロ差", "Brecha no nula")} · <span className="font-semibold text-warning">{highsDef.nonzero_gap_days}</span> / 147 ·
                     max <span className="text-ink">{highsDef.max_mip_gap.toExponential(3)}</span>
                   </div>
-                  <div className="cc-num mt-0.5 text-[11px] text-muted">
+                  <div className="cc-num mt-0.5 text-xs text-muted">
                     {highsDef.max_abs_obj_diff_vs_strict_usd != null
-                      ? `Strict gap=0 Δobj ≤ ${highsDef.max_abs_obj_diff_vs_strict_usd.toExponential(2)} USD`
-                      : "Strict gap=0 recheck: Unverified (N/A)"}
+                      ? `${tx("Strict", "严格", "嚴格", "厳密", "Estricto")} gap=0 Δobj ≤ ${highsDef.max_abs_obj_diff_vs_strict_usd.toExponential(2)} USD`
+                      : tx("Strict gap=0 recheck: Unverified (N/A)", "严格复核未验证", "嚴格複核未驗證", "厳密検証なし", "Sin verificación estricta")}
                   </div>
                 </div>
               )}
@@ -333,8 +335,8 @@ export function PolicyComparison({
                 <div className="rounded-lg border border-divider bg-surface p-2.5">
                   <div className="font-semibold text-ink">{copy.solverGapCashLabel}</div>
                   <div className="cc-num mt-1 text-secondary">
-                    Non-zero gap: <span className="font-semibold text-success">{cashStrict.nonzero_gap_days}</span> / 147 ·
-                    Undercut: <span className="font-semibold text-success">{cashStrict.days_undercut_by_any_online_policy}</span>
+                    {tx("Non-zero gap", "非零差距", "非零差距", "非ゼロ差", "Brecha no nula")} · <span className="font-semibold text-success">{cashStrict.nonzero_gap_days}</span> / 147 ·
+                    {tx("Undercut", "低于下界", "低於下界", "下界未満", "Por debajo")} · <span className="font-semibold text-success">{cashStrict.days_undercut_by_any_online_policy}</span>
                   </div>
                 </div>
               )}
@@ -394,7 +396,7 @@ export function PolicyComparison({
                       >
                         {fmtSignedUsd(triple[0])}
                       </span>
-                      <span className="ml-1.5 text-[11px] text-muted">
+                      <span className="ml-1.5 text-xs text-muted">
                         [{triple[1].toFixed(2)}, {triple[2].toFixed(2)}]
                       </span>
                     </div>
@@ -470,7 +472,7 @@ export function PolicyComparison({
                             className="cc-num px-3 py-2 text-right text-xs text-ink"
                           >
                             <div className="font-semibold">{fmtUsd(cell.mean_daily_cost_usd)}</div>
-                            <div className="text-[11px] text-muted">
+                            <div className="text-xs text-muted">
                               {cell.same_objective_accounting_recovery_pct.toFixed(1)}%
                             </div>
                           </td>

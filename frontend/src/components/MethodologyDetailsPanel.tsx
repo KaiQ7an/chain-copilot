@@ -45,7 +45,7 @@ export function MethodologyDetailsPanel({ metrics }: Props) {
   }, [rawXgb, prodModel]);
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-5 border-t border-divider pt-4 xl:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-4 border-t border-divider pt-4 xl:grid-cols-2">
       {/* ML Calibration */}
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-ink">{t.mlBenchTitle}</h3>

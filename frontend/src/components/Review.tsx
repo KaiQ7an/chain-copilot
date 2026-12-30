@@ -4,6 +4,9 @@ import type { BatchOptimizeResponse } from "../types";
 export const usd = (v?: number | null) => (v == null ? "—" : "$" + v.toFixed(2));
 
 const STRATEGY_LABELS: Record<string, { en: string; cn: string; tw: string }> = {
+  "Baseline (No Upgrade)": { en: "Baseline (No Upgrade)", cn: "基线（不升级）", tw: "基線（不升級）" },
+  "Bang-for-Buck": { en: "Bang-for-Buck", cn: "性价比优先", tw: "性價比優先" },
+  "Risk-First": { en: "Risk-First", cn: "风险优先", tw: "風險優先" },
   baseline_keep_current: {
     en: "Baseline (Keep Current)",
     cn: "基线（维持原档）",
@@ -25,20 +28,13 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
   return (
     <section
       data-testid="review"
-      className="space-y-3 rounded-xl border border-divider bg-field p-4 text-xs leading-5 text-secondary"
+      className="space-y-3 rounded-lg border border-divider bg-field p-4 text-xs leading-5 text-secondary"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 font-semibold text-ink">
           <span>{tx("Last run · Booking review", "求解核验 · 订舱复核", "求解核驗 · 訂艙複核")}</span>
-          <span
-            className={`rounded border px-2 py-0.5 font-mono text-xs ${
-              r.status === "OPTIMAL"
-                ? "border-success bg-success-bg text-success"
-                : r.status === "INFEASIBLE"
-                  ? "border-danger bg-danger-bg text-danger"
-                  : "border-divider bg-surface text-ink"
-            }`}
-          >
+          <span className="inline-flex items-center gap-2 font-mono text-xs">
+            <i aria-hidden="true" className={`cc-dot ${r.status === "OPTIMAL" ? "bg-success" : r.status === "INFEASIBLE" ? "bg-danger" : "bg-muted"}`} />
             {r.status}
           </span>
           {r.replay_day && (
@@ -47,14 +43,14 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
             </span>
           )}
         </div>
-        <div className="cc-num font-mono text-xs text-muted">
+        <div className="cc-num font-mono text-xs text-secondary">
           {r.batch_size} {tx("orders", "单", "單")} · {usd(c.total_budget_usd)} ·{" "}
           {(c.penalty_multiplier * 100).toFixed(0)}% · Same Day ≤ {c.cutoff_hours?.["Same Day"]}h ·{" "}
           {c.market_express_cap}/market
         </div>
       </div>
 
-      <div className="cc-num font-mono text-xs text-muted">
+      <div className="cc-num font-mono text-xs text-secondary">
         {tx("Options past cut-off", "截单拦截候选", "截單攔截候選")}: {c.cutoff_blocked_candidates} ·{" "}
         {Object.entries(c.shared_capacities)
           .map(([m, n]) => `${m} ${cp?.tier_usage[m] ?? r.baseline.tier_usage[m]}/${n}`)
@@ -131,7 +127,7 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
                         <td className="px-3 py-2 text-right font-semibold text-ink">
                           {usd(p.total_expected_loss_usd)}
                         </td>
-                        <td className="px-3 py-2 text-right text-muted">
+                        <td className="px-3 py-2 text-right text-secondary">
                           {p.runtime_ms ?? "—"}
                         </td>
                       </tr>
@@ -149,7 +145,7 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
               </strong>{" "}
               · {r.decision_differences} {tx("different assignments", "单选择不同", "單選擇不同")}
             </span>
-            <span className="font-mono text-muted">
+            <span className="font-mono text-secondary">
               {Object.entries(cp.market_upgrade_usage)
                 .map(([m, n]) => `${m} ${n}/${c.market_express_cap}`)
                 .join(" · ")}
@@ -187,7 +183,7 @@ export function Review({ r, zh: _zh }: { r: BatchOptimizeResponse; zh: boolean }
                     CP-SAT → {a.recommended_mode} · Greedy → {a.greedy_mode} ·{" "}
                     {tx("Penalty", "罚金", "罰金")} {usd(a.penalty_usd)}
                   </div>
-                  <div className="cc-num mt-1 space-y-0.5 font-mono text-xs text-muted">
+                  <div className="cc-num mt-1 space-y-0.5 font-mono text-xs text-secondary">
                     {Object.entries(a.options).map(([m, o]) => (
                       <div key={m}>
                         {m} · {usd(o.upgrade_cost_usd)} + {(100 * o.calibrated_prob).toFixed(2)}% ×{" "}

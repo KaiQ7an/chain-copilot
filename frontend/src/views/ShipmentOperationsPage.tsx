@@ -22,10 +22,7 @@ interface Props {
 }
 
 export function ShipmentOperationsPage({ activeSubTab, onSubTabChange }: Props) {
-  const { lang } = useI18n();
-  const isZhCN = lang === "zh-CN";
-  const isZhTW = lang === "zh-TW";
-  const tx = (en: string, cn: string, tw: string) => (isZhTW ? tw : isZhCN ? cn : en);
+  const { tx } = useI18n();
   const [tab, setTab] = useState<OperationsSubTab>(activeSubTab ?? "radar");
 
   useEffect(() => {
