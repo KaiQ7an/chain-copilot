@@ -1,0 +1,325 @@
+{
+  "utc": "2026-12-30T02:33:45.067568+00:00",
+  "iterations": 20,
+  "api_version": "3.0.0",
+  "data": "kaggle_dataco_real_csv",
+  "latency": {
+    "GET /health": {
+      "status": 200,
+      "p50_ms": 1.274,
+      "p95_ms": 1.416
+    },
+    "GET /api/health": {
+      "status": 200,
+      "p50_ms": 1.248,
+      "p95_ms": 1.327
+    },
+    "GET /api/metrics": {
+      "status": 200,
+      "p50_ms": 2.089,
+      "p95_ms": 2.163
+    },
+    "GET /api/orders": {
+      "status": 200,
+      "p50_ms": 1.207,
+      "p95_ms": 1.268
+    },
+    "GET /api/orders/template": {
+      "status": 200,
+      "p50_ms": 1.374,
+      "p95_ms": 1.431
+    },
+    "GET /api/cvar-isolation/summary": {
+      "status": 200,
+      "p50_ms": 1.331,
+      "p95_ms": 1.403
+    },
+    "GET /api/cvar-stress/summary": {
+      "status": 200,
+      "p50_ms": 1.462,
+      "p95_ms": 1.516
+    },
+    "GET /api/validation/summary": {
+      "status": 200,
+      "p50_ms": 2.389,
+      "p95_ms": 2.414
+    },
+    "GET /api/stochastic/summary": {
+      "status": 200,
+      "p50_ms": 1.185,
+      "p95_ms": 1.247
+    },
+    "GET /api/remediation/summary": {
+      "status": 200,
+      "p50_ms": 4.681,
+      "p95_ms": 7.57
+    },
+    "GET /api/v1/lcl/presets": {
+      "status": 200,
+      "p50_ms": 0.731,
+      "p95_ms": 0.794
+    },
+    "GET /api/v1/freight/workflow": {
+      "status": 200,
+      "p50_ms": 0.713,
+      "p95_ms": 0.784
+    },
+    "GET /api/v1/freight/scenarios": {
+      "status": 200,
+      "p50_ms": 0.849,
+      "p95_ms": 0.914
+    },
+    "GET /api/v1/freight/radar/feed": {
+      "status": 200,
+      "p50_ms": 0.937,
+      "p95_ms": 1.003
+    },
+    "GET /api/v1/online-decision/study": {
+      "status": 200,
+      "p50_ms": 23.107,
+      "p95_ms": 23.985
+    },
+    "GET /api/v1/ops/reliability": {
+      "status": 200,
+      "p50_ms": 2.629,
+      "p95_ms": 3.052
+    },
+    "GET /api/v1/freight/scenarios/scenario_01_capacity_shortage": {
+      "status": 200,
+      "p50_ms": 0.758,
+      "p95_ms": 0.843
+    },
+    "GET /api/orders/{order_id}/inspect": {
+      "status": 200,
+      "p50_ms": 17.493,
+      "p95_ms": 18.097
+    },
+    "POST /api/orders/inspect": {
+      "status": 200,
+      "p50_ms": 18.42,
+      "p95_ms": 20.117
+    },
+    "POST /api/orders/upload": {
+      "status": 200,
+      "p50_ms": 8.212,
+      "p95_ms": 8.847
+    },
+    "POST /api/optimize/batch": {
+      "status": 200,
+      "p50_ms": 16.51,
+      "p95_ms": 18.059
+    },
+    "POST /api/v1/online-decision/replay": {
+      "status": 200,
+      "p50_ms": 101.998,
+      "p95_ms": 107.776
+    },
+    "POST /api/v1/lcl/plan": {
+      "status": 200,
+      "p50_ms": 3.718,
+      "p95_ms": 4.131
+    },
+    "POST /api/v1/lcl/compare-fcl": {
+      "status": 200,
+      "p50_ms": 1.845,
+      "p95_ms": 2.241
+    },
+    "POST /api/v1/freight/radar/evaluate": {
+      "status": 200,
+      "p50_ms": 0.858,
+      "p95_ms": 1.036
+    },
+    "POST /api/copilot/chat": {
+      "status": 200,
+      "p50_ms": 43.678,
+      "p95_ms": 45.844
+    },
+    "POST /api/v1/copilot/chat en": {
+      "status": 200,
+      "p50_ms": 43.289,
+      "p95_ms": 44.275
+    },
+    "POST /api/v1/copilot/chat zh-CN": {
+      "status": 200,
+      "p50_ms": 43.617,
+      "p95_ms": 45.031
+    },
+    "POST /api/v1/copilot/chat zh-TW": {
+      "status": 200,
+      "p50_ms": 46.311,
+      "p95_ms": 46.91
+    },
+    "POST /api/v1/copilot/chat ja": {
+      "status": 200,
+      "p50_ms": 43.103,
+      "p95_ms": 43.538
+    },
+    "POST /api/v1/copilot/chat es": {
+      "status": 200,
+      "p50_ms": 43.921,
+      "p95_ms": 45.046
+    },
+    "POST /api/v1/ops/drift-check": {
+      "status": 200,
+      "p50_ms": 1.022,
+      "p95_ms": 1.557
+    },
+    "GET /api/dispatch/2017-09-11": {
+      "status": 200,
+      "p50_ms": 19.5,
+      "p95_ms": 20.168
+    },
+    "GET /api/stochastic/2017-09-11": {
+      "status": 200,
+      "p50_ms": 17.478,
+      "p95_ms": 18.259
+    },
+    "GET /api/remediation/2017-09-11": {
+      "status": 200,
+      "p50_ms": 11.46,
+      "p95_ms": 77.96
+    },
+    "GET /api/cvar-stress/simulate": {
+      "status": 200,
+      "p50_ms": 953.768,
+      "p95_ms": 1014.836
+    },
+    "GET /api/cvar-stress/simulate?mode=isolated": {
+      "status": 200,
+      "p50_ms": 997.132,
+      "p95_ms": 1036.495
+    }
+  },
+  "contract": {
+    "POST /api/v1/ops/drift-check": "6fc81bbd98b9ad6f1d3c27e663109b776dedf1550c3e85a7a7bbf94189698bb4",
+    "GET /api/v1/ops/reliability": "698f4f211b4f73c0fd9928416dbd980dbbf319cbf5096d0417911194024b6331",
+    "GET /api/v1/lcl/presets": "df3646bbad705a9af6fc31b08a3d651481fe0706bba7ad10c1b4f583d4763949",
+    "POST /api/v1/lcl/plan": "1d478cba8277cd879bb8a84e2352f99c2c0ad187c14b531b1fcc7d660ec4b218",
+    "POST /api/v1/lcl/compare-fcl": "6dda23dc51e8b902c32c6973a3103b358c6b2ff1d4c7152f8739f8329833ed6b",
+    "GET /api/v1/freight/workflow": "a6fab91a810da3c6884a2190b459896e358daf72064d1056e21dbe84ca4d7c6d",
+    "GET /api/v1/freight/radar/feed": "94691ec9d578131af3b87e50d6fa4e570b2c5482d72eb184118ab9b732fd91dd",
+    "POST /api/v1/freight/radar/evaluate": "b70d68279ffa11723abda83db8b73bcc7eaacbb60bca91482223effa30954cb2",
+    "GET /api/v1/freight/scenarios": "347cb8f1ba65bd2e012124e0fe592607ba27dc6781be76c3071288b2f04b3de9",
+    "GET /api/v1/freight/scenarios/{scenario_id}": "f22ecb474e7501f885a95b75c98385d6f50ca6bef28ddc40b04daee17a7b0382",
+    "GET /api/v1/online-decision/study": "0d903ea7df5839dbe60e14bf332344c6054f4520bb9211ec684cada84d9bc31b",
+    "POST /api/v1/online-decision/replay": "ca1fa41dd3fa228242d63e74f32b5010f98f79ec9c95f69efc3d1d8691efdfbe",
+    "GET /api/health": "2dc9ff82248b29885f58ded49e9d0a45afff2ffaa92be773d0124fb5b0ffc4bf",
+    "GET /api/metrics": "1ccd730a27cf319c31e10c2188f5c900605202074dedd2d7f5d33071d5012d0e",
+    "GET /api/orders": "70b3ab2b8614af251ad5b72a8ae110702c77d641070640d2531da2fb3a43695a",
+    "GET /api/orders/{order_id}/inspect": "f8c8ec499227fe05a1ba8d692a30b3a423f97f12ed4d488c5bfca0dc30e9a695",
+    "POST /api/orders/inspect": "536cf02c37b92fa796b512ee50977a2e4827809406912e1e7221a4a6da83cecc",
+    "GET /api/orders/template": "3eb91c251f715b499934ac0bef8a38ae01dff8254b8ff81bca05e016aed0c2da",
+    "POST /api/orders/upload": "1393a1ef678f9f88c31526d8bd9098b72631a948cc30e36f27ec39a6b146c965",
+    "POST /api/optimize/batch": "cee8b8dc314342c90530b1e0329c04db139f20ae0ad7a3aee46f41604d5d5dc3",
+    "POST /api/v1/copilot/chat": "a4adc79e54680ce6c10ab5d916915fcaa817a06d1f6400e206743a44c3677b2b",
+    "POST /api/copilot/chat": "1ac8d44acc63fb5c26f8c43661fbec3da1756d09b759de5389aa48c69af95374",
+    "GET /api/dispatch/{day}": "cd47f7d0c28e4560cb749b77989adfac52ee693b685c8797e1665632b3dabef2",
+    "GET /api/stochastic/summary": "f1b454df4b8207caddddcf61758cf2c1b9abf84c4c5908dabd590a3b58204163",
+    "GET /api/validation/summary": "ad57cca7bbc393d27ead892fc51a72140f2268bf613bcd778f07925ce0f2e7b3",
+    "GET /api/remediation/summary": "f9e2f3837583eee6456e073e5cecfc0d92a19a0d79612be7f0e2c12294a07cb2",
+    "GET /api/remediation/{day}": "5f5764510fa91b4297e43395f3f940cf26aa8cd0bb115857480ebbce0666755c",
+    "GET /api/cvar-stress/summary": "13750c9e28d2654ff251f2767cda12340bc360296dd45e3a6cdecd6d7c14337f",
+    "GET /api/cvar-isolation/summary": "a9936acc73fc49e825ef3e5ea582c31801d18a6511a7e4a8b835d8c927f990b2",
+    "GET /api/cvar-stress/simulate": "530280f03452f5ee00c2bdc074d738c17759b592c1e4c6c4683f29854b594d2a",
+    "GET /api/stochastic/{day}": "24f816e26dfde08ecca5c20f6b03645eb1a3d229c34437002497c85f8cb73b8b"
+  },
+  "faults": {
+    "missing_model": 503,
+    "damaged_model": 503,
+    "corrupt_sqlite": 503,
+    "health": 200,
+    "invalid": {
+      "malformed": 422,
+      "budget": 422,
+      "NaN": 422,
+      "Inf": 422,
+      "policy": 422,
+      "index": 422,
+      "oversize": 422
+    },
+    "timeout": "UNKNOWN + feasible greedy / TIME_LIMIT + empty allocations"
+  },
+  "socket_connect_calls": 0,
+  "network_guard": {
+    "intercepted": [
+      "socket.connect",
+      "socket.connect_ex",
+      "socket.getaddrinfo",
+      "socket.sendto"
+    ],
+    "calls": 0,
+    "scope": "Python TestClient only; no OS network isolation or native-library tracing"
+  },
+  "live_csv_cases": true,
+  "timeout_method": "Mocked CP-SAT UNKNOWN and StatusName; no wall-clock timeout measurement",
+  "drift": {
+    "stable": {
+      "level": "ok",
+      "features": {
+        "scheduled_days": {
+          "level": "ok",
+          "psi": 0.0,
+          "mean_shift": 0.0,
+          "std_shift": 0.0,
+          "missing_delta": 0.0,
+          "out_of_range": 0.0,
+          "alerts": []
+        }
+      },
+      "self_check": true
+    },
+    "shifted": {
+      "level": "critical",
+      "features": {
+        "days": {
+          "level": "critical",
+          "psi": 10.361571499043837,
+          "mean_shift": 4.225771273642583,
+          "std_shift": -1.0,
+          "missing_delta": 0.5,
+          "out_of_range": 1.0,
+          "alerts": [
+            "psi",
+            "mean_shift",
+            "std_shift",
+            "missing_delta",
+            "out_of_range"
+          ]
+        }
+      },
+      "self_check": false
+    },
+    "thresholds": {
+      "psi": [
+        0.1,
+        0.25
+      ],
+      "mean_shift": [
+        0.5,
+        1
+      ],
+      "std_shift": [
+        0.25,
+        0.5
+      ],
+      "missing_delta": [
+        0.05,
+        0.2
+      ],
+      "out_of_range": [
+        0.05,
+        0.2
+      ]
+    }
+  },
+  "docker": {
+    "docker_info": "failed",
+    "colima_default_socket": "missing",
+    "compose_config": "passed",
+    "entrypoint_syntax": "passed",
+    "build_inputs": "passed",
+    "image_build": "not run",
+    "container_probe": "not run",
+    "compose_healthcheck": "HTTP liveness only; does not certify scoring readiness"
+  }
+}
